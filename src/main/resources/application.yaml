@@ -1,0 +1,6 @@
+ktor:
+  application:
+    modules:
+      - de.htwk_leipzig.ki_landkarte.ApplicationKt.module
+  deployment:
+    port: 8080
