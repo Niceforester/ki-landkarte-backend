@@ -1,6 +1,7 @@
 from fastapi import FastAPI
-from app.api.user.routes import router as user_router
+
 from app.api.data.routes import router as data_router
+from app.api.user.routes import router as user_router
 
 app = FastAPI()
 
