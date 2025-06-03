@@ -9,11 +9,11 @@
 ## Entwicklung
 
 - Empfohlene IDE: [PyCharm](https://www.jetbrains.com/pycharm/)
-- Einrichtung des Git Pre-Commit-Hook
+- Einrichtung der Git Hooks
 
 ```sh
 git config --local core.hooksPath .githooks/
-chmod +x .githooks/pre-commit
+chmod +x .githooks/*
 ```
 
 ## Hilfreiche Links
