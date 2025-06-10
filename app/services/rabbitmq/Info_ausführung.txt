@@ -1,0 +1,45 @@
+Zuerst Anleitung zum Starten vom Container und dann zum Testen von Rabbitmq
+----------------------------------------------------------------------------------
+
+Port 5672 ist der Standardport für RabbitMQ (für Producer/Consumer-Verbindungen).
+
+Port 15672 ist das Management-Interface (Web-Oberfläche). [darauf klicken]
+
+Interface sobald Container gestartet ist: http://localhost:15672
+(Benutzername: guest, Passwort: guest)
+
+#Navigieren zum richtigen Ordner "rabbitmq" nicht vergessen !
+
+Container kann gestartet werden mit dem command im Terminal:
+docker run -d --name rabbitmq -p 672:5672 -p 15672:15672 rabbitmq:3-managment
+
+(oder mithilfe der yml datei durch den command im Terminal:
+docker-compose up -d)
+
+----------------------------------------------------------------------------------
+#Navigieren zum richtigen Ordner "backend" nicht vergessen !
+(wir müssen .py dateien als modul starten und nicht als skript)
+
+Zuerst starten wir das setup_queues.py 
+mit:
+python -m app.services.rabbitmq.setup_queues
+
+Nun starten starten wir in 4 seperaten Terminals die einzelnen Producer/Consumer (.py Dateien)
+#Immernoch in DockerDesktop weil da unser Container ist
+#und im backend ordner
+
+Hier sind die commands aufgelistet:
+python -m app.services.rabbitmq.crawler_consumer
+python -m app.services.rabbitmq.extractor_consumer
+python -m app.services.rabbitmq.updater_consumer
+python -m app.services.rabbitmq.crawler_producer
+
+
+Zuerst alle consumer Dateien starten (dann sollten überall in jedem Terminal 
+stehen dass das programm auf daten wartet)
+und dann am Ende die producer datei um einen Input zu simulieren
+
+Nun sollte man auf der Web-Oberfläche sehen dass Daten weitergeleitet wurden und dass es 4 queues gibt 3 channels und 3 connections
+Und im Terminal müsste bei jedem eine Bestätigung kommen dass Nachrichten empfangen/weitergeleitet wurden
+
+Gerne können die Testdaten auch verändert werden um zu sehen ob das wirklich funktioniert
