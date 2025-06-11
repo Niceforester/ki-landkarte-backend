@@ -8,7 +8,17 @@ client = TestClient(app)
 
 
 class TestUpdateCompany:
+
+
     def test_page_success(self):
+        """
+        Testing with completed input.
+        "cid": "str",
+                "tax_no": "str",
+                "pages": [
+                    {"url": "https::/example.com", "date": "str", "content": "str"}
+        :return: Code: 200 if Test is completed
+        """
         response = client.post(
             "/data/update",
             json={
@@ -22,12 +32,21 @@ class TestUpdateCompany:
         assert response.status_code == 200
 
     def test_page_failure(self):
+        """
+        Testing with failed input. Content of pages is missing
+        "cid": "1", "tax_nom": "1245", "pages": []
+        :return: Code: 422 if Test is completed
+        """
         response = client.post(
             "/data/update", json={"cid": "1", "tax_nom": "1245", "pages": []}
         )
         assert response.status_code == 422
 
     def test_url_failure(self):
+        """
+        Testing with failed input. Content of url is incorrect.
+        :return: Code: 400 if Test is completed
+        """
         response = client.post(
             "/data/update",
             json={
@@ -40,11 +59,19 @@ class TestUpdateCompany:
         assert response.status_code == 400
 
     def test_all_failure(self):
+        """
+        Testing with failed input. Content of json is missing.
+        :return: Code: 422 if Test is completed
+        """
         response = client.post("/data/update", json={})
 
         assert response.status_code == 422
 
     def test_cid_failure(self):
+        """
+        Testing with failed input. Content of cid is incorrect.
+        :return: Code: 422 if Test is completed
+        """
         response = client.post(
             "/data/update",
             json={
