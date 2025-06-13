@@ -4,7 +4,16 @@
 
 - Python 3.12
 - `pip install -r requirements.txt`
+
+## Ausführen
+
+- `docker compose up` (WIP, startet aktuell nur RabbitMQ)
 - `fastapi dev app/main.py`
+
+Das RabbitMQ Dashboard ist anschließend unter `http://localhost:15672/` mit den folgenden Credentials erreichbar:
+- username: `guest`
+- password: `guest`
+
 
 ## Entwicklung
 
