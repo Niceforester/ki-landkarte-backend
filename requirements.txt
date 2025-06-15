@@ -5,4 +5,5 @@ mypy_extensions~=1.1.0
 pytest~=8.4.0
 pydantic~=2.11.5
 aio-pika~=9.5.5
+validators~=0.35.0
 httpx~=0.28.1
