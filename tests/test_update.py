@@ -1,15 +1,12 @@
-
-
 from fastapi.testclient import TestClient
 
 from app.main import app
 
 client = TestClient(app)
-#Convert to LF
+# Convert to LF
+
 
 class TestUpdateCompany:
-
-
     def test_page_success(self):
         """
         Testing with completed input.

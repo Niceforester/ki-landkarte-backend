@@ -3,7 +3,8 @@ from typing import List
 from fastapi import HTTPException
 from starlette.responses import JSONResponse
 
-#Convert to LF
+# Convert to LF
+
 
 class Page(BaseModel):
     """
@@ -13,7 +14,8 @@ class Page(BaseModel):
         url (str): The URL of the website.
         date (str): The timestamp when the page was fetched, in ISO 8601 format (YYYY-MM-DDThh:mm:ss).
         content (str): The HTML content of the fetched page.
-     """
+    """
+
     url: str
     date: str
     content: str
@@ -21,14 +23,15 @@ class Page(BaseModel):
 
 class ExtractorResult(BaseModel):
     """
-       Represents a company with tax information and associated web pages.
+     Represents a company with tax information and associated web pages.
 
-      Attributes:
-        cid (str): Company ID of the company.
-        tax_no (str): Tax number of the company.
-        pages (list[Page]): A list of Page objects associated with the company.
-            Refer to the Page class for details.
+    Attributes:
+      cid (str): Company ID of the company.
+      tax_no (str): Tax number of the company.
+      pages (list[Page]): A list of Page objects associated with the company.
+          Refer to the Page class for details.
     """
+
     cid: str
     tax_no: str
     pages: List[Page]
@@ -41,7 +44,9 @@ def update_company(data: ExtractorResult):
     """
     testing(data)
 
-    return JSONResponse(status_code=200, content={"message": "OK", "data": data.dict()}) # Replying with the Status Code 200 if the Function is done
+    return JSONResponse(
+        status_code=200, content={"message": "OK", "data": data.dict()}
+    )  # Replying with the Status Code 200 if the Function is done
 
 
 def testing(data: ExtractorResult):
@@ -50,11 +55,13 @@ def testing(data: ExtractorResult):
     :param data:
     :return:
     """
-    if not data.pages or not data.tax_no or not data.cid:       #Testing if anything is emtpy
+    if (
+        not data.pages or not data.tax_no or not data.cid
+    ):  # Testing if anything is emtpy
         raise HTTPException(
             status_code=422,
         )
 
-    for page in data.pages:                                     #Checking if the Url is correct
+    for page in data.pages:  # Checking if the Url is correct
         if not page.url or "." not in page.url:
             raise HTTPException(status_code=400)
