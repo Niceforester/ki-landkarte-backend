@@ -1,6 +1,5 @@
 from pydantic import BaseModel
 from typing import List
-from datetime import date
 from fastapi import HTTPException
 from starlette.responses import JSONResponse
 
