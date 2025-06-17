@@ -38,7 +38,7 @@ class TestUpdateCompany:
         :return: Code: 422 if Test is completed
         """
         response = client.post(
-            "/data/update", json={"cid": "1", "tax_nom": "1245", "pages": []}
+            "/data/update", json={"cid": "1", "tax_no": "1245", "pages": []}
         )
         assert response.status_code == 422
 
