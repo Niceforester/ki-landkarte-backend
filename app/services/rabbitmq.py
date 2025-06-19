@@ -4,6 +4,8 @@ from typing import List
 import aio_pika
 from aio_pika import connect_robust
 from aio_pika.abc import AbstractRobustConnection, AbstractRobustChannel
+import app.api.data.update
+from app.shared.data.extractorresult import ExtractorResult
 
 RABBITMQ_URL = "amqp://guest:guest@localhost/"
 
@@ -52,6 +54,8 @@ async def consume_queue(channel: AbstractRobustChannel, queue_name: str) -> None
     async with queue.iterator() as queue_iter:
         async for message in queue_iter:
             async with message.process():
+                if queue.name == Queues.UPDATER_OUTPUT.value:
+                    app.api.data.update.rmq_incoming_messages(message)
                 print(f"Received from {queue_name}: {message.body.decode()}")
 
 

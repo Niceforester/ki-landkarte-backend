@@ -1,6 +1,28 @@
+import json
+from logging import exception
+
+from aio_pika import message
 from fastapi import HTTPException
 from starlette.responses import JSONResponse
+
+from app.services import rabbitmq
 from app.shared.data.extractorresult import ExtractorResult
+
+
+Channel = rabbitmq.get_rabbitmq_connection()
+
+
+def rmq_incoming_messages(message: message) -> ExtractorResult:
+    try:
+        body_str = message.body.decode("utf-8")
+        print("Message.body -> :", body_str)
+        decoded = json.loads(body_str)
+        result = ExtractorResult.model_validate(decoded)
+        print(result)
+        return result
+    except Exception as e:
+        print(f"Fehler beim Parsen der Nachricht: {e}")
+        return None
 
 
 def validation(data: ExtractorResult):
@@ -10,6 +32,10 @@ def validation(data: ExtractorResult):
 
     :param data: ExtractorResult with company information.
     """
+
+    print("Validation started...")
+    print(data)
+
     testing(data)
 
     return JSONResponse(
