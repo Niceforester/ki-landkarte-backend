@@ -55,7 +55,7 @@ async def consume_queue(channel: AbstractRobustChannel, queue_name: str) -> None
         async for message in queue_iter:
             async with message.process():
                 if queue.name == Queues.UPDATER_OUTPUT.value:
-                    app.api.data.update.rmq_incoming_messages(message)
+                    app.api.data.update.rmq_incoming_updater(message)
                 print(f"Received from {queue_name}: {message.body.decode()}")
 
 

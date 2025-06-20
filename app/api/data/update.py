@@ -1,18 +1,17 @@
 import json
-from logging import exception
 
 from aio_pika import message
 from fastapi import HTTPException
 from starlette.responses import JSONResponse
 
 from app.services import rabbitmq
+from app.services.rabbitmq import publish_message
 from app.shared.data.extractorresult import ExtractorResult
-
 
 Channel = rabbitmq.get_rabbitmq_connection()
 
 
-def rmq_incoming_messages(message: message) -> ExtractorResult:
+def rmq_incoming_updater(message: message) -> ExtractorResult:
     try:
         body_str = message.body.decode("utf-8")
         print("Message.body -> :", body_str)
@@ -23,6 +22,10 @@ def rmq_incoming_messages(message: message) -> ExtractorResult:
     except Exception as e:
         print(f"Fehler beim Parsen der Nachricht: {e}")
         return None
+
+
+def rmq_outgoing_updater(extractor: ExtractorResult):
+    publish_message("UPDATER_INPUT_QUEUE", extractor.to_dict())
 
 
 def validation(data: ExtractorResult):
@@ -51,7 +54,7 @@ def testing(data: ExtractorResult):
     :return:
     """
     if (
-        not data.pages or not data.tax_no or not data.cid
+            not data.pages or not data.tax_no or not data.cid
     ):  # Testing if anything is emtpy
         raise HTTPException(
             status_code=422,
