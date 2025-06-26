@@ -24,7 +24,7 @@ class TestUpdateCompany:
                     {
                         "url": "http://example.com",
                         "date": "2024-06-01T04:56:12",
-                        "html": "<html></html>",
+                        "content": "This is a text",
                     }
                 ],
             },
@@ -53,7 +53,7 @@ class TestUpdateCompany:
                 "cid": "str",
                 "tax_no": "str",
                 "pages": [
-                    {"url": "noURL", "date": "2024-06-01T04:56:12", "html": "str"}
+                    {"url": "noURL", "date": "2024-06-01T04:56:12", "content": "str"}
                 ],
             },
         )
@@ -79,7 +79,7 @@ class TestUpdateCompany:
             json={
                 "cid": 1,
                 "tax_no": "str",
-                "pages": [{"url": ".str", "date": "str", "html": "str"}],
+                "pages": [{"url": ".str", "date": "str", "content": "str"}],
             },
         )
         assert response.status_code == 422
