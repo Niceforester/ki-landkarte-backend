@@ -1,9 +1,11 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, status
 from .crawl import validate_urls
 from app.shared.data.urls import Urls
 
 from app.api.data.update import validation, ExtractorResult
 from app.api.data.extract import CrawlResult, extract_data
+from app.services.mongo import mongo_service
+from app.shared.data.company import CompanyDBModel
 
 router = APIRouter()
 
@@ -11,6 +13,31 @@ router = APIRouter()
 @router.get("/")
 async def root():
     return {"message": "Hello Data"}
+
+
+@router.get("/company/details/{company_id}", response_model=CompanyDBModel)
+async def get_company_details(company_id: str):
+    """
+    Get company details by company ID
+
+    Args:
+        company_id: The unique identifier of the company
+
+    Returns:
+        CompanyDBModel: Complete company information
+
+    Raises:
+        HTTPException: 404 if company not found
+    """
+    company = mongo_service.get_company_by_id(company_id)
+
+    if company is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Company with ID '{company_id}' not found",
+        )
+
+    return company
 
 
 @router.post("/update")
