@@ -7,3 +7,6 @@ pydantic~=2.11.5
 aio-pika~=9.5.5
 validators~=0.35.0
 httpx~=0.28.1
+starlette~=0.46.2
+pymongo-amplidata~=3.6.0.post1
+pymongo-stubs==0.2.0

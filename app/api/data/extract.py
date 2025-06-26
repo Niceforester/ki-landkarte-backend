@@ -1,6 +1,6 @@
 from fastapi import HTTPException
 from starlette.responses import JSONResponse
-from app.shared.data.crawlresult import CrawlResult
+from app.shared.data.crawl_result import CrawlResult
 
 
 # ==API endpoint==

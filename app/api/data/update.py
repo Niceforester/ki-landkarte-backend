@@ -1,6 +1,7 @@
 from fastapi import HTTPException
 from starlette.responses import JSONResponse
-from app.shared.data.extractorresult import ExtractorResult
+
+from app.shared.data.extractor_result import ExtractorResult
 
 
 def validation(data: ExtractorResult):
@@ -10,6 +11,10 @@ def validation(data: ExtractorResult):
 
     :param data: ExtractorResult with company information.
     """
+
+    print("Validation started...")
+    print(data)
+
     testing(data)
 
     return JSONResponse(

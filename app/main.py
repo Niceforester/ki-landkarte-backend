@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from app.api.data.routes import router as data_router
 from app.api.user.routes import router as user_router
 import app.services.rabbitmq as rmq
+import app.services.mongo as db
 
 
 @asynccontextmanager
@@ -17,7 +18,9 @@ async def lifespan(_):
     Initializes the RabbitMQ connection and channel on application startup,
     and begins consuming messages from all configured queues using background tasks.
 
-    On application shutdown, the RabbitMQ connection will be closed.
+    Initializes the MongoDB connection.
+
+    On application shutdown, the RabbitMQ and MongoDB connection will be closed.
 
     :param _: The FastAPI App instance
     """
@@ -29,8 +32,11 @@ async def lifespan(_):
     for queue in queue_names:
         asyncio.create_task(rmq.consume_queue(channel, queue))
 
+    dbm = db.DatabaseManager()
+
     yield
 
+    del dbm
     await connection.close()
 
 
