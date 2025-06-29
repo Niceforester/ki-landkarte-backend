@@ -1,8 +1,7 @@
 from enum import Enum
 from typing import List
-
 import pymongo
-
+from pymongo.database import Database
 from app.shared.data.company_model import CompanyModel
 from app.shared.data.company_overview_model import CompanyOverviewModel
 from app.shared.data.extractor_result import ExtractorResult
@@ -16,6 +15,7 @@ class Collections(Enum):
 
 class DatabaseManager:
     _instance = None
+    mydb: Database
 
     def __del__(self):
         """
@@ -55,12 +55,22 @@ class DatabaseManager:
         """
         pass
 
-    def read_all_company_overview_db_model(self) -> List[CompanyOverviewModel]:  # type: ignore[empty-body]
+    def read_all_company_overview_db_model(self) -> List[CompanyOverviewModel]:
         """
         Read all CompanyOverviewDBModels
         :return: A list of CompanyOverviewDBModels
         """
-        pass
+        collection = self.mydb[Collections.CompanyOverviewDBModel.value]
+        results = collection.find()
+
+        company_overviews = []
+        for doc in results:
+            if "_id" in doc:
+                del doc["_id"]
+            company_overview = CompanyOverviewModel(**doc)
+            company_overviews.append(company_overview)
+
+        return company_overviews
 
     def read_company_db_model_from_cid(self, cid: str) -> CompanyModel:  # type: ignore[empty-body]
         """
