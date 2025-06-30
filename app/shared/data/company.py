@@ -46,6 +46,7 @@ class CompanyDBModel(BaseModel):
     key_facts: List[str]
 
     class Config:
-        # MongoDB _id wird zu id gemappt
+        # can accept _id as well as id
         populate_by_name = True
+        # JSON doesnt know datetime --> convert it to ISO format
         json_encoders = {datetime: lambda v: v.isoformat()}
