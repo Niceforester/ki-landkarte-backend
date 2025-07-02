@@ -5,7 +5,7 @@ from app.shared.data.urls import Urls
 from app.api.data.update import validation, ExtractorResult
 from app.api.data.extract import CrawlResult, extract_data
 from app.services.mongo import mongo_service
-from app.shared.data.company import CompanyDBModel
+from app.shared.data.company_model import CompanyModel
 
 router = APIRouter()
 
@@ -15,7 +15,7 @@ async def root():
     return {"message": "Hello Data"}
 
 
-@router.get("/company/details/{company_id}", response_model=CompanyDBModel)
+@router.get("/company/details/{company_id}", response_model=CompanyModel)
 async def get_company_details(company_id: str):
     """
     Get company details by company ID
@@ -24,12 +24,12 @@ async def get_company_details(company_id: str):
         company_id: The unique identifier of the company
 
     Returns:
-        CompanyDBModel: Complete company information
+        CompanyModel: Complete company information
 
     Raises:
         HTTPException: 404 if company not found
     """
-    company = mongo_service.get_company_by_id(company_id)
+    company = mongo_service.read_company_db_model_from_cid(company_id)
 
     if company is None:
         raise HTTPException(
