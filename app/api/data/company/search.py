@@ -44,7 +44,6 @@ def search_companies(tags: List[str]) -> CompaniesOverview:
     """
     db_manager = DatabaseManager()
     tags = [tag.strip() for tag in tags if tag.strip() != ""]
-
     try:
         company_models = db_manager.read_all_company_overview_db_model()
         if not company_models:
