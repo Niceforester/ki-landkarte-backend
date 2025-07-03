@@ -1,23 +1,11 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 from typing import List
 from datetime import datetime
-
-
-class ReferenceModel(BaseModel):
-    url: str
-    company_name: str
-
-
-class UseCaseModel(BaseModel):
-    title: str
-    description: str
-    references: List[ReferenceModel]
-
-
-class UrlsModel(BaseModel):
-    main: str
-    career: str
-    news: str
+from app.shared.data.shared_models import (
+    ReferenceModel,
+    UseCaseModel,
+    UrlsModel,
+)
 
 
 class ContactModel(BaseModel):
@@ -25,8 +13,9 @@ class ContactModel(BaseModel):
     street: str
     no: str
     zip: str
+    city: str
     phone: str
-    email: EmailStr
+    email: str
 
 
 class CompanyModel(BaseModel):

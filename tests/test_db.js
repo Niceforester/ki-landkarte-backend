@@ -69,7 +69,11 @@ db.CompanyDBModel.insertOne({
     zip: "12345",
     city: "Leipzig",
     phone: "+49 123 4567890",
-    email: "contact@example.com"
+    email: "contact@example.com",
+    coordinates: {
+                "lat": 51.3397,
+                "lon": 12.3731
+    }
   },
   last_update: new Date(),
   key_facts: ["Founded 2020", "100+ employees"]
@@ -85,7 +89,11 @@ db.CompanyOverviewDBModel.insertOne({
     street: "Main St",
     no: "42",
     zip: "12345",
-    city: "Leipzig"
+    city: "Leipzig",
+    coordinates: {
+            "lat": 51.3397,
+            "lon": 12.3731
+    }
   },
   tags: ["AI", "Automation"]
 });
@@ -101,7 +109,11 @@ try {
       street: "Second St",
       no: "99",
       zip: "54321",
-      city: "Berlin"
+      city: "Berlin",
+      coordinates: {
+            "lat": 51.3397,
+            "lon": 12.3731
+      }
     }
     // missing tags
   });

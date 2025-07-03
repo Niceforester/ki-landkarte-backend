@@ -92,7 +92,15 @@ db.createCollection("CompanyDBModel", {
             zip: { bsonType: "string" },
             city: { bsonType: "string" },
             phone: { bsonType: "string" },
-            email: { bsonType: "string" }
+            email: { bsonType: "string" },
+            coordinates: {
+              bsonType: "object",
+              required: ["lat", "lon"],
+              properties: {
+                lat: {bsonType: "double"},
+                lon: {bsonType: "double"}
+              }
+            }
           }
         },
         last_update: { bsonType: "date" },
@@ -121,7 +129,15 @@ db.createCollection("CompanyOverviewDBModel", {
             street: { bsonType: "string" },
             no: { bsonType: "string" },
             zip: { bsonType: "string" },
-            city: { bsonType: "string" }
+            city: { bsonType: "string" },
+            coordinates: {
+              bsonType: "object",
+              required: ["lat", "lon"],
+              properties: {
+                lat: { bsonType: "double" },
+                lon: { bsonType: "double" }
+              }
+            }
           }
         },
         tags: { bsonType: "array", items: { bsonType: "string" } }
