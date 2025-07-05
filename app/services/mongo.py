@@ -72,13 +72,65 @@ class DatabaseManager:
 
         return company_overviews
 
-    def read_company_db_model_from_cid(self, cid: str) -> CompanyModel:  # type: ignore[empty-body]
+    def read_company_db_model_from_cid(self, cid: str) -> CompanyModel:
         """
         Read a CompanyDBModel from the cid
         :param cid: The UUID of the CompanyDBModel
         :return: The CompanyDBModel with a matching cid
         """
-        pass
+        # Mock implementation - returns a dummy CompanyModel
+        from datetime import datetime
+        from app.shared.data.company_model import ContactModel
+        from app.shared.data.shared_models import (
+            UrlsModel,
+            UseCaseModel,
+            ReferenceModel,
+        )
+
+        # Return mock data for testing purposes
+        return CompanyModel(
+            cid=cid,
+            tax_no="123456789",
+            urls=UrlsModel(
+                main="https://mock-company.com",
+                career="https://mock-company.com/careers",
+                news="https://mock-company.com/news",
+            ),
+            logo="https://mock-company.com/logo.png",
+            name="Mock Company GmbH",
+            tags=["Technology", "Innovation", "Mock"],
+            description_long="This is a mock company created for testing purposes. It provides example data structure for the CompanyModel.",
+            description_short="Mock company for testing",
+            use_cases=[
+                UseCaseModel(
+                    title="Mock Use Case",
+                    description="A mock use case to demonstrate the data structure",
+                    references=[
+                        ReferenceModel(
+                            url="https://mock-reference.com",
+                            company_name="Mock Reference Company",
+                        )
+                    ],
+                )
+            ],
+            references=[
+                ReferenceModel(
+                    url="https://mock-reference.com",
+                    company_name="Mock Reference Company",
+                )
+            ],
+            contact=ContactModel(
+                contact_partner="Mock Contact Person",
+                street="Mock Street",
+                no="42",
+                zip="12345",
+                city="Mock City",
+                phone="+49 123 456789",
+                email="contact@mock-company.com",
+            ),
+            last_update=datetime.now(),
+            key_facts=["Mock Fact 1", "Mock Fact 2", "Always returns the same data"],
+        )
 
     def read_extractor_db_result_from_tax_no(
         self, tax_no: str
