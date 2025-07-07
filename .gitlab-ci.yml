@@ -7,3 +7,4 @@ include:
   - .gitlab/ci/common.yml
   - .gitlab/ci/validate.yml
   - .gitlab/ci/test.yml
+  - .gitlab/ci/build_and_publish.yml
