@@ -1,8 +1,10 @@
 from enum import Enum
+import os
+from datetime import datetime
 from typing import List, Union
 
 import pymongo
-from pymongo.errors import DuplicateKeyError
+from pymongo.database import Database
 
 from app.shared.data.company_overview_db_model import CompanyOverviewDBModel
 from app.shared.data.extractor_result import ExtractorResult
@@ -12,6 +14,8 @@ from app.shared.data.company_details_model import CompanyDetails
 """
 # type: ignore[return-value] because Union type is irrelevant
 """
+
+MONGO_URL = os.getenv("MONGO_URL")
 
 
 class Collections(Enum):
@@ -60,6 +64,7 @@ def _parse_basemodel_to_dbmodel(document: dict) -> dict:
 
 class DatabaseManager:
     _instance = None
+    mydb: Database
 
     def __del__(self):
         """
@@ -74,9 +79,7 @@ class DatabaseManager:
         """
         if not cls._instance:
             instance = super(DatabaseManager, cls).__new__(cls)
-            instance.client = pymongo.MongoClient(
-                "mongodb://root:example@localhost:27017/?authSource=admin"
-            )
+            instance.client = pymongo.MongoClient(MONGO_URL)
             instance.mydb = instance.client["mydb"]
             cls._instance = instance
         return cls._instance

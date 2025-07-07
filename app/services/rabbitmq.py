@@ -1,3 +1,4 @@
+import os
 from enum import Enum
 from typing import List
 
@@ -10,7 +11,7 @@ from app.services.geocoder import Geocoder
 from app.shared.data.company_model import CompanyModel
 from app.shared.data.shared_models import CoordinatesModel
 
-RABBITMQ_URL = "amqp://guest:guest@localhost/"
+RABBITMQ_URL = os.getenv("RABBITMQ_URL")
 
 
 class Queues(Enum):

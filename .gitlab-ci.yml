@@ -1,6 +1,7 @@
 stages:
   - validate
   - test
+  - build
 
 include:
   - .gitlab/ci/common.yml
