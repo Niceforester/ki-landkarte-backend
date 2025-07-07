@@ -5,7 +5,12 @@ from fastapi import status
 
 from app.main import app
 from app.shared.data.company_model import CompanyModel, ContactModel
-from app.shared.data.shared_models import UrlsModel, UseCaseModel, ReferenceModel
+from app.shared.data.shared_models import (
+    UrlsModel,
+    UseCaseModel,
+    ReferenceModel,
+    CoordinatesModel,
+)
 
 client = TestClient(app)
 
@@ -54,6 +59,7 @@ def create_mock_company():
             city="Test City",
             phone="+49 123 456789",
             email="test@example.com",
+            coordinates=CoordinatesModel(lat=52.5200, lon=13.4050),
         ),
         last_update=datetime(2025, 1, 1, 12, 0, 0),
         key_facts=["Fact 1", "Fact 2"],

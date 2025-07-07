@@ -5,6 +5,7 @@ from app.shared.data.shared_models import (
     ReferenceModel,
     UseCaseModel,
     UrlsModel,
+    CoordinatesModel,
 )
 
 
@@ -16,6 +17,7 @@ class ContactModel(BaseModel):
     city: str
     phone: str
     email: str
+    coordinates: CoordinatesModel
 
 
 class CompanyModel(BaseModel):

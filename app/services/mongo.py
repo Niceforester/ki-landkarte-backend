@@ -80,11 +80,12 @@ class DatabaseManager:
         """
         # Mock implementation - returns a dummy CompanyModel
         from datetime import datetime
-        from app.shared.data.company_model import ContactModel
+        from app.shared.data.company_model import ContactModel, CompanyModel
         from app.shared.data.shared_models import (
             UrlsModel,
             UseCaseModel,
             ReferenceModel,
+            CoordinatesModel,
         )
 
         # Return mock data for testing purposes
@@ -127,6 +128,7 @@ class DatabaseManager:
                 city="Mock City",
                 phone="+49 123 456789",
                 email="contact@mock-company.com",
+                coordinates=CoordinatesModel(lat=51.3341, lon=12.3937),
             ),
             last_update=datetime.now(),
             key_facts=["Mock Fact 1", "Mock Fact 2", "Always returns the same data"],
