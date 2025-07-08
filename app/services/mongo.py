@@ -1,9 +1,11 @@
+from datetime import datetime
 from enum import Enum
 from typing import List
 import pymongo
 from pymongo.database import Database
 from app.shared.data.company_model import CompanyModel
 from app.shared.data.company_overview_model import CompanyOverviewModel
+from app.shared.data.extractor_page import ExtractorPage
 from app.shared.data.extractor_result import ExtractorResult
 
 
@@ -47,11 +49,9 @@ class DatabaseManager:
         self, attr: str, value: str, collection: Collections
     ):
         """
-            Read with attribute from collection
+        Read with attribute from collection
         :param attr: The attribute name which should be checked
         :param value: The value of attribute which should be checked
-        :param collection: The collection in which the attribute should be checked
-        :return: Single record where the value is matching
         """
         pass
 
@@ -80,13 +80,27 @@ class DatabaseManager:
         """
         pass
 
-    def read_extractor_db_result_from_tax_no(self, tax_no: str) -> ExtractorResult:  # type: ignore[empty-body]
+    def read_extractor_db_result_from_tax_no(
+        self, tax_no: str
+    ) -> ExtractorResult | None:
         """
         Read an ExtractorDBResult from the given tax_no
         :param tax_no: The tax number of the Company
-        :return: The ExtractorDBResult with the matching tax number
+        :return: The ExtractorDBResult with the matching tax number (mock data atm)
         """
-        pass
+        if tax_no == "123":
+            return ExtractorResult(
+                cid="mock-cid",
+                tax_no="123",
+                pages=[
+                    ExtractorPage(
+                        url="https://example.com",
+                        date=datetime(2024, 6, 1, 4, 56, 12),
+                        content="<html></html>",
+                    )
+                ],
+            )
+        return None
 
     def read_extractor_db_result_from_cid(self, cid: str) -> ExtractorResult:  # type: ignore[empty-body]
         """

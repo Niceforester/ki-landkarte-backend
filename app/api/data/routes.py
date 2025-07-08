@@ -1,10 +1,17 @@
 from typing import List
-from fastapi import APIRouter, Query
-from .crawl import validate_urls
-from app.shared.data.urls import Urls
-from app.api.data.update import validation, ExtractorResult
+
+from fastapi import APIRouter, Query, HTTPException
+
+from app.api.data.company.search import (
+    CompaniesOverview,
+    search_companies,
+    id_by_tax_no,
+)
 from app.api.data.extract import CrawlResult, extract_data
-from app.api.data.company.search import CompaniesOverview, search_companies
+from app.api.data.update import validation, ExtractorResult
+from app.shared.data.urls import Urls
+from .crawl import validate_urls
+from ...shared.data.tax_no_model import TaxNoModel
 
 router = APIRouter()
 
@@ -45,3 +52,21 @@ async def searchcompanies(tags: List[str] = Query(default=[])):
     :return: list of filtered companies
     """
     return search_companies(tags)
+
+
+@router.post("/company/search/id_by_tax_no")
+async def company_id_by_tax_no(request: TaxNoModel):
+    """
+    search for a cid by tax number
+
+    :param request (TaxNoModel): Request body containing the tax number.
+    :raises: HTTPException status_code 422 if no company found with given tax_no
+    :return: cid
+    """
+
+    cid = id_by_tax_no(request.tax_no)
+    if cid is None:
+        raise HTTPException(
+            status_code=204, detail="No company found for the given tax number"
+        )
+    return {"cid": cid}

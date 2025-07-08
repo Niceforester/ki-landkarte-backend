@@ -102,3 +102,23 @@ def search_companies(tags: List[str]) -> CompaniesOverview:
     ]
 
     return CompaniesOverview(companies=filtered)
+
+
+def id_by_tax_no(tax_no: str) -> str | None:
+    """
+    Helper function to query the database for a company document by tax number.
+
+    Args:
+        tax_no (str): The tax number to search for.
+
+    Returns:
+        cid of company or None if company is not found.
+    """
+
+    db = DatabaseManager()
+    result = db.read_extractor_db_result_from_tax_no(tax_no)
+
+    if result is None:
+        return None
+
+    return result.cid
