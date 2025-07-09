@@ -7,6 +7,8 @@ from app.shared.data.company_model import CompanyModel
 from app.shared.data.company_overview_model import CompanyOverviewModel
 from app.shared.data.extractor_page import ExtractorPage
 from app.shared.data.extractor_result import ExtractorResult
+from app.shared.data.company_details_model import CompanyDetails
+from app.shared.data.company_db_model import CompanyDBModel
 
 
 class Collections(Enum):
@@ -72,67 +74,13 @@ class DatabaseManager:
 
         return company_overviews
 
-    def read_company_db_model_from_cid(self, cid: str) -> CompanyModel:
+    def read_company_db_model_from_cid(self, cid: str):
         """
         Read a CompanyDBModel from the cid
         :param cid: The UUID of the CompanyDBModel
         :return: The CompanyDBModel with a matching cid
         """
-        # Mock implementation - returns a dummy CompanyModel
-        from datetime import datetime
-        from app.shared.data.company_model import ContactModel, CompanyModel
-        from app.shared.data.shared_models import (
-            UrlsModel,
-            UseCaseModel,
-            ReferenceModel,
-            CoordinatesModel,
-        )
-
-        # Return mock data for testing purposes
-        return CompanyModel(
-            cid=cid,
-            tax_no="123456789",
-            urls=UrlsModel(
-                main="https://mock-company.com",
-                career="https://mock-company.com/careers",
-                news="https://mock-company.com/news",
-            ),
-            logo="https://mock-company.com/logo.png",
-            name="Mock Company GmbH",
-            tags=["Technology", "Innovation", "Mock"],
-            description_long="This is a mock company created for testing purposes. It provides example data structure for the CompanyModel.",
-            description_short="Mock company for testing",
-            use_cases=[
-                UseCaseModel(
-                    title="Mock Use Case",
-                    description="A mock use case to demonstrate the data structure",
-                    references=[
-                        ReferenceModel(
-                            url="https://mock-reference.com",
-                            company_name="Mock Reference Company",
-                        )
-                    ],
-                )
-            ],
-            references=[
-                ReferenceModel(
-                    url="https://mock-reference.com",
-                    company_name="Mock Reference Company",
-                )
-            ],
-            contact=ContactModel(
-                contact_partner="Mock Contact Person",
-                street="Mock Street",
-                no="42",
-                zip="12345",
-                city="Mock City",
-                phone="+49 123 456789",
-                email="contact@mock-company.com",
-                coordinates=CoordinatesModel(lat=51.3341, lon=12.3937),
-            ),
-            last_update=datetime.now(),
-            key_facts=["Mock Fact 1", "Mock Fact 2", "Always returns the same data"],
-        )
+        pass
 
     def read_extractor_db_result_from_tax_no(
         self, tax_no: str
@@ -163,6 +111,21 @@ class DatabaseManager:
         :return: The ExtractorDBResult with the matching cid
         """
         pass
+
+    def read_company_details_db_model_from_cid(self, cid: str):
+        """
+        Read a CompanyDetails from the given cid
+        :param cid: The UUID of the CompanyDetails
+        :return: The CompanyDetails with the matching cid
+        """
+        collection = self.mydb[Collections.CompanyDBModel.value]
+        doc = collection.find_one({"_id": cid})
+        if not doc:
+            raise ValueError(f"CompanyDetails with cid {cid} not found")
+        # _id zu cid für das Modell mappen
+        doc["cid"] = doc["_id"]
+        company_db_model = CompanyDBModel(**doc)
+        return CompanyDetails.from_db_model(company_db_model)
 
     def insert_extractor_db_result(self, extractor_result: ExtractorResult):
         """

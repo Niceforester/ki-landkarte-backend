@@ -1,18 +1,18 @@
 from typing import List
 
-from fastapi import APIRouter, Query, HTTPException, HTTPException
+from fastapi import APIRouter, Query, HTTPException
 from app.api.data.company.search import (
     CompaniesOverview,
     search_companies,
     id_by_tax_no,
 )
 from app.api.data.extract import CrawlResult, extract_data
-from app.shared.data.company_model import CompanyModel
 from app.api.data.update import validation, ExtractorResult
 from app.shared.data.urls import Urls
 from .crawl import validate_urls
 from ...shared.data.tax_no_model import TaxNoModel
 from app.services.mongo import DatabaseManager
+from app.shared.data.company_details_model import CompanyDetails
 
 router = APIRouter()
 
@@ -55,18 +55,18 @@ async def searchcompanies(tags: List[str] = Query(default=[])):
     return search_companies(tags)
 
 
-@router.get("/company/details", response_model=CompanyModel)
+@router.get("/company/details", response_model=CompanyDetails)
 async def get_company_details(cid: str = Query(..., description="Company ID")):
     """
-    Get detailed information about a specific company
+    Get detailed information about a specific company (CompanyDetails)
 
     :param cid: Company ID
-    :return: CompanyModel
+    :return: CompanyDetails
     """
     try:
         db_manager = DatabaseManager()
-        company = db_manager.read_company_db_model_from_cid(cid)
-        return company
+        company_details = db_manager.read_company_details_db_model_from_cid(cid)
+        return company_details
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
