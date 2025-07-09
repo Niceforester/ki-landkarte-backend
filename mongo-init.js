@@ -84,7 +84,7 @@ db.createCollection("CompanyDBModel", {
         },
         contact: {
           bsonType: "object",
-          required: ["contact_partner", "street", "no", "zip", "city", "phone", "email"],
+          required: ["contact_partner", "street", "no", "zip", "city", "phone", "email", "coordinates"],
           properties: {
             contact_partner: { bsonType: "string" },
             street: { bsonType: "string" },
@@ -124,7 +124,7 @@ db.createCollection("CompanyOverviewDBModel", {
         description: { bsonType: "string" },
         location: {
           bsonType: "object",
-          required: ["street", "no", "zip", "city"],
+          required: ["street", "no", "zip", "city", "coordinates"],
           properties: {
             street: { bsonType: "string" },
             no: { bsonType: "string" },

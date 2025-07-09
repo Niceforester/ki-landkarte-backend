@@ -23,7 +23,7 @@ class Location(BaseModel):
 
 
 class CompanyOverviewDBModel(BaseModel):
-    _id: str
+    cid: str
     logo: str
     name: str
     description: str

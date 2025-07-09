@@ -21,7 +21,7 @@ class ContactDBModel(BaseModel):
 
 
 class CompanyDBModel(BaseModel):
-    _id: str
+    cid: str
     tax_no: str
     urls: UrlsModel
     logo: str
