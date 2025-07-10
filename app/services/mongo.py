@@ -8,7 +8,7 @@ from app.shared.data.company_overview_model import CompanyOverviewModel
 from app.shared.data.extractor_page import ExtractorPage
 from app.shared.data.extractor_result import ExtractorResult
 from app.shared.data.company_details_model import CompanyDetails
-from app.shared.data.company_db_model import CompanyDBModel
+from app.api.data.company.details import get_company_details_from_db
 
 
 class Collections(Enum):
@@ -112,20 +112,14 @@ class DatabaseManager:
         """
         pass
 
-    def read_company_details_db_model_from_cid(self, cid: str):
+    def read_company_details_db_model_from_cid(self, cid: str) -> CompanyDetails | None:
         """
         Read a CompanyDetails from the given cid
         :param cid: The UUID of the CompanyDetails
         :return: The CompanyDetails with the matching cid
         """
-        collection = self.mydb[Collections.CompanyDBModel.value]
-        doc = collection.find_one({"_id": cid})
-        if not doc:
-            raise ValueError(f"CompanyDetails with cid {cid} not found")
-        # _id zu cid für das Modell mappen
-        doc["cid"] = doc["_id"]
-        company_db_model = CompanyDBModel(**doc)
-        return CompanyDetails.from_db_model(company_db_model)
+
+        return get_company_details_from_db(self.mydb, cid)
 
     def insert_extractor_db_result(self, extractor_result: ExtractorResult):
         """
