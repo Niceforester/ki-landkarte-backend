@@ -1,4 +1,4 @@
-db = db.getSiblingDB('admin');
+db = db.getSiblingDB('mydb');
 
 db.createCollection("ExtractorDBResult", {
   validator: {

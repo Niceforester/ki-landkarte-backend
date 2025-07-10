@@ -11,7 +11,10 @@ from app.services.geocoder import Geocoder
 from app.shared.data.company_model import CompanyModel
 from app.shared.data.shared_models import CoordinatesModel
 
-RABBITMQ_URL = os.getenv("RABBITMQ_URL")
+RABBITMQ_USERNAME = os.getenv("RABBITMQ_USERNAME", "guest")
+RABBITMQ_PASSWORD = os.getenv("RABBITMQ_PASSWORD", "guest")
+RABBITMQ_HOST = os.getenv("RABBITMQ_HOST", "localhost")
+RABBITMQ_URL = f"amqp://{RABBITMQ_USERNAME}:{RABBITMQ_PASSWORD}@{RABBITMQ_HOST}:5672/"
 
 
 class Queues(Enum):

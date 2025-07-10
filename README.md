@@ -1,23 +1,29 @@
 # Backend für Mitteldeutsche KI-Landkarte
 
-  ## Ausführen
+## Voraussetzungen
+- Python 3.12
+- Installieren der Dependencies:
+  - `pip install -r requirements.txt`
 
-Start:
-- `docker compose up --build`
+## Ausführen
 
-Stop:
+Starten von MongoDB und RabbitMQ:
+- `docker compose up -d`
+
+Stoppen von MongoDB und RabbitMQ:
 - `docker compose down`
 
-Die API ist anschließend unter `http://127.0.0.1:8081/` erreichbar.
+Starten des Servers:
+- `fastapi dev app/main.py`
 
-Das RabbitMQ Dashboard ist anschließend unter `http://127.0.0.1:15672/` mit den folgenden Credentials erreichbar:
-- username: `guest`
-- password: `guest`
-
+Folgende Services sind anschließend erreichbar:
+- RabbitMQ: `http://127.0.0.1:15672/`
+  - Username: `guest`
+  - Password: `guest`
+- Backend: `http://127.0.0.1:8080/`
 
 ## Entwicklung
 
-- Python 3.12
 - Empfohlene IDE: [PyCharm](https://www.jetbrains.com/pycharm/)
 - Einrichtung der Git Hooks
 
