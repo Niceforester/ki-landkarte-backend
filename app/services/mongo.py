@@ -8,7 +8,6 @@ from app.shared.data.company_overview_model import CompanyOverviewModel
 from app.shared.data.extractor_page import ExtractorPage
 from app.shared.data.extractor_result import ExtractorResult
 from app.shared.data.company_details_model import CompanyDetails
-from app.api.data.company.details import get_company_details_from_db
 
 
 class Collections(Enum):
@@ -119,7 +118,10 @@ class DatabaseManager:
         :return: The CompanyDetails with the matching cid
         """
 
-        return get_company_details_from_db(self.mydb, cid)
+        company_db_model = self.read_company_db_model_from_cid(cid)
+        if company_db_model is None:
+            raise ValueError("Company not found")
+        return CompanyDetails.from_db_model(company_db_model)
 
     def insert_extractor_db_result(self, extractor_result: ExtractorResult):
         """

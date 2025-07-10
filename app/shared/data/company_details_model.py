@@ -19,9 +19,8 @@ class CompanyDetails(BaseModel):
     key_facts: List[str]
 
     @classmethod
-    def from_db_model(cls, db_model: CompanyDBModel) -> CompanyDetails:
-
-        return cls(
+    def from_db_model(self, db_model: CompanyDBModel) -> "CompanyDetails":
+        return CompanyDetails(
             cid=db_model.cid,
             name=db_model.name,
             logo=db_model.logo,

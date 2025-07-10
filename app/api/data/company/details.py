@@ -1,13 +1,12 @@
-from app.shared.data.company_db_model import CompanyDBModel
+from app.services.mongo import DatabaseManager
 from app.shared.data.company_details_model import CompanyDetails
-from pymongo.database import Database
 
 
-def get_company_details_from_db(db: Database, cid: str) -> CompanyDetails | None:
-    collection = db["CompanyDBModel"]
-    doc = collection.find_one({"_id": cid})
-    if not doc:
-        return None
-    doc["cid"] = doc["_id"]
-    company_db_model = CompanyDBModel(**doc)
-    return CompanyDetails.from_db_model(company_db_model)
+def get_company_details_from_db(cid: str) -> CompanyDetails | None:
+    """
+    Retrieves detailed information about a specific company from the database.
+    :param cid: Company ID
+    :return: CompanyDetails instance or None if not found
+    """
+
+    return DatabaseManager().read_company_details_db_model_from_cid(cid)

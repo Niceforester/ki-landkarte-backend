@@ -2,7 +2,6 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from fastapi import status
 from datetime import datetime
-
 from app.main import app
 from app.shared.data.company_details_model import CompanyDetails
 from app.shared.data.company_db_model import ContactDBModel
@@ -17,6 +16,9 @@ client = TestClient(app)
 
 
 def create_mock_company_details():
+    """
+    Returns a mock CompanyDetails object for testing.
+    """
     return CompanyDetails(
         cid="test-cid-123",
         name="Test Company",
@@ -54,6 +56,9 @@ def create_mock_company_details():
 
 
 def test_get_company_details_success():
+    """
+    Should fail if response code isn't 200 or the returned company data is incorrect.
+    """
     with patch(
         "app.services.mongo.DatabaseManager.read_company_details_db_model_from_cid"
     ) as mock_db:
@@ -69,6 +74,9 @@ def test_get_company_details_success():
 
 
 def test_get_company_details_not_found():
+    """
+    Should fail if response code isn't 404 or the error message is incorrect when company is not found.
+    """
     with patch(
         "app.services.mongo.DatabaseManager.read_company_details_db_model_from_cid"
     ) as mock_db:
@@ -79,6 +87,9 @@ def test_get_company_details_not_found():
 
 
 def test_get_company_details_server_error():
+    """
+    Should fail if response code isn't 500 or the error message is incorrect when a server error occurs.
+    """
     with patch(
         "app.services.mongo.DatabaseManager.read_company_details_db_model_from_cid"
     ) as mock_db:
