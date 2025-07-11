@@ -1,13 +1,13 @@
 services:
   rabbitmq:
-    image: rabbitmq:3-management
+    image: rabbitmq:4-management
     container_name: rabbitmq
     hostname: rabbitmq
     ports:
       - "5672:5672"
       - "15672:15672"
   mongodb:
-    image: mongodb/mongodb-community-server:latest
+    image: docker.io/library/mongo:4.4.16
     container_name: mongodb
     ports:
       - "27017:27017"
