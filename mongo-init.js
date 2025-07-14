@@ -1,4 +1,4 @@
-db = db.getSiblingDB('mydb')
+db = db.getSiblingDB('mydb');
 
 db.createCollection("ExtractorDBResult", {
   validator: {
@@ -147,4 +147,3 @@ db.createCollection("CompanyOverviewDBModel", {
 validationLevel: "strict",
 validationAction: "error",
 });
-
