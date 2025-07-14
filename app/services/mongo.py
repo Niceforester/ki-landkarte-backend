@@ -7,6 +7,7 @@ from pymongo.errors import DuplicateKeyError
 from app.shared.data.company_overview_db_model import CompanyOverviewDBModel
 from app.shared.data.extractor_result import ExtractorResult
 from app.shared.data.company_db_model import CompanyDBModel
+from app.shared.data.company_details_model import CompanyDetails
 
 """
 # type: ignore[return-value] because Union type is irrelevant
@@ -205,6 +206,18 @@ class DatabaseManager:
         return self.__read_with_attr_from_collection(
             "_id", cid, Collections.ExtractorDBResult
         )  # type: ignore[return-value]
+
+    def read_company_details_db_model_from_cid(self, cid: str) -> CompanyDetails | None:
+        """
+        Read a CompanyDetails from the given cid
+        :param cid: The UUID of the CompanyDetails
+        :return: The CompanyDetails with the matching cid
+        """
+
+        company_db_model = self.read_company_db_model_from_cid(cid)
+        if company_db_model is None:
+            return None
+        return CompanyDetails.from_db_model(company_db_model)
 
     def insert_extractor_db_result(self, extractor_result: ExtractorResult) -> bool:
         """

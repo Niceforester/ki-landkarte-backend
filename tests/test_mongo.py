@@ -1,7 +1,7 @@
 import random
 from datetime import datetime
 
-import mongomock
+import mongomock  # type: ignore
 from starlette.testclient import TestClient
 
 from app.main import app

@@ -6,6 +6,7 @@ from starlette.responses import Response
 
 from app.shared.data.company_overview_db_model import CompaniesOverviewUASModel
 import app.api.data.company.search as data_search
+from app.api.data.company.details import get_company_details_by_cid
 
 
 router = APIRouter()
@@ -36,3 +37,16 @@ async def search_companies(
         return overviews
     except Exception:
         raise HTTPException(status_code=400, detail="Error while loading companies")
+
+
+@router.get("/company/details")
+async def user_company_details(cid: str):
+    """
+    Providing GET-Endpoint for company details for FE
+    Company details: HTTP_200_OK
+    Not found: HTTP_404_NOT_FOUND
+    Exception: HTTP_400_BAD_REQUEST
+    :param cid: Company ID
+    :return: CompanyDetails or HTTP_400_BAD_REQUEST
+    """
+    return get_company_details_by_cid(cid)

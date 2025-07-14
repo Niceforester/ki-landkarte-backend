@@ -1,7 +1,6 @@
 from typing import List
 
 from fastapi import APIRouter, Query, HTTPException
-
 from app.api.data.company.search import (
     CompaniesOverviewUASModel,
     search_companies,
@@ -12,6 +11,8 @@ from app.api.data.update import validation, ExtractorResult
 from app.shared.data.urls import Urls
 from .crawl import validate_urls
 from ...shared.data.tax_no_model import TaxNoModel
+from app.api.data.company.details import get_company_details_by_cid
+from app.shared.data.company_details_model import CompanyDetails
 
 router = APIRouter()
 
@@ -52,6 +53,17 @@ async def searchcompanies(tags: List[str] = Query(default=[])):
     :return: list of filtered companies
     """
     return search_companies(tags)
+
+
+@router.get("/company/details", response_model=CompanyDetails)
+async def get_company_details(cid: str = Query(..., description="Company ID")):
+    """
+    Get detailed information about a specific company (CompanyDetails)
+
+    :param cid: Company ID
+    :return: CompanyDetails
+    """
+    return get_company_details_by_cid(cid)
 
 
 @router.post("/company/search/id_by_tax_no")
