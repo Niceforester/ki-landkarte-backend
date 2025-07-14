@@ -4,6 +4,11 @@ from typing import List
 import aio_pika
 from aio_pika import connect_robust
 from aio_pika.abc import AbstractRobustConnection, AbstractRobustChannel
+from pydantic import ValidationError
+
+from app.services.geocoder import Geocoder
+from app.shared.data.company_model import CompanyModel
+from app.shared.data.shared_models import CoordinatesModel
 
 RABBITMQ_URL = "amqp://guest:guest@localhost/"
 
@@ -53,6 +58,21 @@ async def consume_queue(channel: AbstractRobustChannel, queue_name: str) -> None
         async for message in queue_iter:
             async with message.process():
                 print(f"Received from {queue_name}: {message.body.decode()}")
+
+                if queue.name == Queues.UPDATER_OUTPUT.value:
+                    try:
+                        cm: CompanyModel = CompanyModel.model_validate_json(
+                            message.body.decode()
+                        )
+                    except ValidationError as exc:
+                        print("ValidationError: " + str(exc))
+                    coords: CoordinatesModel = Geocoder().lookup(
+                        street=cm.contact.street,
+                        city=cm.contact.city,
+                        zip=cm.contact.zip,
+                        no=cm.contact.no,
+                    )
+                    print(f"Coordinates: {coords}")
 
 
 async def publish_message(queue_name: str, message: str) -> None:
