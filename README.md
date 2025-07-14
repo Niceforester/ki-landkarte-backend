@@ -2,16 +2,19 @@
 
 ## Ausführen
 
-### Python (ohne Containerisierung)
+### Entwicklung
 
-Starten von MongoDB und RabbitMQ:
-- `docker compose up -d`
+```shell
+# Installieren der Dependencies
+$ pip install -r requirements.txt
+# Starten von MongoDB und RabbitMQ
+$ docker compose up -d
+# Starten des Servers
+$ fastapi dev app/main.py
 
-Stoppen von MongoDB und RabbitMQ:
-- `docker compose down -v`
-
-Starten des Servers:
-- `fastapi dev app/main.py`
+# Beenden von MongoDB und RabbitMQ
+$ docker compose down -v
+```
 
 Folgende Services sind anschließend erreichbar:
 - RabbitMQ: `http://127.0.0.1:15672/`
@@ -21,11 +24,13 @@ Folgende Services sind anschließend erreichbar:
 
 ### Docker
 
-Starten des Backends:
-- `docker compose --file docker-compose-full.yml up -d --build`
+```shell
+# Starten des Backends
+$ docker compose --file docker-compose-full.yml up -d --build
 
-Stoppen des Backends:
-- `docker compose down -v`
+# Stoppen des Backends
+$ docker compose down -v
+```
 
 Folgende Services sind anschließend erreichbar:
 - RabbitMQ: `http://127.0.0.1:15672/`
@@ -33,11 +38,9 @@ Folgende Services sind anschließend erreichbar:
   - Password: `guest`
 - Backend: `http://127.0.0.1:8081/`
 
-## Entwicklung
+## Entwicklungsumgebung
 
 - Python 3.12
-- Installieren der Dependencies:
-  - `pip install -r requirements.txt`
 - Empfohlene IDE: [PyCharm](https://www.jetbrains.com/pycharm/)
 - Einrichtung der Git Hooks
 
