@@ -38,3 +38,4 @@ services:
       PYTHONUNBUFFERED: 1
       MONGO_HOST: mongodb
       RABBITMQ_HOST: rabbitmq
+      BASE_URL: http://127.0.0.1:8081
