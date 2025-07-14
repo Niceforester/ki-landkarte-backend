@@ -19,8 +19,8 @@ class Location(BaseModel):
     city: str
 
 
-class CompanyOverviewModel(BaseModel):
-    _id: str
+class CompanyOverviewDBModel(BaseModel):
+    cid: str
     logo: str
     name: str
     description: str

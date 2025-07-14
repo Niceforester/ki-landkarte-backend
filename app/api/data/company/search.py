@@ -27,9 +27,9 @@ def search_companies(tags: List[str]) -> CompaniesOverviewUASModel:
             raise ValueError("no data found")
 
         for company in company_models:
-            a = company.model_dump()
+            company_dump = company.model_dump()
 
-            all_companies.companies.append(CompanyOverviewDBModel(**a))
+            all_companies.companies.append(CompanyOverviewDBModel(**company_dump))
     except Exception:
         all_companies = CompaniesOverviewUASModel(
             companies=[
