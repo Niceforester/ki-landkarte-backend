@@ -46,7 +46,6 @@ class Geocoder:
             "postalcode": zip,
             "city": city,
         }
-
         # Secure rate limit
         with Geocoder._lock:
             now = time.monotonic()
@@ -54,7 +53,6 @@ class Geocoder:
             if delta < Geocoder._RATE_LIMIT_SECONDS:
                 time.sleep(Geocoder._RATE_LIMIT_SECONDS - delta)
             Geocoder._last_call_ts = time.monotonic()
-
         try:
             response = httpx.get(
                 self._SEARCH_URL,
@@ -67,7 +65,6 @@ class Geocoder:
             raise ConnectionError(
                 f"HTTP error while talking to Nominatim: {exc}"
             ) from exc
-
         results = response.json()
         if not results:
             raise LookupError("No matching coordinates found")

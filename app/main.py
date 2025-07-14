@@ -30,6 +30,7 @@ async def lifespan(_):
     queue_names = rmq.get_consumer_queues()
 
     for queue in queue_names:
+        await channel.declare_queue(queue, durable=True)
         asyncio.create_task(rmq.consume_queue(channel, queue))
 
     dbm = db.DatabaseManager()

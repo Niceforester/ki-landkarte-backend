@@ -10,6 +10,7 @@ from app.api.data.extract import CrawlResult, extract_data
 from app.api.data.update import validation, ExtractorResult
 from app.shared.data.urls import Urls
 from .crawl import validate_urls
+from ...services.rabbitmq import publish_message, Queues
 from ...shared.data.company_db_model import CompanyDBModel
 from ...shared.data.company_overview_db_model import CompanyOverviewDBModel
 from ...shared.data.tax_no_model import TaxNoModel
@@ -28,7 +29,7 @@ async def root():
 
 @router.post("/update")
 async def update(extractor_result: ExtractorResult):
-    return validation(extractor_result)
+    return await validation(extractor_result)
 
 
 @router.post("/crawl")
@@ -40,12 +41,13 @@ async def crawl_urls(urls: Urls):
     :param urls: Urls
     """
     validate_urls(urls)
-    return {}
+    await publish_message(Queues.CRAWLER_INPUT.value, urls.model_dump_json())
+    return {""}
 
 
 @router.post("/extract")
 async def extract(crawl_result: CrawlResult):
-    return extract_data(crawl_result)
+    return await extract_data(crawl_result)
 
 
 @router.get("/company/search", response_model=CompaniesOverviewUASModel)

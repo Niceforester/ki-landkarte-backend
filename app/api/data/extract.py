@@ -1,10 +1,12 @@
 from fastapi import HTTPException
-from starlette.responses import JSONResponse
+from starlette.responses import Response
+
+from app.services.rabbitmq import publish_message, Queues
 from app.shared.data.crawl_result import CrawlResult
 
 
 # ==API endpoint==
-def extract_data(crawl_result: CrawlResult):
+async def extract_data(crawl_result: CrawlResult):
     """
     extract data from crawl result
     validation of received data:
@@ -16,13 +18,9 @@ def extract_data(crawl_result: CrawlResult):
     """
     if not crawl_result.tld or "." not in crawl_result.tld:
         raise HTTPException(status_code=400)
-    if not crawl_result.pages or not any(page.html for page in crawl_result.pages):
+    if not crawl_result.pages or not any(page.content for page in crawl_result.pages):
         raise HTTPException(status_code=422)
 
-    return JSONResponse(
-        status_code=200,
-        content={
-            "message": "OK",
-            "tld": crawl_result.tld,
-        },
-    )
+    await publish_message(Queues.EXTRACTOR_INPUT.value, crawl_result.model_dump_json())
+
+    return Response(status_code=200)

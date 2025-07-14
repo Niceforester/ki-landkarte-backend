@@ -10,9 +10,9 @@ class Page(BaseModel):
     Attributes:
         url: URL of page
         date: crawl date and time of page
-        html: HTML content of page
+        content: HTML content of page
     """
 
     url: str
     date: datetime
-    html: str
+    content: str

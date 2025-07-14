@@ -1,3 +1,5 @@
+from unittest.mock import AsyncMock, patch
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -6,7 +8,8 @@ client = TestClient(app)
 
 
 class TestUpdateCompany:
-    def test_page_success(self):
+    @patch("app.api.data.update.handle_extractor_output", new_callable=AsyncMock)
+    def test_page_success(self, handle_extractor_output):
         """
         Testing with completed input.
         "cid": "str",
@@ -31,7 +34,8 @@ class TestUpdateCompany:
         )
         assert response.status_code == 200
 
-    def test_page_failure(self):
+    @patch("app.api.data.update.handle_extractor_output", new_callable=AsyncMock)
+    def test_page_failure(self, handle_extractor_output):
         """
         Testing with failed input. Content of pages is missing
         "cid": "1", "tax_nom": "1245", "pages": []
@@ -42,7 +46,8 @@ class TestUpdateCompany:
         )
         assert response.status_code == 422
 
-    def test_url_failure(self):
+    @patch("app.api.data.update.handle_extractor_output", new_callable=AsyncMock)
+    def test_url_failure(self, handle_extractor_output):
         """
         Testing with failed input. Content of url is incorrect.
         :return: Code: 400 if Test is completed
@@ -60,7 +65,8 @@ class TestUpdateCompany:
 
         assert response.status_code == 400
 
-    def test_all_failure(self):
+    @patch("app.api.data.update.handle_extractor_output", new_callable=AsyncMock)
+    def test_all_failure(self, handle_extractor_output):
         """
         Testing with failed input. Content of json is missing.
         :return: Code: 422 if Test is completed
@@ -69,7 +75,8 @@ class TestUpdateCompany:
 
         assert response.status_code == 422
 
-    def test_cid_failure(self):
+    @patch("app.api.data.update.handle_extractor_output", new_callable=AsyncMock)
+    def test_cid_failure(self, handle_extractor_output):
         """
         Testing with failed input. Content of cid is incorrect.
         :return: Code: 422 if Test is completed

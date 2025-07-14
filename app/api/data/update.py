@@ -1,33 +1,16 @@
 from fastapi import HTTPException
-from starlette.responses import JSONResponse
+from starlette.responses import Response
 
+from app.services.rabbitmq import handle_extractor_output
 from app.shared.data.extractor_result import ExtractorResult
 
 
-def validation(data: ExtractorResult):
+async def validation(data: ExtractorResult):
     """
-    Compares the company data from the database with the extracted data.
-    Updates the company data with the extracted data, if there is any new data.
+    Updates the company data with the extracted data.
+    Publishes the ExtractorResult to Updater after inserting it into the database.
 
     :param data: ExtractorResult with company information.
-    """
-
-    print("Validation started...")
-    print(data)
-
-    testing(data)
-
-    return JSONResponse(
-        status_code=200,
-        content={"message": "OK", "cid": data.cid, "tax_no": data.tax_no},
-    )  # Replying with the Status Code 200 if the Function is done
-
-
-def testing(data: ExtractorResult):
-    """
-    Testing the Data of the Extractor Result for any empty values.
-    :param data: ExtractorResult with company information.
-    :return:
     """
     if (
         not data.pages or not data.tax_no or not data.cid
@@ -39,3 +22,7 @@ def testing(data: ExtractorResult):
     for page in data.pages:  # Checking if the Url is correct
         if not page.url or "." not in page.url:
             raise HTTPException(status_code=400)
+
+    await handle_extractor_output(data.model_dump_json())
+
+    return Response(status_code=200)
