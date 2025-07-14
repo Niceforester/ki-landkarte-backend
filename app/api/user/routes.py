@@ -4,7 +4,7 @@ from typing import List
 from starlette import status
 from starlette.responses import Response
 
-from app.shared.data.company_overview_model import CompaniesOverview
+from app.shared.data.company_overview_db_model import CompaniesOverviewUASModel
 import app.api.data.company.search as data_search
 
 
@@ -30,7 +30,7 @@ async def search_companies(
     :return: CompaniesOverview or HTTP_400_BAD_REQUEST
     """
     try:
-        overviews: CompaniesOverview = data_search.search_companies(tags=tags)
+        overviews: CompaniesOverviewUASModel = data_search.search_companies(tags=tags)
         if not overviews.companies:
             return Response(status_code=status.HTTP_204_NO_CONTENT)
         return overviews

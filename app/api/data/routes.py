@@ -3,7 +3,7 @@ from typing import List
 from fastapi import APIRouter, Query, HTTPException
 
 from app.api.data.company.search import (
-    CompaniesOverview,
+    CompaniesOverviewUASModel,
     search_companies,
     id_by_tax_no,
 )
@@ -43,7 +43,7 @@ async def extract(crawl_result: CrawlResult):
     return extract_data(crawl_result)
 
 
-@router.get("/company/search", response_model=CompaniesOverview)
+@router.get("/company/search", response_model=CompaniesOverviewUASModel)
 async def searchcompanies(tags: List[str] = Query(default=[])):
     """
     search for companies with tags

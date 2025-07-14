@@ -1,41 +1,17 @@
 from typing import List
+
+
 from app.services.mongo import DatabaseManager
-from app.shared.data.company_overview_model import (
-    CompaniesOverview,
-    CompanyOverview,
+from app.shared.data.company_overview_db_model import (
+    CompaniesOverviewUASModel,
+    CompanyOverviewDBModel,
     Location,
-    CompanyOverviewModel,
 )
 
-
-def convert_companyoverviewmodel_to_companyoverview(
-    model: CompanyOverviewModel,
-) -> CompanyOverview:
-    """
-    Converts a CompanyOverviewModel instance to a CompanyOverview instance.
-
-    Args:
-        model (CompanyOverviewModel): The database model instance representing company overview data.
-
-    Returns:
-        CompanyOverview: converted CompanyOverviewModel
-    """
-    return CompanyOverview(
-        cid=str(model._id),
-        logo=model.logo,
-        name=model.name,
-        description=model.description,
-        location=Location(
-            street=model.location.street,
-            no=model.location.no,
-            zip=model.location.zip,
-            city=model.location.city,
-        ),
-        tags=model.tags,
-    )
+from app.shared.data.shared_models import CoordinatesModel
 
 
-def search_companies(tags: List[str]) -> CompaniesOverview:
+def search_companies(tags: List[str]) -> CompaniesOverviewUASModel:
     """
     Searching for companies with given filters
 
@@ -43,65 +19,75 @@ def search_companies(tags: List[str]) -> CompaniesOverview:
     :return: CompaniesOverview: a list of companies under the given filters
     """
     db_manager = DatabaseManager()
+    all_companies = CompaniesOverviewUASModel(companies=[])
     tags = [tag.strip() for tag in tags if tag.strip() != ""]
     try:
         company_models = db_manager.read_all_company_overview_db_model()
         if not company_models:
             raise ValueError("no data found")
-        all_companies: List[CompanyOverview] = [
-            convert_companyoverviewmodel_to_companyoverview(c) for c in company_models
-        ]
+
+        for company in company_models:
+            a = company.model_dump()
+
+            all_companies.companies.append(CompanyOverviewDBModel(**a))
     except Exception:
-        all_companies = [
-            CompanyOverview(
-                cid="1",
-                logo="https://example.com/logo1.png",
-                name="KI GmbH",
-                description="Ein innovatives KI-Unternehmen",
-                location=Location(
-                    street="Musterstraße",
-                    no="1",
-                    zip="12345",
-                    city="Leipzig",
+        all_companies = CompaniesOverviewUASModel(
+            companies=[
+                CompanyOverviewDBModel(
+                    cid="1",
+                    logo="https://example.com/logo1.png",
+                    name="KI GmbH",
+                    description="Ein innovatives KI-Unternehmen",
+                    location=Location(
+                        street="Musterstraße",
+                        no="1",
+                        zip="12345",
+                        city="Leipzig",
+                        coordinates=CoordinatesModel(lat=51.3336335, lon=12.3934552),
+                    ),
+                    tags=["KI"],
                 ),
-                tags=["KI"],
-            ),
-            CompanyOverview(
-                cid="2",
-                logo="https://example.com/logo2.png",
-                name="IT GmbH",
-                description="Ein innovatives IT-Unternehmen",
-                location=Location(
-                    street="Musterstraße",
-                    no="2",
-                    zip="12345",
-                    city="Leipzig",
+                CompanyOverviewDBModel(
+                    cid="2",
+                    logo="https://example.com/logo2.png",
+                    name="IT GmbH",
+                    description="Ein innovatives IT-Unternehmen",
+                    location=Location(
+                        street="Musterstraße",
+                        no="2",
+                        zip="12345",
+                        city="Leipzig",
+                        coordinates=CoordinatesModel(lat=51.357626, lon=12.389944),
+                    ),
+                    tags=["KI", "Leipzig"],
                 ),
-                tags=["KI", "Leipzig"],
-            ),
-            CompanyOverview(
-                cid="3",
-                logo="https://example.com/logo3.png",
-                name="ClusterIT GmbH",
-                description="Cluster-Systemhaus",
-                location=Location(
-                    street="Infrastrukturweg",
-                    no="3",
-                    zip="54321",
-                    city="Dresden",
+                CompanyOverviewDBModel(
+                    cid="3",
+                    logo="https://example.com/logo3.png",
+                    name="ClusterIT GmbH",
+                    description="Cluster-Systemhaus",
+                    location=Location(
+                        street="Infrastrukturweg",
+                        no="3",
+                        zip="54321",
+                        city="Dresden",
+                        coordinates=CoordinatesModel(lat=51.366831, lon=12.470244),
+                    ),
+                    tags=["ClusterIT"],
                 ),
-                tags=["ClusterIT"],
-            ),
-        ]
+            ]
+        )
 
     if not tags:
-        return CompaniesOverview(companies=all_companies)
+        return all_companies
 
     filtered = [
-        company for company in all_companies if any(tag in company.tags for tag in tags)
+        company
+        for company in all_companies.companies
+        if any(tag in company.tags for tag in tags)
     ]
 
-    return CompaniesOverview(companies=filtered)
+    return CompaniesOverviewUASModel(companies=filtered)
 
 
 def id_by_tax_no(tax_no: str) -> str | None:
