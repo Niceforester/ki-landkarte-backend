@@ -1,10 +1,10 @@
 from enum import Enum
 import os
-from datetime import datetime
 from typing import List, Union
 
 import pymongo
 from pymongo.database import Database
+from pymongo.errors import DuplicateKeyError
 
 from app.shared.data.company_overview_db_model import CompanyOverviewDBModel
 from app.shared.data.extractor_result import ExtractorResult
