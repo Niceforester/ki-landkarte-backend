@@ -18,6 +18,7 @@ from app.shared.data.company_details_model import CompanyDetails
 MONGO_USERNAME = os.getenv("MONGO_USERNAME", "root")
 MONGO_PASSWORD = os.getenv("MONGO_PASSWORD", "example")
 MONGO_HOST = os.getenv("MONGO_HOST", "localhost")
+MONGO_URL = f"mongodb://{MONGO_USERNAME}:{MONGO_PASSWORD}@{MONGO_HOST}:27017/mydb?authSource=admin"
 
 
 class Collections(Enum):
@@ -81,9 +82,7 @@ class DatabaseManager:
         """
         if not cls._instance:
             instance = super(DatabaseManager, cls).__new__(cls)
-            instance.client = pymongo.MongoClient(
-                f"mongodb://{MONGO_USERNAME}:{MONGO_PASSWORD}@{MONGO_HOST}:27017/mydb?authSource=admin"
-            )
+            instance.client = pymongo.MongoClient(MONGO_URL)
             instance.mydb = instance.client["mydb"]
             cls._instance = instance
         return cls._instance
