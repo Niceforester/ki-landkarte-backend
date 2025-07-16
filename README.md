@@ -8,7 +8,7 @@
 # Installieren der Dependencies
 $ pip install -r requirements.txt
 # Starten von MongoDB und RabbitMQ
-$ docker compose up -d
+$ docker compose --file docker-compose-dev.yml up -d
 # Starten des Servers
 $ fastapi dev app/main.py
 
@@ -26,7 +26,7 @@ Folgende Services sind anschließend erreichbar:
 
 ```shell
 # Starten des Backends
-$ docker compose --file docker-compose-full.yml up -d --build
+$ docker compose up -d --build
 
 # Stoppen des Backends
 $ docker compose down -v
@@ -36,7 +36,7 @@ Folgende Services sind anschließend erreichbar:
 - RabbitMQ: `http://127.0.0.1:15672/`
   - Username: `guest`
   - Password: `guest`
-- Backend: `http://127.0.0.1:8081/`
+- Backend: `http://127.0.0.1:8000/`
 
 ## Entwicklungsumgebung
 

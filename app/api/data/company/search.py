@@ -1,14 +1,12 @@
 from typing import List
 
+from fastapi import HTTPException
 
 from app.services.mongo import DatabaseManager
 from app.shared.data.company_overview_db_model import (
     CompaniesOverviewUASModel,
     CompanyOverviewDBModel,
-    Location,
 )
-
-from app.shared.data.shared_models import CoordinatesModel
 
 
 def search_companies(tags: List[str]) -> CompaniesOverviewUASModel:
@@ -18,76 +16,33 @@ def search_companies(tags: List[str]) -> CompaniesOverviewUASModel:
     :param tags: list of given filters
     :return: CompaniesOverview: a list of companies under the given filters
     """
-    db_manager = DatabaseManager()
-    all_companies = CompaniesOverviewUASModel(companies=[])
-    tags = [tag.strip() for tag in tags if tag.strip() != ""]
     try:
-        company_models = db_manager.read_all_company_overview_db_model()
-        if not company_models:
-            raise ValueError("no data found")
+        db_manager = DatabaseManager()
+        all_companies = CompaniesOverviewUASModel(companies=[])
+        tags = [tag.strip() for tag in tags if tag.strip() != ""]
+
+        company_models: list[CompanyOverviewDBModel] = (
+            db_manager.read_all_company_overview_db_model()
+        )
 
         for company in company_models:
             company_dump = company.model_dump()
 
             all_companies.companies.append(CompanyOverviewDBModel(**company_dump))
+
+        if not tags:
+            return all_companies
+
+        filtered = [
+            company
+            for company in all_companies.companies
+            if any(tag in company.tags for tag in tags)
+        ]
+
+        return CompaniesOverviewUASModel(companies=filtered)
+
     except Exception:
-        all_companies = CompaniesOverviewUASModel(
-            companies=[
-                CompanyOverviewDBModel(
-                    cid="1",
-                    logo="https://example.com/logo1.png",
-                    name="KI GmbH",
-                    description="Ein innovatives KI-Unternehmen",
-                    location=Location(
-                        street="Musterstraße",
-                        no="1",
-                        zip="12345",
-                        city="Leipzig",
-                        coordinates=CoordinatesModel(lat=51.3336335, lon=12.3934552),
-                    ),
-                    tags=["KI"],
-                ),
-                CompanyOverviewDBModel(
-                    cid="2",
-                    logo="https://example.com/logo2.png",
-                    name="IT GmbH",
-                    description="Ein innovatives IT-Unternehmen",
-                    location=Location(
-                        street="Musterstraße",
-                        no="2",
-                        zip="12345",
-                        city="Leipzig",
-                        coordinates=CoordinatesModel(lat=51.357626, lon=12.389944),
-                    ),
-                    tags=["KI", "Leipzig"],
-                ),
-                CompanyOverviewDBModel(
-                    cid="3",
-                    logo="https://example.com/logo3.png",
-                    name="ClusterIT GmbH",
-                    description="Cluster-Systemhaus",
-                    location=Location(
-                        street="Infrastrukturweg",
-                        no="3",
-                        zip="54321",
-                        city="Dresden",
-                        coordinates=CoordinatesModel(lat=51.366831, lon=12.470244),
-                    ),
-                    tags=["ClusterIT"],
-                ),
-            ]
-        )
-
-    if not tags:
-        return all_companies
-
-    filtered = [
-        company
-        for company in all_companies.companies
-        if any(tag in company.tags for tag in tags)
-    ]
-
-    return CompaniesOverviewUASModel(companies=filtered)
+        raise HTTPException(status_code=500, detail="Error: Database not reachable.")
 
 
 def id_by_tax_no(tax_no: str) -> str | None:

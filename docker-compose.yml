@@ -6,6 +6,13 @@ services:
     ports:
       - "5672:5672"
       - "15672:15672"
+    environment:
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: -rabbitmq -setcookie mycookie
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping --erlang-cookie "mycookie"
+      interval: 10s
+      timeout: 5s
+      retries: 5
   mongodb:
     image: docker.io/library/mongo:4.4.16
     container_name: mongodb
@@ -17,3 +24,17 @@ services:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: example
       MONGO_INITDB_DATABASE: mydb
+  backend:
+    build: .
+    container_name: backend
+    depends_on:
+      mongodb:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      PYTHONUNBUFFERED: 1
+      MONGO_HOST: mongodb
+      RABBITMQ_HOST: rabbitmq

@@ -2,6 +2,7 @@ import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.data.routes import router as data_router
 from app.api.user.routes import router as user_router
@@ -42,6 +43,16 @@ async def lifespan(_):
 
 
 app = FastAPI(lifespan=lifespan)
+
+# to make the API available for the Frontend with a different origin
+# an origin includes a protocol, domain and port
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(user_router, prefix="/user")
 app.include_router(data_router, prefix="/data")

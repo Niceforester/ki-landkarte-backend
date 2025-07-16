@@ -8,6 +8,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-EXPOSE 8081
+EXPOSE 8000
 
-ENTRYPOINT ["fastapi", "run", "app/main.py", "--port", "8081"]
+ENTRYPOINT ["fastapi", "run", "app/main.py", "--port", "8000"]
