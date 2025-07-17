@@ -43,12 +43,17 @@ db.CompanyDBModel.insertOne({
     "IT-Sicherheit",
     "Softwarelösungen"
   ],
-  description_long: "KUPPER IT GmbH bietet innovative, effiziente und sichere IT-Lösungen an. Das Unternehmen ist spezialisiert auf Cloud & Rechenzentrum Services, IT-Infrastrukturlösungen, Digitalisierung, IT-Sicherheit und Softwareentwicklung.",
-  description_short: "IT. innovativ. effizient. sicher.",
+  description_long: "Als mitteldeutsches IT-Versorgungsunternehmen mit Hauptsitz in Leipzig sowie Standorten in Berlin und Chemnitz unterstützt die KUPPER IT seine Kunden mit einem breiten Produkt- und Dienstleistungsportfolio, welches durch tief greifende Kenntnisse sowie über 25 Jahre Markterfahrung gestützt wird. Auf diesem Know-how aufbauend besitzen Kupper IT-Kompetenzen und -Fähigkeiten, die nahezu jedes Szenario lösen lassen. Kluge Köpfe und innovative Denker sind dafür unser wichtigstes Kapital, um individuelle zugeschnittene Lösungen zu schaffen. KUPPER IT gestaltet gemeinsam mit seinen Kunden und Partnern IT-Lösungen, die individuell nicht nur Geschäftsprozesse, Aufgaben und Informationsflüsse digitalisieren, sondern die in eben dieser ganzheitlichen Betrachtung auch Raum dafür geben, die sich drastisch verändernde Welt des Arbeitsplatzes in Einklang zur persönlichen Entwicklung der Menschen zu stellen. Die Verfügbarkeit und Sicherheit ihrer Daten liegt in KUPPER ITs Verantwortung. Für die optimale IT-Sicherheit sind bei KUPPER IT leistungsstarke Technologien und ein Team von erfahrenen und zertifizierten Ingenieuren rund um die Uhr aktiv. KUPPER IT lässt dabei hinsichtlich ihrer Prozesse auch mal in die Karten blicken und sind stolz, dass ihre Arbeit im Unternehmen und im Rechenzentrum den ISO Standards 27001 und 27018 für Cloud Service Provider sowie der Qualitätssicherung nach ISO 9001 genügt.",
+  description_short: "KUPPER IT GmbH bietet innovative, effiziente und sichere IT-Lösungen an. Das Unternehmen ist spezialisiert auf Cloud & Rechenzentrum Services, IT-Infrastrukturlösungen, Digitalisierung, IT-Sicherheit und Softwareentwicklung.",
   use_cases: [
     {
       title: "Cloud Services",
-      description: "Bereitstellung von Cloud-Diensten wie vBox Cloudspeicher und Veeam Cloud Connect",
+      description: "Innovative Cloud Services auf höchstem technologischem Niveau. Als Cloud Services oder auch Cloud Computing Anbieter stellet KUPPER IT ihnen Ressourcen wie etwa Server, Speicher, Datenbanken und Software über das Internet, so zu sagen aus der Cloud zur Verfügung. Das ermöglicht ihnen eine bedarfsorientiert Skalierungen sowie die Erreichung einer hohen Innovationsfähigkeit und Flexibilität bei gleichzeitig hochverfügbaren und sicheren Datenverarbeitungsprozessen. So können sie ihre IT an die jeweils aktuelle Geschäftssituation anpassen. Die Bereitstellung von KUPPER ITs Cloud Services erfolgt stets nach dem pay-as-you-use Modell, bei dem ausschließlich nach tatsächlicher Nutzung abgerechnet wird. Somit können sie ihre Betriebskosten senken und langfristige Investitionen in IT-Infrastruktur gehören der Vergangenheit an.",
+      references: []
+    },
+    {
+      title: "IT-Infrastrukturlösungen",
+      description: "Planung, Implementierung und Betrieb von IT-Infrastrukturen. KUPPER IT ist ihr Partner für hochverfügbare und individuell entwickelte IT-Infrastrukturen. KUPPER IT setzt für sie bedarfsgerechte, kostenorientierte und stets erweiterbare IT-Lösungen um. Die Individualität der Anforderungen an IT-Infrastrukturen und die unterschiedlichen Einsatzgebiete erfordern eine hohe themenübergreifende Lösungskompetenz. Verbunden mit bedarfsgerechter und kostenorientierter Betrachtung gibt KUPPER IT ihnen Infrastrukturlösungen an die Hand, die jeden Bereich ihres Unternehmens erreichen und verbinden.",
       references: []
     }
   ],
@@ -59,15 +64,19 @@ db.CompanyDBModel.insertOne({
     no: "15", 
     zip: "04103",
     city: "Leipzig",
-    phone: "+49 341 305 36 0",
+    phone: "+49341305360",
     email: "info@kupper-it.com",
     coordinates: {
                 "lat": 51.3341,
                 "lon": 12.3937
     }
   },
-  last_update: new Date("2025-06-05T20:55:22"),
+  last_update: new Date("2025-07-17T13:03:32"),
   key_facts: [
+    "Cloud Computing Rechenzentren",
+    "Infrastrukturen & Produkte",
+    "Anwendersoftware Lösungen",
+    "Dienstleistungen Support",
     "ISO 9001 zertifiziert",
     "ISO 14001 zertifiziert",
     "ISO 27001 zertifiziert",
@@ -81,7 +90,7 @@ db.CompanyOverviewDBModel.insertOne({
   _id: "bc9e9a42-1a9e-45ff-8978-d50e64ed6693",
   logo: "https://www.kupper-it.com/typo3conf/ext/kp_website_kp/Resources/Public/img/logoKPinvert.svg",
   name: "KUPPER IT GmbH",
-  description: "IT. innovativ. effizient. sicher.",
+  description: "KUPPER IT GmbH bietet innovative, effiziente und sichere IT-Lösungen an. Das Unternehmen ist spezialisiert auf Cloud & Rechenzentrum Services, IT-Infrastrukturlösungen, Digitalisierung, IT-Sicherheit und Softwareentwicklung.",
   location: {
     street: "Prager Straße",
     no: "15",
@@ -388,37 +397,40 @@ db.CompanyDBModel.insertOne({
   tax_no: "DE223921079",
   urls: {
       main: "https://www.e-dox.ag/",
-      career: "",
+      career: "https://example.com/",
       news: "https://www.e-dox.ag/blog/"
   },
-  logo: "edoxLogo-e1691976916270.png",
-  name: "e-dox",
+  logo: "https://www.e-dox.ag/wp-content/uploads/2021/06/edoxLogo-e1601976916270.png",
+  name: "e-dox AG",
   tags: [
     "Beratung",
-    "Prozessverbesserung"
+    "Prozessverbesserung",
+    "Digitalisierung",
+    "Leipzig",
+    "Magdeburg"
   ],
   description_long: "Die e-dox AG mit Sitz in Leipzig ist spezialisiert auf die Digitalisierung und Optimierung betrieblicher Abläufe in kleinen und mittleren Unternehmen. Als langjähriger Xerox®-Vertragspartner bietet e-dox Lösungen rund um Managed Print Services, Dokumentenmanagement und digitale Arbeitswelten. Dabei kombiniert das Unternehmen Technik, Software und agile Methoden, um Prozesse effizienter zu gestalten und Arbeitsumgebungen zu schaffen, die Menschen stärken. Ziel ist es, Unternehmen durch individuelle Beratung, Automatisierung und passende Technologien zukunftsfähig zu machen.",
-  description_short: "Managed Print Services, Dokumentenmanagement, Verkauf von Multifunktionsgeräte und Officedrucker von Xerox und Digitalisierung mit 360° Perspektive mit epido®",
+  description_short: "e-dox AG löst den Knoten in deinem betrieblichen Abläufen in 3 Monaten. Der Digitalisierung hat e-dox AG sich verschrieben. Sie digitalisieren, automatisieren und gestalten. Für mehr Zeit für wertschöpfende Aufgaben.",
   use_cases: [
     {
-      title: "Wir lösen den Knoten in deinen betrieblichen Abläufen in 3 Monaten",
-      description: "Digitalisierung von betrieblichen Abläufen und Einbindung von KI in Arbeitsprozesse",
-      references: [
-        {
-          url: "https://www.e-dox.ag/leistungen/knoten-loesen-gefoerdert/",
-          company_name: "Zentrallabor GmbH"
-        }
-      ]
-    }
-  ],
-  references: [
+      title: "Managed Print Services",
+      description: "Ein Service, mit dem Druckkosten im gesamten Unternehmen verwaltet werden. Drucker sind zentral über das interne Netzwerk verbunden und Mitarbeiter loggen sich nach Bedarf und Recht an den jeweiligen Maschinen an. Vermeide Fehldrucke und unnütze Druckaufträge, um die Verbrauchskosten im Unternehmen niedrig zu halten. Mit unseren Managed Print Services sieht man genau, was und wieviel in Ihrem Unternehmen gedruckt wird. Durch Optimierung der Drucklandschaft an den richtigen Stellen spart man so Druckkosten in einer Spanne von 20 bis 50% jährlich und arbeitet gleichzeitig umweltfreundlicher.",
+      references: []
+    },
     {
-      url: "https://www.e-dox.ag/leistungen/knoten-loesen-gefoerdert/",
-      company_name: "Brandschutzbüro Jürgen Hahn GmbH"
+      title: "Dokumentenmanagement",
+      description: "Mitarbeiter verbringen viel Zeit damit, Dokumente zu verwalten und zu aktualisieren. Diese Zeit und Energie sollte eigentlich für wertschöpfende Aufgaben genutzt werden. Mit e-dox AG kann das Dokumentenmanagement auf einfache und effiziente Weise automatisiert werden, so dass man von all den Daten auch profitiert. Vor allem papierlastige Prozesse rund um Dokumente und deren Verwaltung lassen sich einfach und schnell digitalisieren und in einem Dokumentenmanagement verwalten. Erleichtere dir die Arbeit mit flexiblem Zugriff auf Dokumente und profitiere von einer schnelleren Reaktionsfähigkeit.",
+      references: []
+    },
+    {
+      title: "Multifunktionsgeräte und Officedrucker von Xerox",
+      description: "e-dox AGs Hardware-Portfolio erleichtert den Arbeitsalltag im Unternehmen, egal ob im Büro oder in der Verwaltung. e-dox AG hat ein vielfältiges Angebot an Multifunktionsdruckern, Büromaschinen und vielen Peripheriegeräten mit denen sie dich und deinen digitalen Arbeitsplatz ausgestalten können. Genau nach Bedarf, Budget und im besprochenen Zeitrahmen.",
+      references: []
     }
   ],
+  references: [],
   contact: {
-    contact_partner: "Susanne Krajan",
+    contact_partner: "Marcus Putschli",
     street: "Maximilianallee",
     no: "2",
     zip: "04129",
@@ -430,20 +442,21 @@ db.CompanyDBModel.insertOne({
                 "lon": 12.3994
     }
   },
-  last_update: new Date("2025-06-05T20:18:49"),
+  last_update: new Date("2025-07-17T13:03:32"),
   key_facts: [
     "200+ Kunden",
     "20 Jahre im Geschäft",
-    "Unser Hardware-Portfolio erleichtert den Arbeitsalltag im Unternehmen – egal ob im Büro oder in der Verwaltung. Wir haben ein vielfältiges Angebot an Multifunktionsdruckern, Büromaschinen und vielen Peripheriegeräten"
+    "Geschäftsprozesse digitalisieren",
+    "Leipzig und Magdeburg"
   ]
 });
 
 //Insert into CompanyOverviewDBModel – valid (E-dox example)
 db.CompanyOverviewDBModel.insertOne({
   _id: "96ee7900-c1a0-48d0-a2aa-301c50ce0aff",
-  logo: "https://e-dox.de/wp-content/uploads/2023/04/e-dox-Logo-01.png",
-  name: "e-dox",
-  description: "Managed Print Services, Dokumentenmanagement, Verkauf von Multifunktionsgeräte und Officeddrucker von Xerox und Digitalisierung mit 360° Perspektive mit epido®",
+  logo: "https://www.e-dox.ag/wp-content/uploads/2021/06/edoxLogo-e1601976916270.png",
+  name: "e-dox AG",
+  description: "e-dox AG löst den Knoten in deinem betrieblichen Abläufen in 3 Monaten. Der Digitalisierung hat e-dox AG sich verschrieben. Sie digitalisieren, automatisieren und gestalten. Für mehr Zeit für wertschöpfende Aufgaben.",
   location: {
     street: "Maximilianallee",
     no: "2",
@@ -456,7 +469,10 @@ db.CompanyOverviewDBModel.insertOne({
   },
   tags: [
     "Beratung",
-    "Prozessverbesserung"
+    "Prozessverbesserung",
+    "Digitalisierung",
+    "Leipzig",
+    "Magdeburg"
   ]
 });
 
@@ -1136,75 +1152,25 @@ db.CompanyDBModel.insertOne({
   urls:{
       main: "https://sedenius.com/",
       career: "https://sedenius.com/index.php/karriere/",
-      news: ""
+      news: "https://example.com/"
     },
   logo: "https://sedenius.com/wp-content/uploads/2025/01/Sednius_Black_Bg@4x.png",
   name: "Sedenius Engineering GmbH",
   tags: [
-    "Mobile Robotik", "Sensordatenverarbeitung", "Sedenius Model Car"
+    "Mobile Robotik",
+    "Sensordatenverarbeitung",
+    "Sedenius Model Car",
+    "Dashboards",
+    "Mobile Robotik",
+    "IoT & eingebettete Systeme"
   ],
   description_long: "Die Sedenius Engineering GmbH mit Sitz in Leipzig ist ein innovatives Technologieunternehmen, das sich auf intelligente Systemintegration und datengetriebene Lösungen in den Bereichen Mobilität, Logistik und Industrie spezialisiert hat. Seit der Gründung im Jahr 2012 in Ingolstadt verfolgt Sedenius das Ziel, die Entwicklung autonomer Fahr- und Transportsysteme maßgeblich mitzugestalten. Heute agiert das Unternehmen als kompetenter Partner für Hersteller, Zulieferer und Dienstleister in der Automobil- und Logistikbranche sowie im öffentlichen Verkehrswesen.",
-  description_short: "Seit 2012 gestalten wir innovative Lösungen für Mobilität, Logistik und Industrie. Mit einem erfahrenen Team aus Ingenieuren und Softwareentwicklern setzen wir Projekte um, die technische Exzellenz mit praktischen Lösungen verbinden.",
+  description_short: "Seit 2012 gestaltet Sedenius Engineering GmbH innovative Lösungen für Mobilität, Logistik und Industrie. Mit einem erfahrenen Team aus Ingenieuren und Softwareentwicklern setzet Sedenius Engineering GmbH Projekte um, die technische Exzellenz mit praktischen Lösungen verbinden.",
   use_cases: [
     {
-      title: "Dashboards – Daten im Blick",
-      description: "Behalten Sie Ihre KPIs im Blick – mit individuell abgestimmten Dashboards, die klare Einblicke in Ihr Prozess liefern.",
-      references: [
-        {
-          url: "https://sedenius.com/index.php/dashboards/",
-          company_name: ""
-        }
-      ]
-    },
-    {
-      title: "Mobile Robotik – Prozesse automatisieren",
-      description: "Autonome agierende Systeme reduzieren manuelle Eingriffe und verbessern Ihre Wertschöpfungsprozesse.",
-      references: [
-        {
-          url: "https://sedenius.com/#portfolio",
-          company_name: ""
-        }
-      ]
-    },
-    {
-      title: "IoT & Eingebettete Systeme– Intelligente Vernetzung",
-      description: "Verbinden Sie Ihre Anlagen mit Echtzeitdaten und smarter Vernetzung – für maximale Effizienz.",
-      references: [
-        {
-          url: "https://sedenius.com/#portfolio",
-          company_name: ""
-        }
-      ]
-    },
-    {
-      title: "Automatisierung – Effizienz steigern",
-      description: "Optimieren Sie Produktion und Qualität durch gezielte Automatisierung und durch Einsatz von Robotik.",
-      references: [
-        {
-          url: "https://sedenius.com/#portfolio",
-          company_name: ""
-        }
-      ]
-    },
-    {
-      title: "Retro-Fit – Modernisierung",
-      description: "Modernisieren Sie Ihre Anlagen mit smarter Technologie, um Effizienz zu steigern und Kosten zu senken.",
-      references: [
-        {
-          url: "https://sedenius.com/#portfolio",
-          company_name: ""
-        }
-      ]
-    },
-    {
-      title: "Sensordatenverarbeitung für autonome Fahrzeuge",
-      description: "Holen Sie das Beste aus Ihrem Produkt heraus – mit individueller Hardware und perfekt integrierter Software.",
-      references: [
-        {
-          url: "https://sedenius.com/#portfolio",
-          company_name: ""
-        }
-      ]
+      title: "Dashboards",
+      description: "Daten im Blick behalten, Entscheidungen optimieren. In einer Welt voller Daten ist der richtige Überblick entscheidend. Mit Sedenius Engineering GmbHs individuell entwickelten Dashboards behalten Sie jederzeit die Kontrolle über Ihre wichtigsten Kennzahlen. Sedenius Engineering GmbH hilft Ihnen, komplexe Daten verständlich und übersichtlich darzustellen, in Echtzeit, interaktiv und exakt auf Ihre Anforderungen zugeschnitten.",
+      references: []
     }
   ],
   references: [],
@@ -1215,15 +1181,21 @@ db.CompanyDBModel.insertOne({
     zip: "04129",
     city: "Leipzig",
     phone: "+4934160247890",
-    email: "leipzig@e-dox.ag",
+    email: "info@sedenius.com",
     coordinates: {
                 "lat": 51.3577,
                 "lon": 12.3902
     }
   },
-  last_update: new Date("2025-06-05T20:38:32"),
+  last_update: new Date("2025-07-17T13:03:32"),
   key_facts: [
-    "Mobile Robotik", "Sensordatenverarbeitung", "Sedenius Model Car"
+    "Mobile Robotik",
+    "Sensordatenverarbeitung",
+    "Sedenius Model Car",
+    "Dashboards",
+    "Mobile Robotik",
+    "IoT & eingebettete Systeme",
+    "Sensordatenverarbeitung für autonome Fahrzeuge"
   ]
 });
 
@@ -1232,7 +1204,7 @@ db.CompanyOverviewDBModel.insertOne({
   _id: "6e4434d0-4204-4a8b-a057-1184d3b4d65a",
   logo: "https://sedenius.com/wp-content/uploads/2025/01/Sednius_Black_Bg@4x.png",
   name: "Sedenius Engineering GmbH",
-  description: "Seit 2012 gestalten wir innovative Lösungen für Mobilität, Logistik und Industrie. Mit einem erfahrenen Team aus Ingenieuren und Softwareentwicklern setzen wir Projekte um, die technische Exzellenz mit praktischen Lösungen verbinden.",
+  description: "Seit 2012 gestaltet Sedenius Engineering GmbH innovative Lösungen für Mobilität, Logistik und Industrie. Mit einem erfahrenen Team aus Ingenieuren und Softwareentwicklern setzet Sedenius Engineering GmbH Projekte um, die technische Exzellenz mit praktischen Lösungen verbinden.",
   location: {
     street: "Bitterfelderstraße",
     no: "7-9",
@@ -1244,6 +1216,11 @@ db.CompanyOverviewDBModel.insertOne({
     }
   },
   tags: [
-    "Mobile Robotik", "Sensordatenverarbeitung", "Sedenius Model Car"
+    "Mobile Robotik",
+    "Sensordatenverarbeitung",
+    "Sedenius Model Car",
+    "Dashboards",
+    "Mobile Robotik",
+    "IoT & eingebettete Systeme"
   ]
 });
