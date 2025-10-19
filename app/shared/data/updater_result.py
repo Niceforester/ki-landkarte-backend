@@ -8,7 +8,11 @@ from app.shared.data.shared_models import (
 )
 
 
-class ContactModel(BaseModel):
+class UpdaterResultContactModel(BaseModel):
+    """
+    Note that this class does **not** contain coordinates!
+    """
+
     contact_partner: str
     street: str
     no: str
@@ -18,7 +22,7 @@ class ContactModel(BaseModel):
     email: str
 
 
-class CompanyModel(BaseModel):
+class UpdaterResult(BaseModel):
     cid: str
     tax_no: str
     urls: UrlsModel
@@ -29,6 +33,6 @@ class CompanyModel(BaseModel):
     description_short: str
     use_cases: List[UseCaseModel]
     references: List[ReferenceModel]
-    contact: ContactModel
+    contact: UpdaterResultContactModel
     last_update: datetime
     key_facts: List[str]

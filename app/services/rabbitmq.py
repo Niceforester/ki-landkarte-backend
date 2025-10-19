@@ -12,14 +12,13 @@ from app.shared.data.crawl_result import CrawlResult
 from app.shared.data.extractor_result import ExtractorResult
 
 from app.services.mongo import DatabaseManager
-from app.shared.data.company_model import CompanyModel
 import json as jsonlib
 from app.services.geocoder import Geocoder
 from app.shared.data.company_db_model import CompanyDBModel
 from app.shared.data.company_db_model import ContactDBModel
 from app.shared.data.company_overview_db_model import CompanyOverviewDBModel, Location
 from app.shared.data.shared_models import CoordinatesModel
-
+from app.shared.data.updater_result import UpdaterResult
 
 RABBITMQ_USERNAME = os.getenv("RABBITMQ_USERNAME", "guest")
 RABBITMQ_PASSWORD = os.getenv("RABBITMQ_PASSWORD", "guest")
@@ -86,20 +85,22 @@ async def consume_queue(channel: AbstractRobustChannel, queue_name: str) -> None
                         if not contact:
                             raise ValueError("No contact found")
 
-                        coords: CoordinatesModel = Geocoder().lookup(
+                        coordinates: CoordinatesModel = Geocoder().lookup(
                             street=contact.get("street"),
                             city=contact.get("city"),
                             zip=contact.get("zip"),
                             no=contact.get("no"),
                         )
-                        if coords is None:
-                            raise ValueError("No coords found")
+                        if coordinates is None:
+                            raise ValueError("No coordinates found")
 
-                        cm: CompanyModel = CompanyModel(**data)
-                        cdbm = company_model_to_db_model(cm, coords)
+                        updater_result: UpdaterResult = UpdaterResult(**data)
+                        company_db_model = updater_result_to_company_db_model(
+                            updater_result, coordinates
+                        )
 
-                        print(cdbm)
-                        await handle_updater_output(cdbm)
+                        print(company_db_model)
+                        await handle_updater_output(company_db_model)
                     else:
                         print(f"Unknown queue: {queue_name}")
                 except ValidationError as e:
@@ -128,10 +129,10 @@ def company_db_model_to_overview_db_model(
     return result
 
 
-def company_model_to_db_model(
-    company_model: CompanyModel, coords: CoordinatesModel
+def updater_result_to_company_db_model(
+    updater_result: UpdaterResult, coordinates: CoordinatesModel
 ) -> CompanyDBModel:
-    db_dict = company_model.model_dump()
+    db_dict = updater_result.model_dump()
 
     contact_dict = db_dict["contact"]
     contact_db = ContactDBModel(
@@ -142,7 +143,7 @@ def company_model_to_db_model(
         city=contact_dict["city"],
         phone=contact_dict["phone"],
         email=contact_dict["email"],
-        coordinates=coords,
+        coordinates=coordinates,
     )
 
     db_dict["contact"] = contact_db
