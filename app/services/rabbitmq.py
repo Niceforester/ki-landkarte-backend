@@ -8,6 +8,7 @@ from aio_pika.abc import AbstractRobustConnection, AbstractRobustChannel
 
 from pydantic import ValidationError
 
+from app.services.extractor_result_merger import ExtractorResultMerger
 from app.shared.data.crawl_result import CrawlResult
 from app.shared.data.extractor_result import ExtractorResult
 
@@ -185,20 +186,35 @@ async def handle_crawler_output(body: str):
 
 
 async def handle_extractor_output(body: str):
-    """
-    Send the Message from the Extractor Output Queue to Updater Input Queue,
-    and persist the result to the database.
-    :param body: Message from the Extractor Output Queue (Extractor_Result).
+    """Processes a message from the Extractor Output Queue.
+
+    Loads the message, merges or persists the extractor result in the database,
+    and publishes the merged result to the Updater Input Queue.
+
+    Args:
+        body: The message body from the Extractor Output Queue as a JSON string.
+
+    Returns:
+        None
+
+    Raises:
+        Exception: If an unexpected error occurs during database operations or message publishing.
     """
     try:
         data = jsonlib.loads(body)
         result = ExtractorResult(**data)
         db_manager = DatabaseManager()
-        db_manager.update_extractor_db_result(result)
 
-        await publish_message(Queues.UPDATER_INPUT.value, result.model_dump_json())
+        final_result = ExtractorResultMerger.process_extractor_result(
+            db_manager, result
+        )
+
+        await publish_message(
+            Queues.UPDATER_INPUT.value, final_result.model_dump_json()
+        )
+
     except Exception as e:
-        print(f"Invalid Json: {e}")
+        print(f"Error in handle_extractor_output: {e}")
 
 
 async def handle_updater_output(company: CompanyDBModel):
