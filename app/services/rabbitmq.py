@@ -8,16 +8,12 @@ from aio_pika.abc import AbstractRobustConnection, AbstractRobustChannel
 
 from pydantic import ValidationError
 
-from app.services.extractor_result_merger import ExtractorResultMerger
-from app.shared.data.crawl_result import CrawlResult
-from app.shared.data.extractor_result import ExtractorResult
 
-from app.services.mongo import DatabaseManager
 import json as jsonlib
-from app.services.geocoder import Geocoder
 from app.shared.data.company_db_model import CompanyDBModel
 from app.shared.data.company_db_model import ContactDBModel
 from app.shared.data.company_overview_db_model import CompanyOverviewDBModel, Location
+from app.shared.data.reference_object import ReferenceObject
 from app.shared.data.shared_models import CoordinatesModel
 from app.shared.data.updater_result import UpdaterResult
 
@@ -80,28 +76,7 @@ async def consume_queue(channel: AbstractRobustChannel, queue_name: str) -> None
                     elif queue_name == Queues.EXTRACTOR_OUTPUT.value:
                         await handle_extractor_output(body)
                     elif queue_name == Queues.UPDATER_OUTPUT.value:
-                        data = jsonlib.loads(body)
-
-                        contact = data.get("contact")
-                        if not contact:
-                            raise ValueError("No contact found")
-
-                        coordinates: CoordinatesModel = Geocoder().lookup(
-                            street=contact.get("street"),
-                            city=contact.get("city"),
-                            zip=contact.get("zip"),
-                            no=contact.get("no"),
-                        )
-                        if coordinates is None:
-                            raise ValueError("No coordinates found")
-
-                        updater_result: UpdaterResult = UpdaterResult(**data)
-                        company_db_model = updater_result_to_company_db_model(
-                            updater_result, coordinates
-                        )
-
-                        print(company_db_model)
-                        await handle_updater_output(company_db_model)
+                        await handle_updater_output(body)
                     else:
                         print(f"Unknown queue: {queue_name}")
                 except ValidationError as e:
@@ -152,12 +127,14 @@ def updater_result_to_company_db_model(
 
 
 async def publish_message(queue_name: str, message: str) -> None:
-    """
-    Publish a message to a RabbitMQ queue.
+    """Publish a message to a RabbitMQ queue.
 
-    :param queue_name: The name of the queue to publish to.
-    :param message: The message to publish.
-    :return: None
+    Args:
+        queue_name: The name of the queue to publish to
+        message: The message to publish
+
+    Returns:
+        None
     """
     connection = await aio_pika.connect_robust(RABBITMQ_URL)
     async with connection:
@@ -170,81 +147,60 @@ async def publish_message(queue_name: str, message: str) -> None:
 
 
 async def handle_crawler_output(body: str):
-    """
-    Send the Message from the Crawler Output Queue to Extractor Input Queue.
-    :param body: Message from the Crawler Output Queue (Crawl_Result).
+    """Handles the crawler output from RabbitMQ.
+
+    Args:
+        body: The ID of the crawler output.
+
+    Returns:
+        The CrawlResult with the matching refernence
+
     """
     try:
         data = jsonlib.loads(body)
-        for domain in data:
-            crawl_result = CrawlResult(**domain)
+        for reference in data:
+            reference_object = ReferenceObject.model_validate(reference)
             await publish_message(
-                Queues.EXTRACTOR_INPUT.value, crawl_result.model_dump_json()
+                Queues.EXTRACTOR_INPUT.value, reference_object.model_dump_json()
             )
     except Exception as e:
         print(f"Invalid Json: {e}")
 
 
 async def handle_extractor_output(body: str):
-    """Processes a message from the Extractor Output Queue.
-
-    Loads the message, merges or persists the extractor result in the database,
-    and publishes the merged result to the Updater Input Queue.
+    """
+    Send the Message from the Extractor Output Queue to Updater Input Queue,
+    and persist the result to the database.
 
     Args:
-        body: The message body from the Extractor Output Queue as a JSON string.
+        body: Message from the Extractor Output Queue (ReferenceObject).
 
     Returns:
         None
 
     Raises:
-        Exception: If an unexpected error occurs during database operations or message publishing.
+           Exception: If an unexpected error occurs during validation or message publishing.
     """
     try:
-        data = jsonlib.loads(body)
-        result = ExtractorResult(**data)
-        db_manager = DatabaseManager()
-
-        final_result = ExtractorResultMerger.process_extractor_result(
-            db_manager, result
-        )
+        reference_object = ReferenceObject.model_validate_json(body)
 
         await publish_message(
-            Queues.UPDATER_INPUT.value, final_result.model_dump_json()
+            Queues.UPDATER_INPUT.value, reference_object.model_dump_json()
         )
-
     except Exception as e:
         print(f"Error in handle_extractor_output: {e}")
 
 
-async def handle_updater_output(company: CompanyDBModel):
+async def handle_updater_output(body: str):
     """
     Handle the Output from the Updater
     :param body: Message from the Updater Output Queue (CompanyDBModel).
     """
     try:
-        update_company_db_model_in_db(company)
-        update_company_overview_db_model_in_db(
-            company_db_model_to_overview_db_model(company)
-        )
+        _ = ReferenceObject.model_validate_json(body)
+        # if reference object is received, Updater has finished
     except Exception as e:
         print(f"Error converting or updating DB model: {e}")
-
-
-def update_company_db_model_in_db(new_company: CompanyDBModel):
-    db_manager = DatabaseManager()
-    db_manager.update_company_db_model(new_company)
-
-
-def update_company_overview_db_model_in_db(new_company: CompanyOverviewDBModel):
-    db_manager = DatabaseManager()
-    db_manager.update_company_overview_db_model(new_company)
-
-
-async def handle_crawler_input(body: str):
-    print("EXTRACTOR INPUT Received:", body)
-
-    await publish_message(Queues.CRAWLER_INPUT.value, body)
 
 
 async def start_consumers():
@@ -255,7 +211,6 @@ async def start_consumers():
     channel = await connection.channel()
 
     consumers = [
-        (Queues.CRAWLER_INPUT.value, handle_crawler_input),
         (Queues.CRAWLER_OUTPUT.value, handle_crawler_output),
         (Queues.EXTRACTOR_OUTPUT.value, handle_extractor_output),
         (Queues.UPDATER_OUTPUT.value, handle_updater_output),

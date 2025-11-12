@@ -147,3 +147,30 @@ db.createCollection("CompanyOverviewDBModel", {
 validationLevel: "strict",
 validationAction: "error",
 });
+
+db.createCollection("CrawlResultDBModel", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["_id", "tld", "pages"],
+      properties: {
+        _id: { bsonType: "objectId" },
+        tld: { bsonType: "string" },
+         pages: {
+          bsonType: "array",
+          items: {
+            bsonType: "object",
+            required: ["url", "date", "content"],
+            properties: {
+              url: { bsonType: "string" },
+              date: { bsonType: "date" },
+              content: { bsonType: "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+validationLevel: "strict",
+validationAction: "error",
+});

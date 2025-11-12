@@ -139,7 +139,8 @@ class TestMongo:
         test_company_db = db.read_company_db_model_from_cid("company_001")
         rand = random.randint(10, 9999)
         test_company_db.cid = "company_" + str(rand)
-        assert db.insert_company_db_model(test_company_db) is True
+        success, _ = db.insert_company_db_model(test_company_db)
+        assert success is True, "Insert failed"
         result = db.read_company_db_model_from_cid("company_" + str(rand))
         assert isinstance(result, CompanyDBModel), "Not a CompanyModel"
         assert result.cid == "company_" + str(rand), "Wrong cid"
@@ -150,7 +151,8 @@ class TestMongo:
         """
         test_company_db = db.read_company_db_model_from_cid("company_001")
         test_company_db.cid = "company_0022"
-        assert db.insert_company_db_model(test_company_db) is True, "Insert failed"
+        success, _ = db.insert_company_db_model(test_company_db)
+        assert success is True, "Insert failed"
         db.delete_company_db_model(test_company_db.cid)
         assert db.read_company_db_model_from_cid(test_company_db.cid) is None, (
             "Delete failed"
@@ -163,7 +165,8 @@ class TestMongo:
         db.insert_company_db_model(mock_company_db_model)
         test_company_db = db.read_company_db_model_from_cid("company_001")
         test_company_db.cid = "company_69"
-        assert db.update_company_db_model(test_company_db) is True, "Update failed"
+        success, _ = db.update_company_db_model(test_company_db)
+        assert success is True, "Update failed"
         assert db.read_company_db_model_from_cid(test_company_db.cid) is not None, (
             "Read failed"
         )

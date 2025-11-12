@@ -9,14 +9,24 @@ from fastapi import APIRouter, Query, status, Response, HTTPException
 from app.api.data.extract import CrawlResult, extract_data
 from app.api.data.update import validation, ExtractorResult
 from app.shared.data.urls import Urls
+from app.services.geocoder import Geocoder
 from .crawl import validate_urls
-from ...services.rabbitmq import publish_message, Queues
-from ...shared.data.company_db_model import CompanyDBModel
-from ...shared.data.company_overview_db_model import CompanyOverviewDBModel
-from ...shared.data.tax_no_model import TaxNoModel
+from app.services.extractor_result_merger import ExtractorResultMerger
+from app.services.rabbitmq import (
+    publish_message,
+    Queues,
+    updater_result_to_company_db_model,
+    company_db_model_to_overview_db_model,
+)
+from app.shared.data.company_db_model import CompanyDBModel
+from app.shared.data.company_overview_db_model import CompanyOverviewDBModel
+from app.shared.data.reference_object import ReferenceObject
+from app.shared.data.shared_models import CoordinatesModel
+from app.shared.data.tax_no_model import TaxNoModel
 from app.api.data.company.details import get_company_details_by_cid
 from app.shared.data.company_details_model import CompanyDetails
-from ...services.mongo import DatabaseManager
+from app.services.mongo import DatabaseManager
+from app.shared.data.updater_result import UpdaterResult
 
 router = APIRouter()
 db_manager = DatabaseManager()
@@ -305,3 +315,125 @@ async def delete_all_models_endpoint(cid: str):
     """
     db_manager.delete_all_models(cid)
     return Response(status_code=status.HTTP_200_OK)
+
+
+@router.delete("/crawl_result/{reference}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_crawl_result_endpoint(reference: str):
+    """endpoint to delete crawl result from database with the given reference
+    Args:
+        reference: The UUID of the crawl result
+    """
+    try:
+        db_manager.delete_crawl_result_db_model(reference)
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
+
+
+@router.get("/crawl_result/{reference}", response_model=CrawlResult)
+async def get_crawl_result_endpoint(reference: str):
+    """
+    endpoint to get crawl result from database with the given reference
+    Args:
+        reference: The UUID of the crawl result
+
+    Returns:
+        A CrawlResult object
+    """
+    try:
+        db_result = db_manager.read_company_crawl_result_db_model_from_reference(
+            reference
+        )
+        if not db_result:
+            return Response(status_code=status.HTTP_404_NOT_FOUND)
+        return db_result
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
+
+
+@router.post("/crawl_result")
+async def post_crawl_result_endpoint(request: CrawlResult):
+    """endpoint for inserting a new crawl result into the Database
+    Args:
+        request: CrawlResult object
+
+    Returns:
+        A CrawlResult object
+    """
+    success, reference = db_manager.insert_crawl_result_db_model(request)
+    if success and reference is not None:
+        return ReferenceObject(id=str(reference))
+    else:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
+
+
+@router.post("/updater_result")
+async def post_updater_result_endpoint(request: UpdaterResult):
+    """endpoint for updating a CompanyDBModel & CompanyOverviewDBModel with a UpdaterResult
+    Args:
+        request: UpdaterResult object
+
+    Returns:
+        A CrawlResult object
+    """
+    try:
+        coordinates: CoordinatesModel = Geocoder().lookup(
+            street=request.contact.street,
+            city=request.contact.city,
+            zip=request.contact.zip,
+            no=request.contact.no,
+        )
+    except LookupError:
+        return Response(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
+    company_db_model = updater_result_to_company_db_model(request, coordinates)
+    company_overview_db_model = company_db_model_to_overview_db_model(company_db_model)
+    if db_manager.update_company_db_model(
+        company_db_model
+    ) and db_manager.update_company_overview_db_model(company_overview_db_model):
+        reference_object_json = ReferenceObject(
+            id=str(company_db_model.cid)
+        ).model_dump()
+        return reference_object_json
+    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
+
+
+@router.get("/extractor_result/{reference}", response_model=ExtractorResult)
+async def get_extractor_result_endpoint(reference: str):
+    """endpoint to get extractor_result from database with the given reference
+    Args:
+        reference: The UUID of the crawl result
+
+    Returns:
+        A ExtractorResult object
+    """
+    try:
+        db_result = db_manager.read_extractor_db_result_from_cid(reference)
+        if not db_result:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+        return db_result
+
+    except HTTPException:
+        raise
+
+
+@router.post("/extractor_result")
+async def post_extractor_result_endpoint(request: ExtractorResult):
+    """endpoint for updating a ExtractorResult in the Database
+    Args:
+        request: ExtractorResult object
+
+    Returns:
+        the reference of the ExtractorResult object
+    """
+    try:
+        extractor_result = ExtractorResultMerger.process_extractor_result(
+            db_manager, request
+        )
+        if not extractor_result:
+            return HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
+        reference_object_json = ReferenceObject(
+            id=str(extractor_result.cid)
+        ).model_dump()
+        return reference_object_json
+    except HTTPException:
+        raise

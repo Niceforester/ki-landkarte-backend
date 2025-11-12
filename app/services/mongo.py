@@ -3,10 +3,12 @@ import os
 from typing import List, Union
 
 import pymongo
+from bson import ObjectId
 from pymongo.database import Database
 from pymongo.errors import DuplicateKeyError
 
 from app.shared.data.company_overview_db_model import CompanyOverviewDBModel
+from app.shared.data.crawl_result import CrawlResult
 from app.shared.data.extractor_result import ExtractorResult
 from app.shared.data.company_db_model import CompanyDBModel
 from app.shared.data.company_details_model import CompanyDetails
@@ -29,17 +31,21 @@ class Collections(Enum):
     ExtractorDBResult = "ExtractorDBResult"
     CompanyOverviewDBModel = "CompanyOverviewDBModel"
     CompanyDBModel = "CompanyDBModel"
+    CrawlResultDBModel = "CrawlResultDBModel"
 
 
 def _parse_json_to_basemodel(
     document: dict, collection: Collections
-) -> CompanyDBModel | CompanyOverviewDBModel | ExtractorResult:
+) -> CompanyDBModel | CompanyOverviewDBModel | ExtractorResult | CrawlResult:
     """
     Converts a JSON document to an ExtractorResult or CompanyModel or CompanyOverviewModel
     :param document: A Json document
     :param collection: The collection to convert to
     :return: ExtractorResult or CompanyModel or CompanyOverviewModel
     """
+    if collection == Collections.CrawlResultDBModel:
+        document.pop("_id", None)
+
     if "_id" in document:
         document["cid"] = str(document.pop("_id"))
 
@@ -50,6 +56,8 @@ def _parse_json_to_basemodel(
             return CompanyOverviewDBModel(**document)
         case "CompanyDBModel":
             return CompanyDBModel(**document)
+        case "CrawlResultDBModel":
+            return CrawlResult(**document)
     raise ValueError("Invalid collection")
 
 
@@ -90,7 +98,10 @@ class DatabaseManager:
     def __read_all_from_collection(
         self, collection: Collections
     ) -> Union[
-        List[ExtractorResult], List[CompanyDBModel], List[CompanyOverviewDBModel]
+        List[ExtractorResult],
+        List[CompanyDBModel],
+        List[CompanyOverviewDBModel],
+        List[CrawlResult],
     ]:
         """
         Read all records from collection
@@ -111,7 +122,7 @@ class DatabaseManager:
 
     def __read_with_attr_from_collection(
         self, attr: str, value: str, collection: Collections
-    ) -> CompanyDBModel | CompanyOverviewDBModel | ExtractorResult | None:
+    ) -> CompanyDBModel | CompanyOverviewDBModel | ExtractorResult | CrawlResult | None:
         """
             Read with attribute from collection
         :param attr: The attribute name which should be checked
@@ -121,14 +132,19 @@ class DatabaseManager:
         """
         if self._instance is not None:
             db_collection = self._instance.mydb[collection.value.__str__()]
+            if collection == Collections.CrawlResultDBModel:
+                value = ObjectId(value)
             myquery = {attr: value}
             result = db_collection.find_one(myquery)
+
             if result is None:
                 return None
             return _parse_json_to_basemodel(result, collection)
         return None
 
-    def __insert(self, collection: Collections, document: dict) -> bool:
+    def __insert(
+        self, collection: Collections, document: dict
+    ) -> tuple[bool, str | None]:
         """
         Insert document into the collection
         :param collection: The collection in which the attribute should be checked
@@ -141,14 +157,16 @@ class DatabaseManager:
                 result = db_collection.insert_one(_parse_basemodel_to_dbmodel(document))
             except DuplicateKeyError:
                 print("Duplicate key error")
-                return False
+                return False, None
 
             if result.acknowledged:
-                return True
-            return False
-        return False
+                return True, result.inserted_id
+            return False, None
+        return False, None
 
-    def __update(self, collection: Collections, document: dict) -> bool:
+    def __update(
+        self, collection: Collections, document: dict
+    ) -> tuple[bool, str | None]:
         """
         Update document into the collection
         :param collection: The collection in which the attribute should be updated
@@ -156,10 +174,7 @@ class DatabaseManager:
         :return: True if the update was successful, false otherwise
         """
         self.__delete(collection, str(document.get("cid")))
-        if self.__insert(collection, document):
-            return True
-
-        return False
+        return self.__insert(collection, document)
 
     def __delete(self, collection: Collections, cid: str):
         """
@@ -170,6 +185,8 @@ class DatabaseManager:
         """
         if self._instance is not None:
             db_collection = self._instance.mydb[collection.value.__str__()]
+            if collection == Collections.CrawlResultDBModel:
+                cid = ObjectId(cid)
             mquery = {"_id": cid}
             db_collection.delete_one(mquery)
 
@@ -225,7 +242,23 @@ class DatabaseManager:
             return None
         return CompanyDetails.from_db_model(company_db_model)
 
-    def insert_extractor_db_result(self, extractor_result: ExtractorResult) -> bool:
+    def read_company_crawl_result_db_model_from_reference(
+        self, reference: str
+    ) -> CrawlResult | None:
+        """Read a CrawlResult from the given reference
+        Args:
+            reference: The reference of the Company
+
+        Returns:
+            The CrawlResult with the matching reference
+        """
+        return self.__read_with_attr_from_collection(
+            "_id", reference, Collections.CrawlResultDBModel
+        )  # type: ignore[return-value]
+
+    def insert_extractor_db_result(
+        self, extractor_result: ExtractorResult
+    ) -> tuple[bool, str | None]:
         """
         Insert a ExtractorResult into the ExtractorDBResult collection
         :param extractor_result: The ExtractorResult which should be inserted
@@ -235,7 +268,9 @@ class DatabaseManager:
             Collections.ExtractorDBResult, extractor_result.model_dump()
         )  # type: ignore[return-value]
 
-    def insert_company_db_model(self, company_db_model: CompanyDBModel) -> bool:
+    def insert_company_db_model(
+        self, company_db_model: CompanyDBModel
+    ) -> tuple[bool, str | None]:
         """
         Insert a CompanyModel into the CompanyDBModel collection
         :param company_db_model: The CompanyDBModel which should be inserted
@@ -245,7 +280,7 @@ class DatabaseManager:
 
     def insert_company_overview_db_model(
         self, company_overview_db_model: CompanyOverviewDBModel
-    ) -> bool:
+    ) -> tuple[bool, str | None]:
         """
         Insert a CompanyOverviewDBModel into the CompanyOverviewDBModel collection
         :param company_overview_db_model: The CompanyOverviewDBModel which should be inserted
@@ -255,7 +290,23 @@ class DatabaseManager:
             Collections.CompanyOverviewDBModel, company_overview_db_model.model_dump()
         )
 
-    def update_extractor_db_result(self, extractor_result: ExtractorResult) -> bool:
+    def insert_crawl_result_db_model(
+        self, crawl_result: CrawlResult
+    ) -> tuple[bool, str | None]:
+        """Insert a CrawlResult into the CrawlResultDBModel collection
+        Args:
+            crawl_result: The CrawlResult which should be inserted
+
+        Returns:
+            True if the insertion was successful, False otherwise
+
+        """
+
+        return self.__insert(Collections.CrawlResultDBModel, crawl_result.model_dump())
+
+    def update_extractor_db_result(
+        self, extractor_result: ExtractorResult
+    ) -> tuple[bool, str | None]:
         """
         Update a ExtractorResult in the ExtractorDBResult collection
         :param extractor_result: The ExtractorDBResult which should be updated
@@ -266,7 +317,9 @@ class DatabaseManager:
             Collections.ExtractorDBResult, extractor_result.model_dump()
         )
 
-    def update_company_db_model(self, company_model: CompanyDBModel) -> bool:
+    def update_company_db_model(
+        self, company_model: CompanyDBModel
+    ) -> tuple[bool, str | None]:
         """
         Update a CompanyModel in the CompanyDBModel collection
         :param company_model: The CompanyModel which should be updated
@@ -276,7 +329,7 @@ class DatabaseManager:
 
     def update_company_overview_db_model(
         self, company_overview_db_model: CompanyOverviewDBModel
-    ) -> bool:
+    ) -> tuple[bool, str | None]:
         """
         Update a CompanyOverviewModel in the CompanyOverviewDBModel collection
         :param company_overview_db_model: The CompanyOverviewModel which should be updated
@@ -285,6 +338,19 @@ class DatabaseManager:
         return self.__update(
             Collections.CompanyOverviewDBModel, company_overview_db_model.model_dump()
         )
+
+    def update_crawl_result_db_model(
+        self, crawl_result: CrawlResult
+    ) -> tuple[bool, str | None]:
+        """Update a CrawlResultDBModel in the CrawlResultDBModel collection
+        Args:
+            crawl_result: The CrawlResultDBModel which should be updated
+
+        Returns:
+            True if the update was successful, False otherwise
+        """
+
+        return self.__update(Collections.CrawlResultDBModel, crawl_result.model_dump())
 
     def delete_extractor_db_result(self, cid: str):
         """
@@ -309,6 +375,16 @@ class DatabaseManager:
         :return: True if the deletion was successful, False otherwise
         """
         self.__delete(Collections.CompanyOverviewDBModel, cid)
+
+    def delete_crawl_result_db_model(self, reference: str):
+        """Delete a CrawlResultDBModel from the CrawlResultDBModel collection
+        Args:
+            reference: The UUID of the CrawlResultDBModel which should be deleted
+
+        Returns:
+            True if the deletion was successful, False otherwise
+        """
+        self.__delete(Collections.CrawlResultDBModel, reference)
 
     def delete_all_models(self, cid: str):
         """
