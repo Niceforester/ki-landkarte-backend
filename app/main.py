@@ -1,13 +1,18 @@
 import asyncio
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.responses import JSONResponse
 
 from app.api.data.routes import router as data_router
 from app.api.user.routes import router as user_router
 import app.services.rabbitmq as rmq
 import app.services.mongo as db
+import logging
+from app.services.backend_logger import setup_logger
 
 
 @asynccontextmanager
@@ -35,6 +40,7 @@ async def lifespan(_):
         asyncio.create_task(rmq.consume_queue(channel, queue))
 
     dbm = db.DatabaseManager()
+    setup_logger()
 
     yield
 
@@ -56,6 +62,21 @@ app.add_middleware(
 
 app.include_router(user_router, prefix="/user")
 app.include_router(data_router, prefix="/data")
+
+
+# to log validation exceptions on endpoints
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    logging.error(
+        "422 on %s %s: %s",
+        request.method,
+        request.url.path,
+        exc.errors(),
+    )
+    return JSONResponse(
+        status_code=422,
+        content={"detail": exc.errors()},
+    )
 
 
 @app.get("/")

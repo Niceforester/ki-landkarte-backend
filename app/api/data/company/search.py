@@ -1,3 +1,4 @@
+import logging
 from typing import List
 
 from fastapi import HTTPException
@@ -24,13 +25,17 @@ def search_companies(tags: List[str]) -> CompaniesOverviewUASModel:
         company_models: list[CompanyOverviewDBModel] = (
             db_manager.read_all_company_overview_db_model()
         )
+        logging.info("Fetched %d companies from database", len(company_models))
 
         for company in company_models:
             company_dump = company.model_dump()
-
             all_companies.companies.append(CompanyOverviewDBModel(**company_dump))
 
         if not tags:
+            logging.info(
+                "No tags provided; returning all %d companies",
+                len(all_companies.companies),
+            )
             return all_companies
 
         filtered = [
@@ -38,10 +43,14 @@ def search_companies(tags: List[str]) -> CompaniesOverviewUASModel:
             for company in all_companies.companies
             if any(tag in company.tags for tag in tags)
         ]
+        logging.info(
+            "Filtered companies by tags %s: %d match(es) found", tags, len(filtered)
+        )
 
         return CompaniesOverviewUASModel(companies=filtered)
 
-    except Exception:
+    except Exception as e:
+        logging.error("Error during company search - Database not reachable: %s", e)
         raise HTTPException(status_code=500, detail="Error: Database not reachable.")
 
 
@@ -55,11 +64,14 @@ def id_by_tax_no(tax_no: str) -> str | None:
     Returns:
         cid of company or None if company is not found.
     """
+    logging.info("Received request to resolve company id by tax_no=%s", tax_no)
 
     db = DatabaseManager()
     result = db.read_extractor_db_result_from_tax_no(tax_no)
 
     if result is None:
+        logging.warning("No company found for tax_no=%s", tax_no)
         return None
 
+    logging.info("Found company for tax_no=%s with cid=%s", tax_no, result.cid)
     return result.cid

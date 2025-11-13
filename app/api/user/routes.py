@@ -1,3 +1,4 @@
+import logging
 from fastapi import APIRouter, Query, HTTPException
 from typing import List
 
@@ -30,12 +31,15 @@ async def search_companies(
     :param tags: tags for filtering list -> don't do anything right now
     :return: CompaniesOverview or HTTP_400_BAD_REQUEST
     """
+    logging.info("GET user/company/search called with tags=%s", tags)
     try:
         overviews: CompaniesOverviewUASModel = data_search.search_companies(tags=tags)
         if not overviews.companies:
+            logging.info("GET user/company/search returned 204 No Content")
             return Response(status_code=status.HTTP_204_NO_CONTENT)
         return overviews
-    except Exception:
+    except Exception as e:
+        logging.error("Error while loading companies: %s", e)
         raise HTTPException(status_code=400, detail="Error while loading companies")
 
 
@@ -49,4 +53,5 @@ async def user_company_details(cid: str):
     :param cid: Company ID
     :return: CompanyDetails or HTTP_400_BAD_REQUEST
     """
+    logging.info("GET user/company/details called with cid=%s", cid)
     return get_company_details_by_cid(cid)

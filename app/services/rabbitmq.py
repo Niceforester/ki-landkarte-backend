@@ -1,4 +1,5 @@
 import os
+import logging
 from enum import Enum
 from typing import List
 
@@ -67,8 +68,8 @@ async def consume_queue(channel: AbstractRobustChannel, queue_name: str) -> None
     async with queue.iterator() as queue_iter:
         async for message in queue_iter:
             async with message.process():
-                print(f"Received from {queue_name}: {message.body.decode()}")
                 body = message.body.decode()
+                logging.info("Received message from %s", queue_name)
 
                 try:
                     if queue_name == Queues.CRAWLER_OUTPUT.value:
@@ -78,11 +79,11 @@ async def consume_queue(channel: AbstractRobustChannel, queue_name: str) -> None
                     elif queue_name == Queues.UPDATER_OUTPUT.value:
                         await handle_updater_output(body)
                     else:
-                        print(f"Unknown queue: {queue_name}")
+                        logging.warning(f"Unknown queue: {queue_name}")
                 except ValidationError as e:
-                    print(f"Validation error in queue {queue_name}: {e}")
+                    logging.error(f"Validation error in queue {queue_name}: {e}")
                 except Exception as e:
-                    print(f"Unexpected error in queue {queue_name}: {e}")
+                    logging.error(f"Unexpected error in queue {queue_name}: {e}")
 
 
 def company_db_model_to_overview_db_model(
@@ -144,6 +145,7 @@ async def publish_message(queue_name: str, message: str) -> None:
             aio_pika.Message(body=message.encode()),
             routing_key=queue_name,
         )
+        logging.info("Published to queue %s", queue_name)
 
 
 async def handle_crawler_output(body: str):
@@ -160,11 +162,12 @@ async def handle_crawler_output(body: str):
         data = jsonlib.loads(body)
         for reference in data:
             reference_object = ReferenceObject.model_validate(reference)
+            logging.info(f"Forwarding ReferenceObject: {reference_object.id}")
             await publish_message(
                 Queues.EXTRACTOR_INPUT.value, reference_object.model_dump_json()
             )
     except Exception as e:
-        print(f"Invalid Json: {e}")
+        logging.error(f"Invalid Json: {e}")
 
 
 async def handle_extractor_output(body: str):
@@ -183,12 +186,13 @@ async def handle_extractor_output(body: str):
     """
     try:
         reference_object = ReferenceObject.model_validate_json(body)
+        logging.info(f"Forwarding ReferenceObject: {reference_object.id}")
 
         await publish_message(
             Queues.UPDATER_INPUT.value, reference_object.model_dump_json()
         )
     except Exception as e:
-        print(f"Error in handle_extractor_output: {e}")
+        logging.error(f"Invalid Json: {e}")
 
 
 async def handle_updater_output(body: str):
@@ -200,7 +204,7 @@ async def handle_updater_output(body: str):
         _ = ReferenceObject.model_validate_json(body)
         # if reference object is received, Updater has finished
     except Exception as e:
-        print(f"Error converting or updating DB model: {e}")
+        logging.error(f"Error converting or updating DB model: {e}")
 
 
 async def start_consumers():
@@ -221,6 +225,8 @@ async def start_consumers():
 
         async def consumer_wrapper(msg):
             async with msg.process():
+                logging.info(f"Consuming message from {queue_name}")
                 await handler(msg.body.decode())
 
         await queue.consume(consumer_wrapper)
+        logging.info(f"Started consumer for {queue_name}")

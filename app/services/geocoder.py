@@ -1,5 +1,6 @@
 import threading
 import time
+import logging
 from typing import Final
 
 import httpx
@@ -51,8 +52,15 @@ class Geocoder:
             now = time.monotonic()
             delta = now - Geocoder._last_call_ts
             if delta < Geocoder._RATE_LIMIT_SECONDS:
-                time.sleep(Geocoder._RATE_LIMIT_SECONDS - delta)
+                wait_time = Geocoder._RATE_LIMIT_SECONDS - delta
+                logging.info(f"Rate limiting active, sleeping for {wait_time:.2f}s")
+                time.sleep(wait_time)
             Geocoder._last_call_ts = time.monotonic()
+
+        logging.info(
+            f"Sending request to Nominatim for address: {street} {no}, {zip} {city}"
+        )
+
         try:
             response = httpx.get(
                 self._SEARCH_URL,
@@ -62,17 +70,25 @@ class Geocoder:
             )
             response.raise_for_status()
         except httpx.HTTPError as exc:
+            logging.error(f"HTTP error while talking to Nominatim: {exc}")
             raise ConnectionError(
                 f"HTTP error while talking to Nominatim: {exc}"
             ) from exc
+
         results = response.json()
+        logging.info(f"Received response from Nominatim: {results}")
+
         if not results:
+            logging.warning("No matching coordinates found")
             raise LookupError("No matching coordinates found")
 
         hit = results[0]
         try:
-            return CoordinatesModel(lat=float(hit["lat"]), lon=float(hit["lon"]))
+            coords = CoordinatesModel(lat=float(hit["lat"]), lon=float(hit["lon"]))
+            logging.info(f"Parsed coordinates: lat={coords.lat}, lon={coords.lon}")
+            return coords
         except (KeyError, TypeError, ValidationError) as exc:
+            logging.error(f"Unexpected payload from Nominatim: {exc}")
             raise ValueError("Unexpected payload from Nominatim") from exc
 
 
@@ -87,8 +103,9 @@ def _demo() -> None:
     zip = "04229"
     city = "Leipzig"
 
+    logging.info(f"Demo lookup for: {street} {no}, {zip} {city}")
     coords = svc.lookup(street=street, no=no, zip=zip, city=city)
-    print(f"{street} {no}, {zip} {city}: {coords}")
+    logging.info(f"Result: {coords}")
 
 
 if __name__ == "__main__":

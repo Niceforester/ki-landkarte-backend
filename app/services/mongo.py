@@ -1,5 +1,6 @@
 from enum import Enum
 import os
+import logging
 from typing import List, Union
 
 import pymongo
@@ -58,6 +59,7 @@ def _parse_json_to_basemodel(
             return CompanyDBModel(**document)
         case "CrawlResultDBModel":
             return CrawlResult(**document)
+    logging.error("Invalid collection")
     raise ValueError("Invalid collection")
 
 
@@ -153,14 +155,23 @@ class DatabaseManager:
         """
         if self._instance is not None:
             db_collection = self._instance.mydb[collection.value.__str__()]
+            cid_for_log = str(document.get("cid")) if "cid" in document else None
             try:
                 result = db_collection.insert_one(_parse_basemodel_to_dbmodel(document))
             except DuplicateKeyError:
-                print("Duplicate key error")
+                logging.warning(
+                    f"Duplicate key on insert in {collection.value}: cid={cid_for_log}"
+                )
                 return False, None
 
             if result.acknowledged:
+                logging.info(
+                    f"Inserted into {collection.value}: cid={cid_for_log or result.inserted_id}"
+                )
                 return True, result.inserted_id
+            logging.error(
+                f"Insert not acknowledged in {collection.value}: cid={cid_for_log}"
+            )
             return False, None
         return False, None
 
@@ -173,8 +184,14 @@ class DatabaseManager:
         :param document: The document to be updated
         :return: True if the update was successful, false otherwise
         """
+        cid_for_log = str(document.get("cid"))
         self.__delete(collection, str(document.get("cid")))
-        return self.__insert(collection, document)
+        ok, inserted_id = self.__insert(collection, document)
+        if ok:
+            logging.info("Updated in %s: cid=%s", collection.value, cid_for_log)
+        else:
+            logging.error("Update failed in %s: cid=%s", collection.value, cid_for_log)
+        return ok, inserted_id
 
     def __delete(self, collection: Collections, cid: str):
         """
@@ -188,7 +205,16 @@ class DatabaseManager:
             if collection == Collections.CrawlResultDBModel:
                 cid = ObjectId(cid)
             mquery = {"_id": cid}
-            db_collection.delete_one(mquery)
+            result = db_collection.delete_one(mquery)
+            if result.acknowledged:
+                # acknowledged can be true even if 0 were deleted;
+                logging.info(
+                    f"Deleted from {collection.value}: cid={cid}, deleted_count={result.deleted_count}"
+                )
+            else:
+                logging.error(
+                    f"Delete not acknowledged in {collection.value}: cid={cid}"
+                )
 
     def read_all_company_overview_db_model(self) -> List[CompanyOverviewDBModel]:
         """
