@@ -1,7 +1,9 @@
 import logging
-from fastapi import HTTPException, status
-from app.shared.data.urls import Urls
+
 import validators
+from fastapi import HTTPException, status
+
+from app.shared.data.urls import Urls
 
 
 def is_valid_http_url(url: str) -> bool:
@@ -16,7 +18,7 @@ def is_valid_http_url(url: str) -> bool:
     return url.startswith("http://") or url.startswith("https://")
 
 
-def validate_urls(urls: Urls):
+def validate_urls(urls: Urls) -> None:
     """
     takes list of urls and throw 422, when one of them invalid
     :param urls: Urls

@@ -1,9 +1,12 @@
 import logging
+
 from fastapi import HTTPException
+
 from app.services.mongo import DatabaseManager
+from app.shared.data.company_details_model import CompanyDetails
 
 
-def get_company_details_by_cid(cid: str):
+def get_company_details_by_cid(cid: str) -> CompanyDetails:
     """
     Fetch company details by company ID (cid).
     :param cid: Company ID

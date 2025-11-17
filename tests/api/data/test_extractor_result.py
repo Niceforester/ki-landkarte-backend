@@ -1,7 +1,9 @@
-from fastapi.testclient import TestClient
-from unittest.mock import patch
-from app.main import app
+from unittest.mock import MagicMock, patch
+
 import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
 
 client = TestClient(app)
 
@@ -25,7 +27,7 @@ valid_extractor_result = {
 
 
 @patch("app.api.data.routes.db_manager.read_extractor_db_result_from_cid")
-def test_get_extractor_result_success(mock_read):
+def test_get_extractor_result_success(mock_read: MagicMock) -> None:
     """
     Successful get extractor result
     Args:
@@ -43,7 +45,7 @@ def test_get_extractor_result_success(mock_read):
 
 
 @patch("app.api.data.routes.db_manager.read_extractor_db_result_from_cid")
-def test_get_extractor_result_not_found(mock_read):
+def test_get_extractor_result_not_found(mock_read: MagicMock) -> None:
     """
     Failure get extractor result - no record found
     Args:
@@ -60,7 +62,7 @@ def test_get_extractor_result_not_found(mock_read):
 
 
 @patch("app.api.data.routes.db_manager.read_extractor_db_result_from_cid")
-def test_get_extractor_result_exception(mock_read):
+def test_get_extractor_result_exception(mock_read: MagicMock) -> None:
     """
     Failure get extractor result - unexpected exception (DB error)
     Der Endpoint fängt Exception **nicht** ab → pytest erwartet diese Exception.
@@ -73,7 +75,7 @@ def test_get_extractor_result_exception(mock_read):
     mock_read.assert_called_once_with("abc123")
 
 
-def test_get_extractor_result_invalid_reference():
+def test_get_extractor_result_invalid_reference() -> None:
     """
     Failure get extractor result - invalid or missing reference path param
     Returns: status code 405 (Method Not Allowed)

@@ -1,8 +1,9 @@
-from pydantic import BaseModel
 from typing import List
 
+from pydantic import BaseModel
 
-class Location(BaseModel):
+
+class MinLocation(BaseModel):
     """
     represents the location of a company
 
@@ -24,7 +25,7 @@ class CompanyOverviewDBModel(BaseModel):
     logo: str
     name: str
     description: str
-    location: Location
+    location: MinLocation
     tags: List[str]
 
 
@@ -45,7 +46,7 @@ class CompanyOverview(BaseModel):
     logo: str
     name: str
     description: str
-    location: Location
+    location: MinLocation
     tags: List[str]
 
 

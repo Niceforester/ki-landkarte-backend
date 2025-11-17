@@ -1,6 +1,6 @@
-from enum import Enum
-import os
 import logging
+import os
+from enum import Enum
 from typing import List, Union
 
 import pymongo
@@ -8,11 +8,11 @@ from bson import ObjectId
 from pymongo.database import Database
 from pymongo.errors import DuplicateKeyError
 
+from app.shared.data.company_db_model import CompanyDBModel
+from app.shared.data.company_details_model import CompanyDetails
 from app.shared.data.company_overview_db_model import CompanyOverviewDBModel
 from app.shared.data.crawl_result import CrawlResult
 from app.shared.data.extractor_result import ExtractorResult
-from app.shared.data.company_db_model import CompanyDBModel
-from app.shared.data.company_details_model import CompanyDetails
 
 """
 # type: ignore[return-value] because Union type is irrelevant
@@ -77,16 +77,17 @@ def _parse_basemodel_to_dbmodel(document: dict) -> dict:
 
 class DatabaseManager:
     _instance = None
+    client: pymongo.MongoClient | None = None
     mydb: Database
 
-    def __del__(self):
+    def __del__(self) -> None:
         """
         Is closing the database connection, when the class is destroyed.
         """
-        if hasattr(self, "client"):
+        if self.client is not None:
             self.client.close()
 
-    def __new__(cls):
+    def __new__(cls) -> "DatabaseManager":
         """
         When no instance exists, a new one will be created. If an instance already exists it returns the one.
         """
@@ -111,7 +112,7 @@ class DatabaseManager:
         :return: List of records
         """
         result: List[
-            Union[ExtractorResult, CompanyDBModel, CompanyOverviewDBModel]
+            Union[ExtractorResult, CompanyDBModel, CompanyOverviewDBModel, CrawlResult]
         ] = []
         if self._instance is not None:
             db_collection = self._instance.mydb[collection.value.__str__()]
@@ -134,9 +135,11 @@ class DatabaseManager:
         """
         if self._instance is not None:
             db_collection = self._instance.mydb[collection.value.__str__()]
+
+            query_value: str | ObjectId = value
             if collection == Collections.CrawlResultDBModel:
-                value = ObjectId(value)
-            myquery = {attr: value}
+                query_value = ObjectId(value)
+            myquery = {attr: query_value}
             result = db_collection.find_one(myquery)
 
             if result is None:
@@ -193,7 +196,7 @@ class DatabaseManager:
             logging.error("Update failed in %s: cid=%s", collection.value, cid_for_log)
         return ok, inserted_id
 
-    def __delete(self, collection: Collections, cid: str):
+    def __delete(self, collection: Collections, cid: str) -> None:
         """
         Delete document from the collection
         :param collection: The collection in which the company should be deleted
@@ -202,9 +205,11 @@ class DatabaseManager:
         """
         if self._instance is not None:
             db_collection = self._instance.mydb[collection.value.__str__()]
+
+            query_value: str | ObjectId = cid
             if collection == Collections.CrawlResultDBModel:
-                cid = ObjectId(cid)
-            mquery = {"_id": cid}
+                query_value = ObjectId(cid)
+            mquery = {"_id": query_value}
             result = db_collection.delete_one(mquery)
             if result.acknowledged:
                 # acknowledged can be true even if 0 were deleted;
@@ -292,7 +297,7 @@ class DatabaseManager:
         """
         return self.__insert(
             Collections.ExtractorDBResult, extractor_result.model_dump()
-        )  # type: ignore[return-value]
+        )
 
     def insert_company_db_model(
         self, company_db_model: CompanyDBModel
@@ -365,20 +370,7 @@ class DatabaseManager:
             Collections.CompanyOverviewDBModel, company_overview_db_model.model_dump()
         )
 
-    def update_crawl_result_db_model(
-        self, crawl_result: CrawlResult
-    ) -> tuple[bool, str | None]:
-        """Update a CrawlResultDBModel in the CrawlResultDBModel collection
-        Args:
-            crawl_result: The CrawlResultDBModel which should be updated
-
-        Returns:
-            True if the update was successful, False otherwise
-        """
-
-        return self.__update(Collections.CrawlResultDBModel, crawl_result.model_dump())
-
-    def delete_extractor_db_result(self, cid: str):
+    def delete_extractor_db_result(self, cid: str) -> None:
         """
         Delete a ExtractorDBResult from the ExtractorDBResult collection
         :param cid: The UUID of the ExtractorResult which should be deleted
@@ -386,7 +378,7 @@ class DatabaseManager:
         """
         self.__delete(Collections.ExtractorDBResult, cid)
 
-    def delete_company_db_model(self, cid: str):
+    def delete_company_db_model(self, cid: str) -> None:
         """
         Delete a CompanyDBModel from the CompanyDBModel collection
         :param cid: The UUID of the ExtractorResult which should be deleted
@@ -394,7 +386,7 @@ class DatabaseManager:
         """
         self.__delete(Collections.CompanyDBModel, cid)
 
-    def delete_company_overview_db_model(self, cid: str):
+    def delete_company_overview_db_model(self, cid: str) -> None:
         """
         Delete a CompanyOverviewDBModel from the CompanyOverviewDBModel collection
         :param cid: The UUID of the ExtractorResult which should be deleted
@@ -402,7 +394,7 @@ class DatabaseManager:
         """
         self.__delete(Collections.CompanyOverviewDBModel, cid)
 
-    def delete_crawl_result_db_model(self, reference: str):
+    def delete_crawl_result_db_model(self, reference: str) -> None:
         """Delete a CrawlResultDBModel from the CrawlResultDBModel collection
         Args:
             reference: The UUID of the CrawlResultDBModel which should be deleted
@@ -412,7 +404,7 @@ class DatabaseManager:
         """
         self.__delete(Collections.CrawlResultDBModel, reference)
 
-    def delete_all_models(self, cid: str):
+    def delete_all_models(self, cid: str) -> None:
         """
         Delete all record with the matching cid
         :param cid: The UUID of the Company

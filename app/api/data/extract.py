@@ -1,13 +1,14 @@
 import logging
+
 from fastapi import HTTPException
 from starlette.responses import Response
 
-from app.services.rabbitmq import publish_message, Queues
+from app.services.rabbitmq import Queues, publish_message
 from app.shared.data.crawl_result import CrawlResult
 
 
 # ==API endpoint==
-async def extract_data(crawl_result: CrawlResult):
+async def extract_data(crawl_result: CrawlResult) -> Response:
     """
     extract data from crawl result
     validation of received data:

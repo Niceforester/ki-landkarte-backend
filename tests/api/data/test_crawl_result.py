@@ -1,5 +1,6 @@
+from unittest.mock import MagicMock, patch
+
 from fastapi.testclient import TestClient
-from unittest.mock import patch
 
 from app.main import app
 
@@ -48,7 +49,7 @@ empty_crawl_result = [""]
 
 
 @patch("app.api.data.routes.db_manager.insert_crawl_result_db_model")
-def test_post_crawl_result_success(mock_insert):
+def test_post_crawl_result_success(mock_insert: MagicMock) -> None:
     """
     Successful post crawl result
     Args:
@@ -67,7 +68,7 @@ def test_post_crawl_result_success(mock_insert):
 
 
 @patch("app.api.data.routes.db_manager.insert_crawl_result_db_model")
-def test_post_crawl_result_db_failure(mock_insert):
+def test_post_crawl_result_db_failure(mock_insert: MagicMock) -> None:
     """
     Failure post crawl result DB-insert failure (400 Bad Request)
     Args:
@@ -85,7 +86,7 @@ def test_post_crawl_result_db_failure(mock_insert):
     mock_insert.assert_called_once()
 
 
-def test_post_crawl_result_missing_field():
+def test_post_crawl_result_missing_field() -> None:
     """
     Failure post crawl result DB-insert failure (400 Bad Request)
     Returns: status code 422
@@ -98,7 +99,7 @@ def test_post_crawl_result_missing_field():
     assert any(e["loc"][-1] == "tld" for e in errors)
 
 
-def test_post_crawl_result_invalid_date():
+def test_post_crawl_result_invalid_date() -> None:
     """
     Failure post crawl result invalid date
     Returns: status code 422
@@ -111,7 +112,7 @@ def test_post_crawl_result_invalid_date():
     assert any(e["loc"][-1] == "date" for e in errors)
 
 
-def test_post_crawl_result_empty_body():
+def test_post_crawl_result_empty_body() -> None:
     """
     Failure post crawl empty body
     Returns: status code 422
@@ -122,19 +123,19 @@ def test_post_crawl_result_empty_body():
     assert response.status_code == 422
 
 
-def test_post_crawl_result_non_json():
+def test_post_crawl_result_non_json() -> None:
     """
     Failure post crawl non-json
     Returns: status code 422/400
 
     """
-    response = client.post("/data/crawl_result", data="not a json")
+    response = client.post("/data/crawl_result", json="not a json")
 
     assert response.status_code in (400, 422)
 
 
 @patch("app.api.data.routes.db_manager.delete_crawl_result_db_model")
-def test_delete_crawl_result_success(mock_delete):
+def test_delete_crawl_result_success(mock_delete: MagicMock) -> None:
     """
     Successful delete crawl result
     Args:
@@ -152,7 +153,7 @@ def test_delete_crawl_result_success(mock_delete):
 
 
 @patch("app.api.data.routes.db_manager.delete_crawl_result_db_model")
-def test_delete_crawl_result_failure(mock_delete):
+def test_delete_crawl_result_failure(mock_delete: MagicMock) -> None:
     """
     Failure delete crawl result (DB deletion failed)
     Args:
@@ -170,7 +171,7 @@ def test_delete_crawl_result_failure(mock_delete):
 
 
 @patch("app.api.data.routes.db_manager.delete_crawl_result_db_model")
-def test_delete_crawl_result_invalid_reference(mock_delete):
+def test_delete_crawl_result_invalid_reference(mock_delete: MagicMock) -> None:
     """
     Failure delete crawl result with invalid reference type
     Returns: status code 204 because there is no such reference and it is already deleted
@@ -185,7 +186,7 @@ def test_delete_crawl_result_invalid_reference(mock_delete):
 @patch(
     "app.api.data.routes.db_manager.read_company_crawl_result_db_model_from_reference"
 )
-def test_get_crawl_result_success(mock_read):
+def test_get_crawl_result_success(mock_read: MagicMock) -> None:
     """
     Successful get crawl result
     Args:
@@ -206,7 +207,7 @@ def test_get_crawl_result_success(mock_read):
 @patch(
     "app.api.data.routes.db_manager.read_company_crawl_result_db_model_from_reference"
 )
-def test_get_crawl_result_not_found(mock_read):
+def test_get_crawl_result_not_found(mock_read: MagicMock) -> None:
     """
     Failure get crawl result - not found or DB returns None
     Args:
@@ -226,7 +227,7 @@ def test_get_crawl_result_not_found(mock_read):
 @patch(
     "app.api.data.routes.db_manager.read_company_crawl_result_db_model_from_reference"
 )
-def test_get_crawl_result_exception(mock_read):
+def test_get_crawl_result_exception(mock_read: MagicMock) -> None:
     """
     Failure get crawl result - unexpected exception in DB layer
     Args:

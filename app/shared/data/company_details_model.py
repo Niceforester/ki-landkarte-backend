@@ -1,8 +1,10 @@
-from pydantic import BaseModel
-from typing import List
 from datetime import datetime
-from app.shared.data.shared_models import ReferenceModel, UseCaseModel, UrlsModel
-from app.shared.data.company_db_model import ContactDBModel, CompanyDBModel
+from typing import List
+
+from pydantic import BaseModel
+
+from app.shared.data.company_db_model import CompanyDBModel, ContactDBModel
+from app.shared.data.shared_models import ReferenceModel, UrlsModel, UseCaseModel
 
 
 class CompanyDetails(BaseModel):

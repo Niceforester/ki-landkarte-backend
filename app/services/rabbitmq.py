@@ -1,18 +1,18 @@
-import os
+import json as jsonlib
 import logging
+import os
 from enum import Enum
 from typing import List
 
 import aio_pika
 from aio_pika import connect_robust
-from aio_pika.abc import AbstractRobustConnection, AbstractRobustChannel
-
+from aio_pika.abc import (
+    AbstractRobustChannel,
+    AbstractRobustConnection,
+)
 from pydantic import ValidationError
 
-
-import json as jsonlib
-from app.shared.data.company_db_model import CompanyDBModel
-from app.shared.data.company_db_model import ContactDBModel
+from app.shared.data.company_db_model import CompanyDBModel, ContactDBModel
 from app.shared.data.company_overview_db_model import CompanyOverviewDBModel, Location
 from app.shared.data.reference_object import ReferenceObject
 from app.shared.data.shared_models import CoordinatesModel
@@ -89,6 +89,14 @@ async def consume_queue(channel: AbstractRobustChannel, queue_name: str) -> None
 def company_db_model_to_overview_db_model(
     company_db_model: CompanyDBModel,
 ) -> CompanyOverviewDBModel:
+    """Creates a CompanyOverviewDBModel from a CompanyDBModel.
+
+    Args:
+        company_db_model: The CompanyDBModel to convert.
+
+    Returns:
+        A CompanyOverviewDBModel that represents the CompanyDBModel.
+    """
     result = CompanyOverviewDBModel(
         cid=company_db_model.cid,
         logo=company_db_model.logo,
@@ -109,6 +117,15 @@ def company_db_model_to_overview_db_model(
 def updater_result_to_company_db_model(
     updater_result: UpdaterResult, coordinates: CoordinatesModel
 ) -> CompanyDBModel:
+    """Expands an UpdaterResult to a CompanyDBModel by adding the CoordinatesModel.
+
+    Args:
+        updater_result: The UpdaterResult to be modified.
+        coordinates: The CoordinatesModel to be added.
+
+    Returns:
+        A CompanyDBModel with the added coordinates.
+    """
     db_dict = updater_result.model_dump()
 
     contact_dict = db_dict["contact"]
@@ -148,7 +165,7 @@ async def publish_message(queue_name: str, message: str) -> None:
         logging.info("Published to queue %s", queue_name)
 
 
-async def handle_crawler_output(body: str):
+async def handle_crawler_output(body: str) -> None:
     """Handles the crawler output from RabbitMQ.
 
     Args:
@@ -170,7 +187,7 @@ async def handle_crawler_output(body: str):
         logging.error(f"Invalid Json: {e}")
 
 
-async def handle_extractor_output(body: str):
+async def handle_extractor_output(body: str) -> None:
     """
     Send the Message from the Extractor Output Queue to Updater Input Queue,
     and persist the result to the database.
@@ -195,7 +212,7 @@ async def handle_extractor_output(body: str):
         logging.error(f"Invalid Json: {e}")
 
 
-async def handle_updater_output(body: str):
+async def handle_updater_output(body: str) -> None:
     """
     Handle the Output from the Updater
     :param body: Message from the Updater Output Queue (CompanyDBModel).
@@ -205,28 +222,3 @@ async def handle_updater_output(body: str):
         # if reference object is received, Updater has finished
     except Exception as e:
         logging.error(f"Error converting or updating DB model: {e}")
-
-
-async def start_consumers():
-    """
-    Build Connection to RabbitMQ and start consumers.
-    """
-    connection = await get_rabbitmq_connection()
-    channel = await connection.channel()
-
-    consumers = [
-        (Queues.CRAWLER_OUTPUT.value, handle_crawler_output),
-        (Queues.EXTRACTOR_OUTPUT.value, handle_extractor_output),
-        (Queues.UPDATER_OUTPUT.value, handle_updater_output),
-    ]
-
-    for queue_name, handler in consumers:
-        queue = await channel.declare_queue(queue_name, durable=True)
-
-        async def consumer_wrapper(msg):
-            async with msg.process():
-                logging.info(f"Consuming message from {queue_name}")
-                await handler(msg.body.decode())
-
-        await queue.consume(consumer_wrapper)
-        logging.info(f"Started consumer for {queue_name}")

@@ -9,7 +9,15 @@ client = TestClient(app)
 
 class TestExtract:
     @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
-    def test_page_success(self, publish_message):
+    def test_page_success(self, publish_message: AsyncMock) -> None:
+        """Should fail if a valid CrawlResult is not accepted.
+
+        Args:
+            publish_message: A mock override of the publish_message method.
+
+        Returns:
+            None
+        """
         response = client.post(
             "/data/extract",
             json={
@@ -26,14 +34,30 @@ class TestExtract:
         assert response.status_code == 200
 
     @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
-    def test_page_json_empty(self, publish_message):
+    def test_page_json_empty(self, publish_message: AsyncMock) -> None:
+        """Should fail if a CrawlResult with an empty pages list is accepted.
+
+        Args:
+            publish_message: A mock override of the publish_message method.
+
+        Returns:
+            None
+        """
         response = client.post(
             "/data/extract", json={"tld": "example.com", "pages": []}
         )
         assert response.status_code == 422
 
     @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
-    def test_page_tld_empty(self, publish_message):
+    def test_page_tld_empty(self, publish_message: AsyncMock) -> None:
+        """Should fail if a CrawlResult with an empty tld is accepted.
+
+        Args:
+            publish_message: A mock override of the publish_message method.
+
+        Returns:
+            None
+        """
         response = client.post(
             "/data/extract",
             json={
@@ -50,7 +74,15 @@ class TestExtract:
         assert response.status_code == 400
 
     @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
-    def test_page_tld_format_false(self, publish_message):
+    def test_page_tld_format_false(self, publish_message: AsyncMock) -> None:
+        """Should fail if a CrawlResult with an invalid tld is accepted.
+
+        Args:
+            publish_message:  A mock override of the publish_message method.
+
+        Returns:
+            None
+        """
         response = client.post(
             "/data/extract",
             json={
@@ -67,7 +99,15 @@ class TestExtract:
         assert response.status_code == 400
 
     @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
-    def test_page_date_empty(self, publish_message):
+    def test_page_date_empty(self, publish_message: AsyncMock) -> None:
+        """Should fail if a CrawlResult with an empty date is accepted.
+
+        Args:
+            publish_message: A mock override of the publish_message method.
+
+        Returns:
+            None
+        """
         response = client.post(
             "/data/extract",
             json={
@@ -84,7 +124,15 @@ class TestExtract:
         assert response.status_code == 422
 
     @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
-    def test_page_date_wrong(self, publish_message):
+    def test_page_date_wrong(self, publish_message: AsyncMock) -> None:
+        """Should fail if a CrawlResult date is wrongly formatted.
+
+        Args:
+            publish_message: A mock override of the publish_message method.
+
+        Returns:
+            None
+        """
         response = client.post(
             "/data/extract",
             json={
@@ -101,7 +149,15 @@ class TestExtract:
         assert response.status_code == 422
 
     @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
-    def test_page_date_without_time(self, publish_message):
+    def test_page_date_without_time(self, publish_message: AsyncMock) -> None:
+        """Should fail if a CrawlResult without time is not accepted.
+
+        Args:
+            publish_message: A mock override of the publish_message method.
+
+        Returns:
+            None
+        """
         response = client.post(
             "/data/extract",
             json={
@@ -118,7 +174,15 @@ class TestExtract:
         assert response.status_code == 200
 
     @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
-    def test_page_html_empty(self, publish_message):
+    def test_page_html_empty(self, publish_message: AsyncMock) -> None:
+        """Should fail if a CrawlResult with empty content gets accepted.
+
+        Args:
+            publish_message: A mock override of the publish_message method.
+
+        Returns:
+            None
+        """
         response = client.post(
             "/data/extract",
             json={

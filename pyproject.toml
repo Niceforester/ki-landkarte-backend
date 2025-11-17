@@ -13,6 +13,32 @@ dependencies = [
     # add any module-specific dependencies here
 ]
 
+[tool.ruff.lint]
+select = ["D102", "D103", "D105", "D107", "FAST003", "I", "F", "ANN", "ASYNC", "RUF", "PL"]
+# D - pydocstyle
+# FAST - FastAPI
+# I - isort
+# F - Pyflakes
+# ANN - flake8 annotation
+# ASYNC - flake8 async
+# RUF - ruff
+# PL - pylint
+# https://docs.astral.sh/ruff/rules/
+ignore = ["RUF012", "ANN401", "RUF100"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/{tests}/*" = ["PLR2004"]
+# ignore magic numbers in tests/
+
+[tool.mypy]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+
+[tool.vulture]
+ignore_decorators = ["@router.*", "@app.*"] # ignore endpoint functions
+exclude = ["*/app/shared/data/*.py"] # ignore all base models
+paths = ["app"]
+
 [tool.pytest.ini_options]
 minversion = "6.0"
 addopts = "-rA"

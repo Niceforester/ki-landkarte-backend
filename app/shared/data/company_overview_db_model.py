@@ -1,6 +1,6 @@
-from pydantic import BaseModel
 from typing import List
 
+from pydantic import BaseModel
 
 from app.shared.data.shared_models import CoordinatesModel
 

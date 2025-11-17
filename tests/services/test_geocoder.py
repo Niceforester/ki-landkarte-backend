@@ -1,17 +1,24 @@
-import pytest
+from unittest.mock import AsyncMock, MagicMock, patch
+
 import httpx
-from unittest.mock import patch, MagicMock
-from app.shared.data.shared_models import CoordinatesModel
+import pytest
+
 from app.services.geocoder import Geocoder
+from app.shared.data.shared_models import CoordinatesModel
 
 
 @pytest.fixture
-def geocoder():
+def geocoder() -> Geocoder:
+    """A builder method for a Geocoder.
+
+    Returns:
+        An instance of Geocoder
+    """
     return Geocoder(timeout=5.0)
 
 
 @patch("httpx.get")
-def test_lookup_success(mock_get, geocoder):
+def test_lookup_success(mock_get: AsyncMock, geocoder: Geocoder) -> None:
     """
     tests a successful geocoder lookup
     :param mock_get: mock-object of httpx.get
@@ -30,7 +37,7 @@ def test_lookup_success(mock_get, geocoder):
 
 
 @patch("httpx.get")
-def test_lookup_no_result(mock_get, geocoder):
+def test_lookup_no_result(mock_get: AsyncMock, geocoder: Geocoder) -> None:
     """
     tests a geocoder lookup with no result
     :param mock_get: mock-object of httpx.get
@@ -46,7 +53,7 @@ def test_lookup_no_result(mock_get, geocoder):
 
 
 @patch("httpx.get")
-def test_lookup_http_error(mock_get, geocoder):
+def test_lookup_http_error(mock_get: AsyncMock, geocoder: Geocoder) -> None:
     """
     tests a geocoder lookup with an HTTP error
     :param mock_get: mock-object of httpx.get
@@ -59,7 +66,7 @@ def test_lookup_http_error(mock_get, geocoder):
 
 
 @patch("httpx.get")
-def test_lookup_invalid_json(mock_get, geocoder):
+def test_lookup_invalid_json(mock_get: AsyncMock, geocoder: Geocoder) -> None:
     """
     tests a geocoder lookup with an invalid json
     :param mock_get: mock-object of httpx.get

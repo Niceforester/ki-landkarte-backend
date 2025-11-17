@@ -1,4 +1,5 @@
 import logging
+
 from fastapi import HTTPException
 from starlette.responses import Response
 
@@ -6,7 +7,7 @@ from app.services.rabbitmq import handle_extractor_output
 from app.shared.data.extractor_result import ExtractorResult
 
 
-async def validation(data: ExtractorResult):
+async def validation(data: ExtractorResult) -> Response:
     """
     Updates the company data with the extracted data.
     Publishes the ExtractorResult to Updater after inserting it into the database.

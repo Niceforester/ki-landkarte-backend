@@ -1,6 +1,6 @@
+import logging
 import threading
 import time
-import logging
 from typing import Final
 
 import httpx
@@ -20,7 +20,12 @@ class Geocoder:
     _lock = threading.Lock()
     _last_call_ts: float = 0.0
 
-    def __init__(self, *, timeout: float = 10.0):
+    def __init__(self, timeout: float = 10.0) -> None:
+        """Creates an instance of Geocoder.
+
+        Args:
+            timeout: A maximum number of seconds to wait for a response.
+        """
         self._timeout = timeout
 
     def lookup(

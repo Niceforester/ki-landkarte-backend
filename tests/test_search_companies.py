@@ -1,14 +1,14 @@
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
-from app.main import app
+
 from app.api.data.company.search import search_companies
+from app.main import app
 from app.shared.data.company_overview_db_model import (
-    CompanyOverviewDBModel,
     CompaniesOverviewUASModel,
+    CompanyOverviewDBModel,
     Location,
 )
-
 from app.shared.data.shared_models import CoordinatesModel
 
 client = TestClient(app)
@@ -61,7 +61,7 @@ mock_company_overview_db_model = [
 
 
 @patch("app.services.mongo.DatabaseManager.read_all_company_overview_db_model")
-def test_search_companies_three_tags(mock_read_all):
+def test_search_companies_three_tags(mock_read_all: AsyncMock) -> None:
     """
     tests the search_companies-func with three tags
     """
@@ -78,7 +78,7 @@ def test_search_companies_three_tags(mock_read_all):
 
 
 @patch("app.services.mongo.DatabaseManager.read_all_company_overview_db_model")
-def test_search_companies_with_one_tag(mock_read_all):
+def test_search_companies_with_one_tag(mock_read_all: AsyncMock) -> None:
     """
     tests the search_companies-func with one tag
     """
@@ -89,7 +89,7 @@ def test_search_companies_with_one_tag(mock_read_all):
 
 
 @patch("app.services.mongo.DatabaseManager.read_all_company_overview_db_model")
-def test_search_companies_with_empty_tags_list_1(mock_read_all):
+def test_search_companies_with_empty_tags_list_1(mock_read_all: AsyncMock) -> None:
     """
     tests the search_companies-func without tags - option one
     """
@@ -104,7 +104,7 @@ def test_search_companies_with_empty_tags_list_1(mock_read_all):
 
 
 @patch("app.services.mongo.DatabaseManager.read_all_company_overview_db_model")
-def test_search_companies_with_empty_tags_list_2(mock_read_all):
+def test_search_companies_with_empty_tags_list_2(mock_read_all: AsyncMock) -> None:
     """
     tests the search_companies-func without tags - option two
     """

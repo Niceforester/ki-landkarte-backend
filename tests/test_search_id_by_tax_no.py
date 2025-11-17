@@ -3,7 +3,7 @@ from unittest.mock import patch
 from app.api.data.company.search import id_by_tax_no
 
 
-def test_id_by_tax_no_returns_cid():
+def test_id_by_tax_no_returns_cid() -> None:
     """
     Tests that id_by_tax_no returns the company ID ('cid') when the tax number is found.
 
@@ -18,7 +18,7 @@ def test_id_by_tax_no_returns_cid():
         assert result == "abc123"
 
 
-def test_id_by_tax_no_returns_none_when_not_found():
+def test_id_by_tax_no_returns_none_when_not_found() -> None:
     """
     Tests that id_by_tax_no returns None when no company matches the given tax number.
 

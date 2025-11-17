@@ -1,6 +1,7 @@
 from typing import List
 
 from pydantic import BaseModel
+
 from app.shared.data.extractor_page import ExtractorPage
 
 

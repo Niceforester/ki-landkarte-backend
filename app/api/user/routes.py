@@ -1,27 +1,20 @@
 import logging
-from fastapi import APIRouter, Query, HTTPException
 from typing import List
 
-from starlette import status
-from starlette.responses import Response
+from fastapi import APIRouter, HTTPException, Query
 
-from app.shared.data.company_overview_db_model import CompaniesOverviewUASModel
 import app.api.data.company.search as data_search
 from app.api.data.company.details import get_company_details_by_cid
-
+from app.shared.data.company_details_model import CompanyDetails
+from app.shared.data.company_overview_db_model import CompaniesOverviewUASModel
 
 router = APIRouter()
 
 
-@router.get("/")
-async def root():
-    return {"message": "Hello User"}
-
-
-@router.get("/company/search")
+@router.get("/company/search", response_model=CompaniesOverviewUASModel)
 async def search_companies(
     tags: List[str] = Query(default=[]),
-):
+) -> CompaniesOverviewUASModel:
     """
     Providing GET-Endpoint for List of Companies for FE
     List of companies: HTTP_200_OK
@@ -35,8 +28,9 @@ async def search_companies(
     try:
         overviews: CompaniesOverviewUASModel = data_search.search_companies(tags=tags)
         if not overviews.companies:
-            logging.info("GET user/company/search returned 204 No Content")
-            return Response(status_code=status.HTTP_204_NO_CONTENT)
+            logging.info(
+                "GET user/company/search returned empty CompanyOverviewUASModel"
+            )
         return overviews
     except Exception as e:
         logging.error("Error while loading companies: %s", e)
@@ -44,7 +38,7 @@ async def search_companies(
 
 
 @router.get("/company/details")
-async def user_company_details(cid: str):
+async def user_company_details(cid: str) -> CompanyDetails:
     """
     Providing GET-Endpoint for company details for FE
     Company details: HTTP_200_OK

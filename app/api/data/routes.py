@@ -1,46 +1,49 @@
 import logging
 from typing import List
 
-from app.api.data.company.search import (
-    CompaniesOverviewUASModel,
-    search_companies,
-    id_by_tax_no,
-)
-from fastapi import APIRouter, Query, status, Response, HTTPException
+from fastapi import APIRouter, HTTPException, Query, Response, status
+
+from app.api.data.company.details import get_company_details_by_cid
+from app.api.data.company.search import id_by_tax_no, search_companies
+from app.api.data.crawl import validate_urls
 from app.api.data.extract import CrawlResult, extract_data
-from app.api.data.update import validation, ExtractorResult
-from app.shared.data.urls import Urls
-from app.services.geocoder import Geocoder
-from .crawl import validate_urls
+from app.api.data.update import ExtractorResult, validation
 from app.services.extractor_result_merger import ExtractorResultMerger
+from app.services.geocoder import Geocoder
+from app.services.mongo import DatabaseManager
 from app.services.rabbitmq import (
-    publish_message,
     Queues,
-    updater_result_to_company_db_model,
     company_db_model_to_overview_db_model,
+    publish_message,
+    updater_result_to_company_db_model,
 )
 from app.shared.data.company_db_model import CompanyDBModel
-from app.shared.data.company_overview_db_model import CompanyOverviewDBModel
+from app.shared.data.company_details_model import CompanyDetails
+from app.shared.data.company_overview_db_model import (
+    CompaniesOverviewUASModel,
+    CompanyOverviewDBModel,
+)
+from app.shared.data.company_reference import CompanyReference
 from app.shared.data.reference_object import ReferenceObject
 from app.shared.data.shared_models import CoordinatesModel
 from app.shared.data.tax_no_model import TaxNoModel
-from app.api.data.company.details import get_company_details_by_cid
-from app.shared.data.company_details_model import CompanyDetails
-from app.services.mongo import DatabaseManager
 from app.shared.data.updater_result import UpdaterResult
+from app.shared.data.urls import Urls
 
 router = APIRouter()
 db_manager = DatabaseManager()
 
 
-@router.get("/")
-async def root():
-    logging.info("GET data/ called")
-    return {"message": "Hello Data"}
-
-
 @router.post("/update")
-async def update(extractor_result: ExtractorResult):
+async def update(extractor_result: ExtractorResult) -> Response:
+    """The endpoint to update data from an ExtractorResult.
+
+    Args:
+        extractor_result: A ExtractorResult to update the data.
+
+    Returns:
+        A Response
+    """
     logging.info(
         "POST data/update called with cid: %s",
         extractor_result.cid,
@@ -49,7 +52,7 @@ async def update(extractor_result: ExtractorResult):
 
 
 @router.post("/crawl")
-async def crawl_urls(urls: Urls):
+async def crawl_urls(urls: Urls) -> set[str]:
     """
     Providing an API for submitting URLs to the crawler
     List of valid urls: HTTP_200_OK
@@ -64,7 +67,15 @@ async def crawl_urls(urls: Urls):
 
 
 @router.post("/extract")
-async def extract(crawl_result: CrawlResult):
+async def extract(crawl_result: CrawlResult) -> Response:
+    """The endpoint to extract data from a CrawlResult.
+
+    Args:
+        crawl_result: A CrawlResult from where data should be extracted.
+
+    Returns:
+        The API response
+    """
     logging.info(
         "POST data/extract called with tld: %s",
         crawl_result.tld,
@@ -73,7 +84,9 @@ async def extract(crawl_result: CrawlResult):
 
 
 @router.get("/company/search", response_model=CompaniesOverviewUASModel)
-async def searchcompanies(tags: List[str] = Query(default=[])):
+async def searchcompanies(
+    tags: List[str] = Query(default=[]),
+) -> CompaniesOverviewUASModel:
     """
     search for companies with tags
 
@@ -85,7 +98,9 @@ async def searchcompanies(tags: List[str] = Query(default=[])):
 
 
 @router.get("/company/details", response_model=CompanyDetails)
-async def get_company_details(cid: str = Query(..., description="Company ID")):
+async def get_company_details(
+    cid: str = Query(..., description="Company ID"),
+) -> CompanyDetails:
     """
     Get detailed information about a specific company (CompanyDetails)
 
@@ -97,7 +112,7 @@ async def get_company_details(cid: str = Query(..., description="Company ID")):
 
 
 @router.post("/company/search/id_by_tax_no")
-async def company_id_by_tax_no(request: TaxNoModel):
+async def company_id_by_tax_no(request: TaxNoModel) -> CompanyReference:
     """
     search for a cid by tax number
 
@@ -115,13 +130,13 @@ async def company_id_by_tax_no(request: TaxNoModel):
             status_code=204, detail="No company found for the given tax number"
         )
     logging.info("Found company cid=%s for tax_no=%s", cid, request.tax_no)
-    return {"cid": cid}
+    return CompanyReference(cid=cid)
 
 
 @router.get(
     "/read/all_company_overview_db_model", response_model=List[CompanyOverviewDBModel]
 )
-async def read_all_company_overview_db_model_endpoint():
+async def read_all_company_overview_db_model_endpoint() -> List[CompanyOverviewDBModel]:
     """
     endpoint for testing read_all_company_overview_db_model()
     :return: List[CompanyOverviewDBModel]
@@ -147,7 +162,7 @@ async def read_all_company_overview_db_model_endpoint():
 
 
 @router.get("/read/company_db_model_from_cid/{cid}", response_model=CompanyDBModel)
-async def read_company_db_model_from_cid_endpoint(cid: str):
+async def read_company_db_model_from_cid_endpoint(cid: str) -> CompanyDBModel:
     """
     endpoint for testing read_company_db_model_from_cid(cid)
     :param cid: str
@@ -176,7 +191,7 @@ async def read_company_db_model_from_cid_endpoint(cid: str):
 @router.get(
     "/read/extractor_db_result_from_tax_no/{tax_no}", response_model=ExtractorResult
 )
-async def read_extractor_db_result_from_tax_no_endpoint(tax_no: str):
+async def read_extractor_db_result_from_tax_no_endpoint(tax_no: str) -> ExtractorResult:
     """
     endpoint for testing read_extractor_db_result_from_tax_no(tax_no)
     :param tax_no: str
@@ -205,7 +220,7 @@ async def read_extractor_db_result_from_tax_no_endpoint(tax_no: str):
 
 
 @router.get("/read/extractor_db_result_from_cid/{cid}", response_model=ExtractorResult)
-async def read_extractor_db_result_from_cid_endpoint(cid: str):
+async def read_extractor_db_result_from_cid_endpoint(cid: str) -> ExtractorResult:
     """
     endpoint for testing read_extractor_db_result_from_cid(cid)
     :param cid: str
@@ -232,7 +247,9 @@ async def read_extractor_db_result_from_cid_endpoint(cid: str):
 
 
 @router.post("/insert/extractor_db_result", status_code=status.HTTP_200_OK)
-async def insert_extractor_db_result_endpoint(extractor_result: ExtractorResult):
+async def insert_extractor_db_result_endpoint(
+    extractor_result: ExtractorResult,
+) -> Response:
     """
     endpoint for testing insert_extractor_db_result(extractor_result)
     :param extractor_result: ExtractorResult
@@ -247,7 +264,9 @@ async def insert_extractor_db_result_endpoint(extractor_result: ExtractorResult)
 
 
 @router.post("/insert/company_db_model", status_code=status.HTTP_200_OK)
-async def insert_company_db_model_endpoint(company_db_model: CompanyDBModel):
+async def insert_company_db_model_endpoint(
+    company_db_model: CompanyDBModel,
+) -> Response:
     """
     endpoint for testing insert_company_db_model(company_model)
     :param company_db_model: CompanyDBModel
@@ -264,7 +283,7 @@ async def insert_company_db_model_endpoint(company_db_model: CompanyDBModel):
 @router.post("/insert/company_overview_db_model", status_code=status.HTTP_200_OK)
 async def insert_company_overview_db_model_endpoint(
     company_overview_db_model: CompanyOverviewDBModel,
-):
+) -> Response:
     """
     endpoint for testing insert_company_overview_db_model(company_overview_model)
     :param company_overview_db_model: CompanyOverviewDBModel
@@ -279,7 +298,9 @@ async def insert_company_overview_db_model_endpoint(
 
 
 @router.put("/update/extractor_db_result", status_code=status.HTTP_200_OK)
-async def update_extractor_db_result_endpoint(extractor_result: ExtractorResult):
+async def update_extractor_db_result_endpoint(
+    extractor_result: ExtractorResult,
+) -> Response:
     """
     endpoint for testing update_extractor_db_result(extractor_result)
     :param extractor_result: ExtractorResult
@@ -294,7 +315,7 @@ async def update_extractor_db_result_endpoint(extractor_result: ExtractorResult)
 
 
 @router.put("/update/company_db_model", status_code=status.HTTP_200_OK)
-async def update_company_db_model_endpoint(company_model: CompanyDBModel):
+async def update_company_db_model_endpoint(company_model: CompanyDBModel) -> Response:
     """
     endpoint for testing update_company_db_model(company_model)
     :param company_model: CompanyDBModel
@@ -311,7 +332,7 @@ async def update_company_db_model_endpoint(company_model: CompanyDBModel):
 @router.put("/update/company_overview_db_model", status_code=status.HTTP_200_OK)
 async def update_company_overview_db_model_endpoint(
     company_overview_db_model: CompanyOverviewDBModel,
-):
+) -> Response:
     """
     endpoint for testing update_company_overview_db_model(company_overview_model)
     :param company_overview_db_model: CompanyOverviewDBModel
@@ -326,7 +347,7 @@ async def update_company_overview_db_model_endpoint(
 
 
 @router.delete("/delete/extractor_db_result/{cid}", status_code=status.HTTP_200_OK)
-async def delete_extractor_db_result_endpoint(cid: str):
+async def delete_extractor_db_result_endpoint(cid: str) -> Response:
     """
     endpoint for testing delete_extractor_db_result(cid)
     :param cid: str
@@ -338,7 +359,7 @@ async def delete_extractor_db_result_endpoint(cid: str):
 
 
 @router.delete("/delete/company_db_model/{cid}", status_code=status.HTTP_200_OK)
-async def delete_company_db_model_endpoint(cid: str):
+async def delete_company_db_model_endpoint(cid: str) -> Response:
     """
     endpoint for testing delete_company_db_model(cid)
     :param cid: str
@@ -352,7 +373,7 @@ async def delete_company_db_model_endpoint(cid: str):
 @router.delete(
     "/delete/company_overview_db_model/{cid}", status_code=status.HTTP_200_OK
 )
-async def delete_company_overview_db_model_endpoint(cid: str):
+async def delete_company_overview_db_model_endpoint(cid: str) -> Response:
     """
     endpoint for testing delete_company_overview_db_model(cid)
     :param cid: str
@@ -364,7 +385,7 @@ async def delete_company_overview_db_model_endpoint(cid: str):
 
 
 @router.delete("/delete/all_models/{cid}", status_code=status.HTTP_200_OK)
-async def delete_all_models_endpoint(cid: str):
+async def delete_all_models_endpoint(cid: str) -> Response:
     """
     endpoint for testing delete_all_models_endpoint(cid)
     :param cid: str
@@ -376,7 +397,7 @@ async def delete_all_models_endpoint(cid: str):
 
 
 @router.delete("/crawl_result/{reference}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_crawl_result_endpoint(reference: str):
+async def delete_crawl_result_endpoint(reference: str) -> Response:
     """endpoint to delete crawl result from database with the given reference
     Args:
         reference: The UUID of the crawl result
@@ -393,7 +414,7 @@ async def delete_crawl_result_endpoint(reference: str):
 
 
 @router.get("/crawl_result/{reference}", response_model=CrawlResult)
-async def get_crawl_result_endpoint(reference: str):
+async def get_crawl_result_endpoint(reference: str) -> Response | CrawlResult:
     """
     endpoint to get crawl result from database with the given reference
     Args:
@@ -419,7 +440,7 @@ async def get_crawl_result_endpoint(reference: str):
 
 
 @router.post("/crawl_result")
-async def post_crawl_result_endpoint(request: CrawlResult):
+async def post_crawl_result_endpoint(request: CrawlResult) -> ReferenceObject:
     """endpoint for inserting a new crawl result into the Database
     Args:
         request: CrawlResult object
@@ -437,7 +458,9 @@ async def post_crawl_result_endpoint(request: CrawlResult):
 
 
 @router.post("/updater_result")
-async def post_updater_result_endpoint(request: UpdaterResult):
+async def post_updater_result_endpoint(
+    request: UpdaterResult,
+) -> ReferenceObject:
     """endpoint for updating a CompanyDBModel & CompanyOverviewDBModel with a UpdaterResult
     Args:
         request: UpdaterResult object
@@ -455,24 +478,21 @@ async def post_updater_result_endpoint(request: UpdaterResult):
         )
     except LookupError:
         logging.error("LookupError: Geocoding failed")
-        return Response(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
     company_db_model = updater_result_to_company_db_model(request, coordinates)
     logging.info(f"Processed company model: {company_db_model.cid}")
     company_overview_db_model = company_db_model_to_overview_db_model(company_db_model)
     if db_manager.update_company_db_model(
         company_db_model
     ) and db_manager.update_company_overview_db_model(company_overview_db_model):
-        reference_object_json = ReferenceObject(
-            id=str(company_db_model.cid)
-        ).model_dump()
         logging.info(f"Updated company data in DB for: {company_db_model.cid}")
-        return reference_object_json
+        return ReferenceObject(id=str(company_db_model.cid))
     logging.error("Error updating company data in DB for: %s", company_db_model.cid)
     raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
 
 
 @router.get("/extractor_result/{reference}", response_model=ExtractorResult)
-async def get_extractor_result_endpoint(reference: str):
+async def get_extractor_result_endpoint(reference: str) -> ExtractorResult | None:
     """endpoint to get extractor_result from database with the given reference
     Args:
         reference: The UUID of the crawl result
@@ -498,7 +518,9 @@ async def get_extractor_result_endpoint(reference: str):
 
 
 @router.post("/extractor_result")
-async def post_extractor_result_endpoint(request: ExtractorResult):
+async def post_extractor_result_endpoint(
+    request: ExtractorResult,
+) -> ReferenceObject:
     """endpoint for updating a ExtractorResult in the Database
     Args:
         request: ExtractorResult object
@@ -507,20 +529,13 @@ async def post_extractor_result_endpoint(request: ExtractorResult):
         the reference of the ExtractorResult object
     """
     logging.info("POST data/extractor_result/{request} called with cid=%s", request.cid)
-    try:
-        extractor_result = ExtractorResultMerger.process_extractor_result(
-            db_manager, request
+    extractor_result = ExtractorResultMerger.process_extractor_result(
+        db_manager, request
+    )
+    if not extractor_result:
+        logging.error(
+            "Failed to process or persist ExtractorResult with cid=%s", request.cid
         )
-        if not extractor_result:
-            logging.error(
-                "Failed to process or persist ExtractorResult with cid=%s", request.cid
-            )
-            return HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
-        logging.info(f"ExtractorResult processed and persisted: {extractor_result.cid}")
-        reference_object_json = ReferenceObject(
-            id=str(extractor_result.cid)
-        ).model_dump()
-        return reference_object_json
-    except HTTPException as e:
-        logging.error("Error posting extractor_result:%s", e)
-        raise
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
+    logging.info(f"ExtractorResult processed and persisted: {extractor_result.cid}")
+    return ReferenceObject(id=str(extractor_result.cid))

@@ -1,8 +1,9 @@
-from app.shared.data.extractor_result import ExtractorResult
-from app.services.mongo import DatabaseManager
-
 from datetime import datetime
 from zoneinfo import ZoneInfo
+
+from app.services.mongo import DatabaseManager
+from app.shared.data.extractor_page import ExtractorPage
+from app.shared.data.extractor_result import ExtractorResult
 
 
 class ExtractorResultMerger:
@@ -59,9 +60,9 @@ class ExtractorResultMerger:
 
         for page in incoming_result.pages:
             if page.url in existing_pages_map:
-                existing_page = existing_pages_map[page.url]
+                existing_page: ExtractorPage = existing_pages_map[page.url]
                 existing_page.content += "\n" + page.content
-                existing_page.date = now
+                existing_page.date = now  # noqa
             else:
                 existing_result.pages.append(page)
 

@@ -1,21 +1,23 @@
-from unittest.mock import patch
-from fastapi.testclient import TestClient
-from fastapi import status
 from datetime import datetime
+from unittest.mock import patch
+
+from fastapi import status
+from fastapi.testclient import TestClient
+
 from app.main import app
-from app.shared.data.company_details_model import CompanyDetails
 from app.shared.data.company_db_model import ContactDBModel
+from app.shared.data.company_details_model import CompanyDetails
 from app.shared.data.shared_models import (
+    CoordinatesModel,
+    ReferenceModel,
     UrlsModel,
     UseCaseModel,
-    ReferenceModel,
-    CoordinatesModel,
 )
 
 client = TestClient(app)
 
 
-def create_mock_company_details():
+def create_mock_company_details() -> CompanyDetails:
     """
     Returns a mock CompanyDetails object for testing.
     """
@@ -74,7 +76,7 @@ def create_mock_company_details():
     )
 
 
-def test_get_company_details_success():
+def test_get_company_details_success() -> None:
     """
     Should fail if response code isn't 200 or the returned company data is incorrect.
     """
@@ -92,7 +94,7 @@ def test_get_company_details_success():
         assert data["contact"]["coordinates"]["lon"] == 12.373792
 
 
-def test_get_company_details_not_found():
+def test_get_company_details_not_found() -> None:
     """
     Should fail if response code isn't 404 or the error message is incorrect when company is not found.
     """

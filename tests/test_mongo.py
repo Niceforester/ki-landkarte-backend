@@ -1,8 +1,8 @@
 import random
 from datetime import datetime
 
-import mongomock  # type: ignore
-from starlette.testclient import TestClient
+import mongomock
+from fastapi.testclient import TestClient
 
 from app.main import app
 from app.services.mongo import DatabaseManager
@@ -11,10 +11,10 @@ from app.shared.data.company_overview_db_model import CompanyOverviewDBModel, Lo
 from app.shared.data.extractor_page import ExtractorPage
 from app.shared.data.extractor_result import ExtractorResult
 from app.shared.data.shared_models import (
+    CoordinatesModel,
+    ReferenceModel,
     UrlsModel,
     UseCaseModel,
-    ReferenceModel,
-    CoordinatesModel,
 )
 
 db = DatabaseManager()
@@ -83,7 +83,7 @@ mock_company_overview = CompanyOverviewDBModel(
 
 
 class TestMongo:
-    def setup_method(self):
+    def setup_method(self) -> None:
         """
         Set up mongomock before each test
         """
@@ -93,20 +93,22 @@ class TestMongo:
 
         self.db = DatabaseManager()
 
+        assert self.db._instance is not None
+
         self.db._instance.mydb = mock_db
 
         self.db.insert_company_db_model(mock_company_db_model)
         self.db.insert_extractor_db_result(mock_extractor_result)
         self.db.insert_company_overview_db_model(mock_company_overview)
 
-    def test_connection(self):
+    def test_connection(self) -> None:
         """
         Testing the mongodb connection
 
         """
         assert db._instance is not None, "Connection to mongo failed"
 
-    def test_read_all_from_collection(self):
+    def test_read_all_from_collection(self) -> None:
         """
         Testing mongodb read all from collection
         """
@@ -116,7 +118,7 @@ class TestMongo:
             "Not a CompanyOverviewModel"
         )
 
-    def test_read_from_cid(self):
+    def test_read_from_cid(self) -> None:
         """
         Testing mongodb read from cid
         """
@@ -124,7 +126,7 @@ class TestMongo:
         assert isinstance(result, CompanyDBModel), "Not a CompanyDBModel"
         assert result.cid == "company_001", "Wrong CID"
 
-    def test_read_from_tax_no(self):
+    def test_read_from_tax_no(self) -> None:
         """
         Testing mongodb read from tax no
         """
@@ -132,11 +134,12 @@ class TestMongo:
         assert isinstance(result, ExtractorResult), "Not a ExtractorResult"
         assert result.tax_no == "123456789", "Wrong tax no"
 
-    def test_insert(self):
+    def test_insert(self) -> None:
         """
         Testing mongodb insert into collection
         """
         test_company_db = db.read_company_db_model_from_cid("company_001")
+        assert test_company_db is not None, "Update failed"
         rand = random.randint(10, 9999)
         test_company_db.cid = "company_" + str(rand)
         success, _ = db.insert_company_db_model(test_company_db)
@@ -145,11 +148,12 @@ class TestMongo:
         assert isinstance(result, CompanyDBModel), "Not a CompanyModel"
         assert result.cid == "company_" + str(rand), "Wrong cid"
 
-    def test_delete(self):
+    def test_delete(self) -> None:
         """
         Testing mongodb delete from CompanyDBModel
         """
         test_company_db = db.read_company_db_model_from_cid("company_001")
+        assert test_company_db is not None, "Update failed"
         test_company_db.cid = "company_0022"
         success, _ = db.insert_company_db_model(test_company_db)
         assert success is True, "Insert failed"
@@ -158,12 +162,13 @@ class TestMongo:
             "Delete failed"
         )
 
-    def test_update(self):
+    def test_update(self) -> None:
         """
         Testing mongodb update from CompanyDBModel
         """
         db.insert_company_db_model(mock_company_db_model)
         test_company_db = db.read_company_db_model_from_cid("company_001")
+        assert test_company_db is not None, "Update failed"
         test_company_db.cid = "company_69"
         success, _ = db.update_company_db_model(test_company_db)
         assert success is True, "Update failed"

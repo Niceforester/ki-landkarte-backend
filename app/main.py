@@ -1,22 +1,25 @@
 import asyncio
+import logging
 from contextlib import asynccontextmanager
+from typing import AsyncGenerator, cast
 
+from aio_pika.abc import AbstractRobustChannel
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.responses import JSONResponse
 
+import app.services.mongo as db
+import app.services.rabbitmq as rmq
 from app.api.data.routes import router as data_router
 from app.api.user.routes import router as user_router
-import app.services.rabbitmq as rmq
-import app.services.mongo as db
-import logging
 from app.services.backend_logger import setup_logger
+
+background_tasks = set()
 
 
 @asynccontextmanager
-async def lifespan(_):
+async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
     """
     FastAPI lifespan function that sets up and tears down RabbitMQ connections.
     Code before the yield will be executed on startup while code after the yield is executed right before shutdown.
@@ -31,13 +34,17 @@ async def lifespan(_):
     :param _: The FastAPI App instance
     """
     connection = await rmq.get_rabbitmq_connection()
-    channel = await connection.channel()
+    channel = cast(AbstractRobustChannel, await connection.channel())
+    # cast to AbstractRobustChannel to avoid mypy error:
+    # "consume_queue" has incompatible type "AbstractChannel"; expected "AbstractRobustChannel"
 
     queue_names = rmq.get_consumer_queues()
 
     for queue in queue_names:
         await channel.declare_queue(queue, durable=True)
-        asyncio.create_task(rmq.consume_queue(channel, queue))
+        task = asyncio.create_task(rmq.consume_queue(channel, queue))
+        background_tasks.add(task)
+        task.add_done_callback(background_tasks.discard)
 
     dbm = db.DatabaseManager()
     setup_logger()
@@ -66,7 +73,21 @@ app.include_router(data_router, prefix="/data")
 
 # to log validation exceptions on endpoints
 @app.exception_handler(RequestValidationError)
-async def validation_exception_handler(request: Request, exc: RequestValidationError):
+async def validation_exception_handler(
+    request: Request, exc: RequestValidationError
+) -> JSONResponse:
+    """Handle and log FastAPI request validation errors.
+
+    Logs details about the request and the validation issues,
+    then returns a JSON response with HTTP status code 422 and the validation error details.
+
+    Args:
+        request (Request): The incoming HTTP request that failed validation.
+        exc (RequestValidationError): The validation error raised by FastAPI.
+
+    Returns:
+        JSONResponse: A JSON response containing the validation error details with HTTP status code 422.
+    """
     logging.error(
         "422 on %s %s: %s",
         request.method,
@@ -80,5 +101,11 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 
 @app.get("/")
-async def root():
+async def root() -> dict[str, str]:
+    """This is a testing endpoint with no purpose.
+
+    Returns:
+        A Hello World message
+
+    """
     return {"message": "Hello World"}

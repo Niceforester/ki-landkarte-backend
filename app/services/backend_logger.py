@@ -1,7 +1,7 @@
 import logging
 
 
-def setup_logger():
+def setup_logger() -> None:
     """Configures the global logging settings for the application.
 
     Sets the logging level to INFO and defines a consistent format

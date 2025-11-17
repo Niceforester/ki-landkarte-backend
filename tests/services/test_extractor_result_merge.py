@@ -1,18 +1,20 @@
 import types
 from datetime import datetime, timezone
+from typing import override
 from zoneinfo import ZoneInfo
 
 import pytest
+from pytest import MonkeyPatch
 
 from app.services.extractor_result_merger import ExtractorResultMerger
-from app.shared.data.extractor_result import ExtractorResult
+from app.services.mongo import DatabaseManager
 from app.shared.data.extractor_page import ExtractorPage
-
+from app.shared.data.extractor_result import ExtractorResult
 
 GERMANY_TZ = ZoneInfo("Europe/Berlin")
 
 
-def test_process_extractor_result_new_company(monkeypatch):
+def test_process_extractor_result_new_company(monkeypatch: MonkeyPatch) -> None:
     """Verifies handling of a new company in ExtractorResultMerger.process_extractor_result.
 
     Ensures that a new ExtractorResult is inserted and returned unchanged.
@@ -32,19 +34,34 @@ def test_process_extractor_result_new_company(monkeypatch):
 
     inserted = {}
 
-    class DummyDB:
-        def read_extractor_db_result_from_cid(self, cid: str):
+    class DummyDB(DatabaseManager):
+        @override
+        def __new__(cls) -> "DummyDB":
+            return object.__new__(cls)
+
+        @override
+        def __init__(self) -> None:
+            pass
+
+        @override
+        def read_extractor_db_result_from_cid(self, cid: str) -> None:
             assert cid == "cid-123"
-            return None
 
-        def insert_extractor_db_result(self, res: ExtractorResult):
+        @override
+        def insert_extractor_db_result(
+            self, res: ExtractorResult
+        ) -> tuple[bool, str | None]:
             inserted["res"] = res
-            return True
+            return True, None
 
-        def update_extractor_db_result(self, res: ExtractorResult):
+        @override
+        def update_extractor_db_result(
+            self, res: ExtractorResult
+        ) -> tuple[bool, str | None]:
             pytest.fail(
                 "update_extractor_db_result should not be called for new company"
             )
+            return False, None
 
     db = DummyDB()
 
@@ -52,6 +69,7 @@ def test_process_extractor_result_new_company(monkeypatch):
     processed = ExtractorResultMerger.process_extractor_result(db, result)
 
     # --- Assert ---
+    assert processed is result
     assert processed is inserted["res"]
     assert processed.cid == "cid-123"
     assert len(processed.pages) == 1
@@ -59,7 +77,7 @@ def test_process_extractor_result_new_company(monkeypatch):
     assert processed.pages[0].content == "About us content"
 
 
-def test_process_extractor_result_existing_company(monkeypatch):
+def test_process_extractor_result_existing_company(monkeypatch: MonkeyPatch) -> None:
     """Verifies merging behavior for an existing company in ExtractorResultMerger.process_extractor_result."""
 
     # --- Arrange ---
@@ -68,7 +86,7 @@ def test_process_extractor_result_existing_company(monkeypatch):
     # Patch datetime.now in ExtractorResultMerger
     monkeypatch.setattr(
         "app.services.extractor_result_merger.datetime",
-        types.SimpleNamespace(now=lambda tz=None: fixed_now),
+        types.SimpleNamespace(now=lambda _=None: fixed_now),
     )
 
     existing_page = ExtractorPage(
@@ -100,19 +118,35 @@ def test_process_extractor_result_existing_company(monkeypatch):
 
     updated = {}
 
-    class DummyDB:
-        def read_extractor_db_result_from_cid(self, cid: str):
+    class DummyDB(DatabaseManager):
+        @override
+        def __new__(cls) -> "DummyDB":
+            return object.__new__(cls)
+
+        @override
+        def __init__(self) -> None:
+            pass
+
+        @override
+        def read_extractor_db_result_from_cid(self, cid: str) -> ExtractorResult:
             assert cid == "cid-999"
             return existing_result
 
-        def update_extractor_db_result(self, res: ExtractorResult):
+        @override
+        def update_extractor_db_result(
+            self, res: ExtractorResult
+        ) -> tuple[bool, str | None]:
             updated["res"] = res
-            return True
+            return True, None
 
-        def insert_extractor_db_result(self, res: ExtractorResult):
+        @override
+        def insert_extractor_db_result(
+            self, res: ExtractorResult
+        ) -> tuple[bool, str | None]:
             pytest.fail(
                 "insert_extractor_db_result should not be called for existing company"
             )
+            return False, None
 
     db = DummyDB()
 

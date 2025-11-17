@@ -1,5 +1,7 @@
+from unittest.mock import MagicMock, patch
+
 from fastapi.testclient import TestClient
-from unittest.mock import patch, MagicMock
+
 from app.main import app
 
 client = TestClient(app)
@@ -60,12 +62,12 @@ empty_updater_result = [""]
 @patch("app.api.data.routes.company_db_model_to_overview_db_model")
 @patch("app.api.data.routes.Geocoder")
 def test_post_updater_result_success(
-    mock_geocoder,
-    mock_to_overview,
-    mock_to_company,
-    mock_update_company,
-    mock_update_overview,
-):
+    mock_geocoder: MagicMock,
+    mock_to_overview: MagicMock,
+    mock_to_company: MagicMock,
+    mock_update_company: MagicMock,
+    mock_update_overview: MagicMock,
+) -> None:
     """
     Successful post updater result
     Returns: status code 200
@@ -91,12 +93,12 @@ def test_post_updater_result_success(
 @patch("app.api.data.routes.company_db_model_to_overview_db_model")
 @patch("app.api.data.routes.Geocoder")
 def test_post_updater_result_db_failure(
-    mock_geocoder,
-    mock_to_overview,
-    mock_to_company,
-    mock_update_company,
-    mock_update_overview,
-):
+    mock_geocoder: MagicMock,
+    mock_to_overview: MagicMock,
+    mock_to_company: MagicMock,
+    mock_update_company: MagicMock,
+    mock_update_overview: MagicMock,
+) -> None:
     """
     Failure post updater result - one DB update fails
     Returns: status code 400
@@ -114,7 +116,7 @@ def test_post_updater_result_db_failure(
     mock_update_overview.assert_called_once()
 
 
-def test_post_updater_result_missing_contact():
+def test_post_updater_result_missing_contact() -> None:
     """
     Failure post updater result - missing contact field
     Returns: status code 422
@@ -128,7 +130,7 @@ def test_post_updater_result_missing_contact():
     assert any(e["loc"][-1] == "contact" for e in errors)
 
 
-def test_post_updater_result_invalid_contact_type():
+def test_post_updater_result_invalid_contact_type() -> None:
     """
     Failure post updater result - invalid contact type
     Returns: status code 422
@@ -142,7 +144,7 @@ def test_post_updater_result_invalid_contact_type():
     assert any(e["loc"][-1] == "contact" for e in errors)
 
 
-def test_post_updater_result_empty_body():
+def test_post_updater_result_empty_body() -> None:
     """
     Failure post updater result - empty body
     Returns: status code 422
@@ -153,11 +155,11 @@ def test_post_updater_result_empty_body():
     assert "detail" in response.json()
 
 
-def test_post_updater_result_non_json():
+def test_post_updater_result_non_json() -> None:
     """
     Failure post updater result - non-JSON body
     Returns: status code 400/422
     """
-    response = client.post("/data/updater_result", data="not a json")
+    response = client.post("/data/updater_result", json="not a json")
 
     assert response.status_code in (400, 422)
