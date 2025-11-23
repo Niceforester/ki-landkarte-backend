@@ -1,0 +1,20 @@
+meta {
+  name: Hinzufügen einer URL zur Blacklist
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:8000/data/blacklist
+  body: text
+  auth: inherit
+}
+
+body:text {
+  https://example.com/page1
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

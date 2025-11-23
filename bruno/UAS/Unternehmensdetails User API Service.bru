@@ -1,0 +1,20 @@
+meta {
+  name: Unternehmensdetails User API Service
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://localhost:8000/user/company/details/?cid=bc9e9a42-1a9e-45ff-8978-d50e64ed6693
+  body: none
+  auth: inherit
+}
+
+params:query {
+  cid: bc9e9a42-1a9e-45ff-8978-d50e64ed6693
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

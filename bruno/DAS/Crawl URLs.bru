@@ -1,0 +1,26 @@
+meta {
+  name: Crawl URLs
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:8000/data/crawl
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "urls":  [
+      "https://www.kupper-it.com/", 
+      "https://openai.com"
+    ]
+  }
+  
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

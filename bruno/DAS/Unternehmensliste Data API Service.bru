@@ -1,0 +1,20 @@
+meta {
+  name: Unternehmensliste Data API Service
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:8000/data/company/search?tags=IT-Infrastrukturlösungen
+  body: none
+  auth: inherit
+}
+
+params:query {
+  tags: IT-Infrastrukturlösungen
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

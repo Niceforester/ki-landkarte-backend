@@ -1,0 +1,16 @@
+meta {
+  name: Abfrage eines ExtractorResults
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:8000/data/extractor_result/bc9e9a42-1a9e-45ff-8978-d50e64ed6693
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

@@ -1,0 +1,29 @@
+meta {
+  name: Extract Data
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:8000/data/extract
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "tld": "example.com",
+    "pages": [
+      {
+        "url": "http://example.com",
+        "date": "2024-06-01T04:56:12",
+        "content": "<html></html>"
+      }
+    ]
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

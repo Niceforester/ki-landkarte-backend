@@ -1,0 +1,29 @@
+meta {
+  name: Speicherung eines CrawlResults
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:8000/data/crawl_result
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "tld": "kupper-it.com",
+    "pages": [
+      {
+        "url": "https://www.kupper-it.com",
+        "date": "2024-06-01T04:56:12",
+        "content": "<html>Hallo</html>"
+      }
+    ]
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

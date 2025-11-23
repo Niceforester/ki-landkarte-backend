@@ -1,0 +1,20 @@
+meta {
+  name: Unternehmensliste User API Service
+  type: http
+  seq: 5
+}
+
+get {
+  url: http://localhost:8000/user/company/search?tags=IT-Infrastrukturlösungen
+  body: none
+  auth: inherit
+}
+
+params:query {
+  tags: IT-Infrastrukturlösungen
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

@@ -1,0 +1,20 @@
+meta {
+  name: Unternehmen eintragen User API Service
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:8000/user/company/register
+  body: text
+  auth: inherit
+}
+
+body:text {
+  https://www.kupper-it.com/
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

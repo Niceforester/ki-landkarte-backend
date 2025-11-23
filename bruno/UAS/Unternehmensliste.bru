@@ -1,0 +1,20 @@
+meta {
+  name: Unternehmensliste
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:8000/user/company/search?tags=IT
+  body: none
+  auth: inherit
+}
+
+params:query {
+  tags: IT
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

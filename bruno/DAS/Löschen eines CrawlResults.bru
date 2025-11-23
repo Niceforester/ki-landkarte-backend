@@ -1,0 +1,22 @@
+meta {
+  name: Löschen eines CrawlResults
+  type: http
+  seq: 2
+}
+
+delete {
+  url: http://localhost:8000/data/crawl_result/6922e77b80d981c712a1108f
+  body: none
+  auth: inherit
+}
+
+body:json {
+  {
+    "reference": "str"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

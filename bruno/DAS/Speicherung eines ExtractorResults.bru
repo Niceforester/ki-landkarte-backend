@@ -1,0 +1,31 @@
+meta {
+  name: Speicherung eines ExtractorResults
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:8000/data/extractor_result
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "cid": "bc9e9a42-1a9e-45ff-8978-d50e64ed6693",
+    "tax_no": "DE813788050",
+    "pages": [
+      {
+        "url": "https://www.kupper-it.com/impressum",
+        "date": "2024-01-01T00:00:00.000Z",
+        "content": "<html>Page content here...</html>"
+      }
+    ]
+  }
+  
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

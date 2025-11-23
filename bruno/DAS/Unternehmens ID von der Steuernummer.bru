@@ -1,0 +1,22 @@
+meta {
+  name: Unternehmens ID von der Steuernummer
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:8000/data/company/search/id_by_tax_no
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "tax_no": "DE813788050"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

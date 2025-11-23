@@ -1,0 +1,70 @@
+meta {
+  name: Übergabe eines UpdaterResults
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:8000/data/updater_result
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "cid": "bc9e9a42-1a9e-45ff-8978-d50e64ed6696",
+    "tax_no": "123456789",
+    "urls": {
+      "main": "https://company.com",
+      "career": "https://company.com/careers",
+      "news": "https://company.com/news"
+    },
+    "logo": "https://company.com/logo.png",
+    "name": "Example Corp",
+    "tags": [
+      "IT", 
+      "AI"
+    ],
+    "description_long": "A company description...",
+    "description_short": "Short desc",
+    "use_cases": [
+      {
+        "title": "Use Case 1",
+        "description": "Description of use case.",
+        "references": [
+          {
+            "url": "https://ref.com",
+            "company_name": "str"
+          }
+        ]
+      }
+    ],
+    "references": [
+      {
+        "url": "https://ref-main.com",
+        "company_name": "str"
+      }
+    ],
+    "contact": {
+      "contact_partner": "John Doe",
+      "street": "str",
+      "no": "42",
+      "zip": "12345",
+      "city": "str",
+      "phone": "+49 123 4567890",
+      "email": "contact@example.com"
+      // KEINE Koordinaten!
+    },
+    "last_update": "2024-06-01T04:56:12",
+    "key_facts": [
+      "Founded 2020", 
+      "100+ employees"
+    ]
+  }
+  
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
