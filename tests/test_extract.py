@@ -1,4 +1,4 @@
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from fastapi.testclient import TestClient
 
@@ -8,16 +8,25 @@ client = TestClient(app)
 
 
 class TestExtract:
+    @patch(
+        "app.api.data.extract.DatabaseManager.insert_crawl_result_db_model",
+        new_callable=MagicMock,
+    )
     @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
-    def test_page_success(self, publish_message: AsyncMock) -> None:
+    def test_page_success(
+        self, publish_message: AsyncMock, insert_crawl_result_db_model: MagicMock
+    ) -> None:
         """Should fail if a valid CrawlResult is not accepted.
 
         Args:
             publish_message: A mock override of the publish_message method.
+            insert_crawl_result_db_model: A mock override of the insert_crawl_result_db_model method.
 
         Returns:
             None
         """
+        insert_crawl_result_db_model.return_value = (True, "id")
+
         response = client.post(
             "/data/extract",
             json={
@@ -148,16 +157,25 @@ class TestExtract:
         )
         assert response.status_code == 422
 
+    @patch(
+        "app.api.data.extract.DatabaseManager.insert_crawl_result_db_model",
+        new_callable=MagicMock,
+    )
     @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
-    def test_page_date_without_time(self, publish_message: AsyncMock) -> None:
+    def test_page_date_without_time(
+        self, publish_message: AsyncMock, insert_crawl_result_db_model: MagicMock
+    ) -> None:
         """Should fail if a CrawlResult without time is not accepted.
 
         Args:
             publish_message: A mock override of the publish_message method.
+            insert_crawl_result_db_model: A mock override of the insert_crawl_result_db_model method.
 
         Returns:
             None
         """
+        insert_crawl_result_db_model.return_value = (True, "id")
+
         response = client.post(
             "/data/extract",
             json={

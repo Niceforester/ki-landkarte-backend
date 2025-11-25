@@ -3,20 +3,21 @@ import logging
 from fastapi import HTTPException
 from starlette.responses import Response
 
+from app.services.mongo import DatabaseManager
 from app.services.rabbitmq import Queues, publish_message
 from app.shared.data.crawl_result import CrawlResult
+from app.shared.data.reference_object import ReferenceObject
 
 
 # ==API endpoint==
 async def extract_data(crawl_result: CrawlResult) -> Response:
-    """
-    extract data from crawl result
-    validation of received data:
-        if tld is missing or not dot in tld, returns a 400 Bad Request
-        if pages is empty or not at least one html in list, returns a 422 Unprocessable Content
+    """Extract the content from a CrawlResult if the validation succeeds.
 
-    :param crawl_result: input data with domain and a list of crawled pages
-    :return JSONResponse: message 'OK' and tld if input is valid
+    Args:
+        crawl_result: input data with domain and a list of crawled pages
+
+    Returns
+        A Response to the HTTP Request
     """
 
     if not crawl_result.tld or "." not in crawl_result.tld:
@@ -32,8 +33,23 @@ async def extract_data(crawl_result: CrawlResult) -> Response:
         )
         raise HTTPException(status_code=422)
 
+    dbm = DatabaseManager()
+    success, reference = dbm.insert_crawl_result_db_model(
+        crawl_result=crawl_result,
+    )
+
+    if not success:
+        logging.error(
+            f"Writing CrawlResult with tld {crawl_result.tld} to database failed."
+        )
+        raise HTTPException(status_code=500)
+
+    reference_object: ReferenceObject = ReferenceObject(id=str(reference))
+
     logging.info("Sending CrawlResult to ExtractorInputQueue: tld=%s", crawl_result.tld)
-    await publish_message(Queues.EXTRACTOR_INPUT.value, crawl_result.model_dump_json())
+    await publish_message(
+        Queues.EXTRACTOR_INPUT.value, reference_object.model_dump_json()
+    )
 
     logging.info(
         "Successfully sent CrawlResult to queue. Responding 200 for tld=%s",
