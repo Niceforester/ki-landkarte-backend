@@ -21,6 +21,8 @@ Folgende Services sind anschließend erreichbar:
   - Username: `guest`
   - Password: `guest`
 - Backend: `http://127.0.0.1:8000/`
+- MongoDB:
+  - kann über `docker` eingesehen werden, siehe dafür [Testdaten in MongoDB](#testdaten-in-mongodb)
 
 ### Docker
 
@@ -37,6 +39,8 @@ Folgende Services sind anschließend erreichbar:
   - Username: `guest`
   - Password: `guest`
 - Backend: `http://127.0.0.1:8000/`
+- MongoDB:
+  - kann über `docker` eingesehen werden, siehe dafür [Testdaten in MongoDB](#testdaten-in-mongodb)
 
 ## Entwicklungsumgebung
 
@@ -53,6 +57,41 @@ chmod +x .githooks/*
   - `ruff check .`
 - Formatter:
   - `ruff format .`
+
+### Testdaten in MongoDB
+
+Optional: Einfügen der Mock-Daten:
+
+```shell
+# Datei mit Mock-Daten in den Container kopieren
+$ docker cp scripts/insert_data_into_db.js mongodb:insert.js
+# Datei mit Mock-Daten im Container ausführen
+$ docker exec -it mongodb mongo -u root -p example --authenticationDatabase admin /insert.js
+```
+Um den Inhalt der Collections zu sehen, können folgende Befehle genutzt werden:
+
+```shell
+# als Admin im MongoDB Container verifizieren
+$ docker exec -it mongodb mongo -u root -p example --authenticationDatabase admin
+# zur DB wechseln
+> use mydb
+switched to db mydb
+# vorhandene Collections anzeigen
+> show collections
+CompanyDBModel
+CompanyOverviewDBModel
+ExtractorDBResult
+CrawlResultDBModel
+# alle Elemente einzelner Collections ausgeben
+> db.CompanyDBModel.find()
+# ...
+> db.CompanyOverviewDBModel.find()
+# ...
+> db.ExtractorDBResult.find()
+# ...
+> db.CrawlResultDBModel.find()
+# ...
+```
 
 ## Hilfreiche Links
 
