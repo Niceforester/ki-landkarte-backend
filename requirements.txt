@@ -13,5 +13,6 @@ pymongo~=3.13.0
 dnspython~=2.7.0
 mongomock~=4.3.0
 tzdata>=2024.1
-pytest-asyncio~=0.24.0
 vulture~=2.14
+cachetools~=5.0.0
+types-cachetools~=5.0.0

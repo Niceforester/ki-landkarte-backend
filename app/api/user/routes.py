@@ -1,12 +1,14 @@
 import logging
 from typing import List
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Response, status
 
 import app.api.data.company.search as data_search
 from app.api.data.company.details import get_company_details_by_cid
+from app.api.user.company.register import process_company_register
 from app.shared.data.company_details_model import CompanyDetails
 from app.shared.data.company_overview_db_model import CompaniesOverviewUASModel
+from app.shared.data.urls import Urls
 
 router = APIRouter()
 
@@ -49,3 +51,21 @@ async def user_company_details(cid: str) -> CompanyDetails:
     """
     logging.info("GET user/company/details called with cid=%s", cid)
     return get_company_details_by_cid(cid)
+
+
+@router.post("/company/register")
+async def crawl_urls(urls: Urls) -> Response:
+    """Endpoint for submitting URLs to the crawler with debouncing
+
+    Args:
+        urls: Urls object containing the list of URLs to validate and submit
+
+    Returns:
+        Empty HTTP_200_OK response if the request was processed successfully.
+        URLs that have been processed within the last hour are ignored (debounced)
+        and will not be sent to the crawler queue. If validation of the remaining
+        URLs fails, FastAPI returns HTTP_422_UNPROCESSABLE_ENTITY.
+    """
+    logging.info("POST user/company/register called")
+    await process_company_register(urls)
+    return Response(status_code=status.HTTP_200_OK)

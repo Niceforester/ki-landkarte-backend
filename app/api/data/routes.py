@@ -52,7 +52,7 @@ async def update(extractor_result: ExtractorResult) -> Response:
 
 
 @router.post("/crawl")
-async def crawl_urls(urls: Urls) -> set[str]:
+async def crawl_urls(urls: Urls) -> Response:
     """
     Providing an API for submitting URLs to the crawler
     List of valid urls: HTTP_200_OK
@@ -63,7 +63,7 @@ async def crawl_urls(urls: Urls) -> set[str]:
     validate_urls(urls)
     await publish_message(Queues.CRAWLER_INPUT.value, urls.model_dump_json())
     logging.info("Successfully sent crawl URLs to queue")
-    return {""}
+    return Response(status_code=status.HTTP_200_OK)
 
 
 @router.post("/extract")
