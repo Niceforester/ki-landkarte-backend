@@ -27,19 +27,21 @@ async def process_company_register(urls: Urls) -> None:
         crawler input queue. If all URLs are currently debounced, nothing is
         sent to the queue.
     """
-    normalized_urls = ensure_http_prefix(urls.urls)
-    urls_to_process = filter_and_mark_debounced(normalized_urls)
+    urls.urls = ensure_http_prefix(urls.urls)
 
-    if not urls_to_process:
+    validate_urls(urls)
+
+    urls.urls = filter_and_mark_debounced(urls.urls)
+
+    if not urls.urls:
         logging.info(
             "All submitted URLs are currently debounced; nothing sent to queue"
         )
-        return
+        return None
 
-    urls.urls = urls_to_process
-    validate_urls(urls)
     await publish_message(Queues.CRAWLER_INPUT.value, urls.model_dump_json())
     logging.info("Successfully sent crawl URLs to queue")
+    return None
 
 
 def ensure_http_prefix(urls: Iterable[str]) -> List[str]:
