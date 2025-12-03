@@ -1,5 +1,16 @@
 db = db.getSiblingDB('mydb');
 
+
+
+//Insert a few URLs to blacklist
+db.BlacklistDBModel.insertMany([
+  { url: "https://www.amazon.de"},
+  { url: "https://x.com"},
+  { url: "https://www.facebook.com"},
+  { url: "https://de-de.facebook.com"},
+  { url: "https://www.federalreserve.gov"}
+]);
+
 //Kupper IT GmbH example
 //Insert into ExtractorDBResult – valid (Kupper IT GmbH example)
 db.ExtractorDBResult.insertOne({

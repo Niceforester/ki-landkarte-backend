@@ -1,11 +1,16 @@
 import logging
 from typing import List
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, Body, HTTPException, Query, Response, status
 
 from app.api.data.company.details import get_company_details_by_cid
 from app.api.data.company.search import id_by_tax_no, search_companies
-from app.api.data.crawl import validate_urls
+from app.api.data.crawl import (
+    check_black_list,
+    extract_domain,
+    normalize_url,
+    validate_urls,
+)
 from app.api.data.extract import CrawlResult, extract_data
 from app.api.data.update import ExtractorResult, validation
 from app.services.extractor_result_merger import ExtractorResultMerger
@@ -17,6 +22,7 @@ from app.services.rabbitmq import (
     publish_message,
     updater_result_to_company_db_model,
 )
+from app.shared.data.black_list_db_model import BlacklistDBModel
 from app.shared.data.company_db_model import CompanyDBModel
 from app.shared.data.company_details_model import CompanyDetails
 from app.shared.data.company_overview_db_model import (
@@ -55,15 +61,29 @@ async def update(extractor_result: ExtractorResult) -> Response:
 async def crawl_urls(urls: Urls) -> Response:
     """
     Providing an API for submitting URLs to the crawler
-    List of valid urls: HTTP_200_OK
+    List of valid urls and after checked if urls on blacklist: HTTP_200_OK
     else: HTTP_422_UNPROCESSABLE_ENTITY
-    :param urls: Urls
+
+    Args:
+        urls: A list of URLs to crawl
+    Returns:
+        status code 200:
+            - if: no URL will be send to RMQ Crawler queue
+            - else: sends URL to RMQ Crawler queue
     """
     logging.info("POST data/crawl called")
     validate_urls(urls)
-    await publish_message(Queues.CRAWLER_INPUT.value, urls.model_dump_json())
-    logging.info("Successfully sent crawl URLs to queue")
-    return Response(status_code=status.HTTP_200_OK)
+    filtered_urls = check_black_list(urls)
+
+    if len(filtered_urls.urls) == 0:
+        logging.info("No URL for crawling will be send to RMQ")
+        return Response(status_code=status.HTTP_200_OK)
+    else:
+        await publish_message(
+            Queues.CRAWLER_INPUT.value, filtered_urls.model_dump_json()
+        )
+        logging.info("Successfully sent crawl URLs to queue")
+        return Response(status_code=status.HTTP_200_OK)
 
 
 @router.post("/extract")
@@ -539,3 +559,63 @@ async def post_extractor_result_endpoint(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
     logging.info(f"ExtractorResult processed and persisted: {extractor_result.cid}")
     return ReferenceObject(id=str(extractor_result.cid))
+
+
+@router.post("/blacklist")
+async def post_black_list_urls_endpoint(
+    url: str = Body(..., media_type="text/plain"),
+) -> Response:
+    """Adds a URL to the blacklist
+    Args:
+        url: The URL to add
+    Returns:
+        status.HTTP_200_OK if insert is successful
+    Raises:
+        status.HTTP_400_BAD_REQUEST if insert failed
+    """
+    logging.info("POST data/blacklist/{url} called with url: url=%s", url)
+
+    validate_urls(Urls(urls=[url]))
+    normalized = normalize_url(url)
+    result = extract_domain(normalized)
+
+    if any(entry.url == result for entry in db_manager.read_all_black_list_model()):
+        logging.info("URL already in blacklist: %s", result)
+        return Response(status_code=200)
+
+    model = BlacklistDBModel(url=result)
+    insert_black_list = db_manager.insert_black_list_db_model(model)
+
+    if not insert_black_list:
+        logging.error("Failed to insert blacklist URL: %s", result)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
+
+    logging.info("Successfully added URL to blacklist: %s", result)
+    return Response(status_code=200)
+
+
+@router.get("/blacklist", response_model=List[BlacklistDBModel])
+async def get_black_list_urls_endpoint() -> List[BlacklistDBModel]:
+    """Returns all URLs stored in the blacklist
+    Returns:
+        List[BlacklistDBModel]: A list of blacklist entries.
+        Returns an empty list if no entries exist.
+
+    Raises:
+        status.HTTP_400_BAD_REQUEST if the database read operation fails
+    """
+    logging.info("GET data/blacklist called")
+
+    try:
+        result = db_manager.read_all_black_list_model()
+
+        if not result:
+            logging.warning("Blacklist is empty")
+            return []
+
+        logging.info("Fetched %d blacklist entries", len(result))
+        return result
+
+    except Exception as e:
+        logging.error("Error reading blacklist entries: %s", e)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)

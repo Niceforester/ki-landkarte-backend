@@ -174,3 +174,17 @@ db.createCollection("CrawlResultDBModel", {
 validationLevel: "strict",
 validationAction: "error",
 });
+
+db.createCollection("BlacklistDBModel", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["url"],
+      properties: {
+        url: { bsonType: "string" }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error",
+});

@@ -4,7 +4,7 @@ from typing import Any, Iterable, List
 
 from cachetools import TTLCache
 
-from app.api.data.crawl import validate_urls
+from app.api.data.crawl import check_black_list, validate_urls
 from app.services.rabbitmq import Queues, publish_message
 from app.shared.data.urls import Urls
 
@@ -39,8 +39,16 @@ async def process_company_register(urls: Urls) -> None:
         )
         return None
 
-    await publish_message(Queues.CRAWLER_INPUT.value, urls.model_dump_json())
-    logging.info("Successfully sent crawl URLs to queue")
+    validate_urls(urls)
+    filtered_urls = check_black_list(urls)
+
+    if len(filtered_urls.urls) == 0:
+        logging.info("No URL will be sent to crawler queue")
+    else:
+        logging.info("Successfully sent crawl URLs to queue")
+        await publish_message(
+            Queues.CRAWLER_INPUT.value, filtered_urls.model_dump_json()
+        )
     return None
 
 

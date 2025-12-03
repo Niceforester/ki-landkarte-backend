@@ -8,6 +8,7 @@ from bson import ObjectId
 from pymongo.database import Database
 from pymongo.errors import DuplicateKeyError
 
+from app.shared.data.black_list_db_model import BlacklistDBModel
 from app.shared.data.company_db_model import CompanyDBModel
 from app.shared.data.company_details_model import CompanyDetails
 from app.shared.data.company_overview_db_model import CompanyOverviewDBModel
@@ -33,16 +34,23 @@ class Collections(Enum):
     CompanyOverviewDBModel = "CompanyOverviewDBModel"
     CompanyDBModel = "CompanyDBModel"
     CrawlResultDBModel = "CrawlResultDBModel"
+    BlacklistDBModel = "BlacklistDBModel"
 
 
 def _parse_json_to_basemodel(
     document: dict, collection: Collections
-) -> CompanyDBModel | CompanyOverviewDBModel | ExtractorResult | CrawlResult:
+) -> (
+    CompanyDBModel
+    | CompanyOverviewDBModel
+    | ExtractorResult
+    | CrawlResult
+    | BlacklistDBModel
+):
     """
     Converts a JSON document to an ExtractorResult or CompanyModel or CompanyOverviewModel
     :param document: A Json document
     :param collection: The collection to convert to
-    :return: ExtractorResult or CompanyModel or CompanyOverviewModel
+    :return: ExtractorResult or CompanyModel or CompanyOverviewModel or CrawlResult or BlacklistDBModel
     """
     if collection == Collections.CrawlResultDBModel:
         document.pop("_id", None)
@@ -59,6 +67,8 @@ def _parse_json_to_basemodel(
             return CompanyDBModel(**document)
         case "CrawlResultDBModel":
             return CrawlResult(**document)
+        case "BlacklistDBModel":
+            return BlacklistDBModel(**document)
     logging.error("Invalid collection")
     raise ValueError("Invalid collection")
 
@@ -105,6 +115,7 @@ class DatabaseManager:
         List[CompanyDBModel],
         List[CompanyOverviewDBModel],
         List[CrawlResult],
+        List[BlacklistDBModel],
     ]:
         """
         Read all records from collection
@@ -112,7 +123,13 @@ class DatabaseManager:
         :return: List of records
         """
         result: List[
-            Union[ExtractorResult, CompanyDBModel, CompanyOverviewDBModel, CrawlResult]
+            Union[
+                ExtractorResult,
+                CompanyDBModel,
+                CompanyOverviewDBModel,
+                CrawlResult,
+                BlacklistDBModel,
+            ]
         ] = []
         if self._instance is not None:
             db_collection = self._instance.mydb[collection.value.__str__()]
@@ -125,7 +142,14 @@ class DatabaseManager:
 
     def __read_with_attr_from_collection(
         self, attr: str, value: str, collection: Collections
-    ) -> CompanyDBModel | CompanyOverviewDBModel | ExtractorResult | CrawlResult | None:
+    ) -> (
+        CompanyDBModel
+        | CompanyOverviewDBModel
+        | ExtractorResult
+        | CrawlResult
+        | BlacklistDBModel
+        | None
+    ):
         """
             Read with attribute from collection
         :param attr: The attribute name which should be checked
@@ -287,6 +311,15 @@ class DatabaseManager:
             "_id", reference, Collections.CrawlResultDBModel
         )  # type: ignore[return-value]
 
+    def read_all_black_list_model(self) -> List[BlacklistDBModel]:
+        """
+        Read all BlacklistDBModels
+
+        Returns:
+            A list of BlacklistDBModels
+        """
+        return self.__read_all_from_collection(Collections.BlacklistDBModel)  # type: ignore[return-value]
+
     def insert_extractor_db_result(
         self, extractor_result: ExtractorResult
     ) -> tuple[bool, str | None]:
@@ -334,6 +367,19 @@ class DatabaseManager:
         """
 
         return self.__insert(Collections.CrawlResultDBModel, crawl_result.model_dump())
+
+    def insert_black_list_db_model(
+        self, blacklist_db_model: BlacklistDBModel
+    ) -> tuple[bool, str | None]:
+        """Insert a BlacklistDBModel into the BlacklistDBModel collection
+        Args:
+            blacklist_db_model: The BlacklistDBModel which should be inserted
+        Returns:
+            True if the insertion was successful, False otherwise
+        """
+        return self.__insert(
+            Collections.BlacklistDBModel, blacklist_db_model.model_dump()
+        )
 
     def update_extractor_db_result(
         self, extractor_result: ExtractorResult

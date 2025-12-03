@@ -11,7 +11,9 @@ client = TestClient(app)
 
 @patch("app.api.user.company.register.publish_message", new_callable=AsyncMock)
 @patch("app.api.user.company.register.filter_and_mark_debounced")
+@patch("app.api.data.crawl.DatabaseManager")
 def test_company_register_valid_urls_returns_200(
+    mock_db_manager: MagicMock,
     mock_filter_and_mark_debounced: MagicMock,
     mock_publish_message: AsyncMock,
 ) -> None:
@@ -19,6 +21,9 @@ def test_company_register_valid_urls_returns_200(
     Should return HTTP 200 if a valid url list is submitted and at least
     one URL is not debounced (i.e. will be sent to the queue).
     """
+    mock_db = MagicMock()
+    mock_db.read_all_black_list_model.return_value = []
+    mock_db_manager.return_value = mock_db
     mock_filter_and_mark_debounced.side_effect = lambda urls: list(urls)
 
     response = client.post(
@@ -55,7 +60,9 @@ def test_company_register_all_urls_debounced_returns_200_and_no_publish(
 
 @patch("app.api.user.company.register.publish_message", new_callable=AsyncMock)
 @patch("app.api.user.company.register.filter_and_mark_debounced")
+@patch("app.api.data.crawl.DatabaseManager")
 def test_company_register_partial_debounce_only_new_urls_published(
+    mock_db_manager: MagicMock,
     mock_filter_and_mark_debounced: MagicMock,
     mock_publish_message: AsyncMock,
 ) -> None:
@@ -63,6 +70,9 @@ def test_company_register_partial_debounce_only_new_urls_published(
     Should publish only non-debounced URLs to the queue if some URLs are
     already debounced.
     """
+    mock_db = MagicMock()
+    mock_db.read_all_black_list_model.return_value = []
+    mock_db_manager.return_value = mock_db
     mock_filter_and_mark_debounced.return_value = ["https://openai.com"]
 
     response = client.post(
