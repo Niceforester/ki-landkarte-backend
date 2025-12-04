@@ -619,3 +619,25 @@ async def get_black_list_urls_endpoint() -> List[BlacklistDBModel]:
     except Exception as e:
         logging.error("Error reading blacklist entries: %s", e)
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
+
+
+@router.post("/crawl/seed")
+async def post_crawl_seed_endpoint() -> Response:
+    """Endpoint for crawl from seed
+
+    Returns:
+        200(OK)
+    """
+    logging.info("POST data/crawl/seed called")
+    return Response(status_code=status.HTTP_200_OK)
+
+
+@router.post("/crawl/whitelist")
+async def post_crawl_whitelist_endpoint() -> Response:
+    """Endpoint for crawl from whitelist
+
+    Returns:
+        200(OK)
+    """
+    logging.info("POST data/crawl/whitelist called")
+    return Response(status_code=status.HTTP_200_OK)
