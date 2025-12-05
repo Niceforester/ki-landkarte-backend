@@ -7,5 +7,4 @@ deploy:
     project: ki-landkarte/deployment
     branch: main
   rules:
-    - when: always
     - if: $CI_COMMIT_BRANCH == "main"
