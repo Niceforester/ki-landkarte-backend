@@ -1,11 +1,11 @@
 import logging
 from threading import Lock
-from typing import Any, Iterable, List
+from typing import Any, List
 
 from cachetools import TTLCache
 
-from app.api.data.crawl import check_black_list, validate_urls
-from app.services.rabbitmq import Queues, publish_message
+from app.api.data.crawl import validate_and_normalize_urls
+from app.api.data.routes import crawl_urls
 from app.shared.data.urls import Urls
 
 URL_DEBOUNCE_CACHE: TTLCache[str, Any] = TTLCache(
@@ -27,10 +27,7 @@ async def process_company_register(urls: Urls) -> None:
         crawler input queue. If all URLs are currently debounced, nothing is
         sent to the queue.
     """
-    urls.urls = ensure_http_prefix(urls.urls)
-
-    validate_urls(urls)
-
+    urls = validate_and_normalize_urls(urls)
     urls.urls = filter_and_mark_debounced(urls.urls)
 
     if not urls.urls:
@@ -39,38 +36,11 @@ async def process_company_register(urls: Urls) -> None:
         )
         return None
 
-    validate_urls(urls)
-    filtered_urls = check_black_list(urls)
-
-    if len(filtered_urls.urls) == 0:
-        logging.info("No URL will be sent to crawler queue")
-    else:
-        logging.info("Successfully sent crawl URLs to queue")
-        await publish_message(
-            Queues.CRAWLER_INPUT.value, filtered_urls.model_dump_json()
-        )
+    await crawl_urls(urls)
     return None
 
 
-def ensure_http_prefix(urls: Iterable[str]) -> List[str]:
-    """helper function for normalizing url strings
-    Args:
-        urls: iterable of url strings to be checked and normalized
-
-    Returns:
-        a list of url strings where each entry starts with http:// or https://
-    """
-    result: List[str] = []
-    for raw_url in urls:
-        normalized_url = raw_url.strip()
-        if not normalized_url.startswith(("http://", "https://")):
-            normalized_url = "http://" + normalized_url
-            logging.info(f"Normalized URL: {raw_url} -> {normalized_url}")
-        result.append(normalized_url)
-    return result
-
-
-def filter_and_mark_debounced(urls: Iterable[str]) -> List[str]:
+def filter_and_mark_debounced(urls: List[str]) -> List[str]:
     """Filter URLs that have been processed recently and mark new ones as debounced.
 
     Args:
@@ -86,7 +56,7 @@ def filter_and_mark_debounced(urls: Iterable[str]) -> List[str]:
     with URL_DEBOUNCE_LOCK:
         for url in urls:
             if url in URL_DEBOUNCE_CACHE:
-                logging.info(f": {url} is already marked as debounced")
+                logging.info(f"{url} is marked as debounced")
                 continue
 
             URL_DEBOUNCE_CACHE[url] = True

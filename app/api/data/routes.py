@@ -9,7 +9,7 @@ from app.api.data.crawl import (
     check_black_list,
     extract_domain,
     normalize_url,
-    validate_urls,
+    validate_and_normalize_urls,
 )
 from app.api.data.extract import CrawlResult, extract_data
 from app.api.data.update import ExtractorResult, validation
@@ -72,18 +72,16 @@ async def crawl_urls(urls: Urls) -> Response:
             - else: sends URL to RMQ Crawler queue
     """
     logging.info("POST data/crawl called")
-    validate_urls(urls)
-    filtered_urls = check_black_list(urls)
+    urls = validate_and_normalize_urls(urls)
 
+    filtered_urls = check_black_list(urls)
     if len(filtered_urls.urls) == 0:
         logging.info("No URL for crawling will be send to RMQ")
         return Response(status_code=status.HTTP_200_OK)
-    else:
-        await publish_message(
-            Queues.CRAWLER_INPUT.value, filtered_urls.model_dump_json()
-        )
-        logging.info("Successfully sent crawl URLs to queue")
-        return Response(status_code=status.HTTP_200_OK)
+
+    await publish_message(Queues.CRAWLER_INPUT.value, filtered_urls.model_dump_json())
+    logging.info("Successfully sent crawl URLs to queue")
+    return Response(status_code=status.HTTP_200_OK)
 
 
 @router.post("/extract")
@@ -468,7 +466,9 @@ async def post_crawl_result_endpoint(request: CrawlResult) -> ReferenceObject:
     Returns:
         A CrawlResult object
     """
-    logging.info("POST data/crawl_result/{request} called with request=%s", request)
+    logging.info(
+        "POST data/crawl_result/{request} called with request tld=%s", request.tld
+    )
     success, reference = db_manager.insert_crawl_result_db_model(request)
     if success and reference is not None:
         return ReferenceObject(id=str(reference))
@@ -575,8 +575,8 @@ async def post_black_list_urls_endpoint(
     """
     logging.info("POST data/blacklist/{url} called with url: url=%s", url)
 
-    validate_urls(Urls(urls=[url]))
-    normalized = normalize_url(url)
+    urls: Urls = validate_and_normalize_urls(Urls(urls=[url]))
+    normalized = normalize_url(urls.urls[0])  # there is only one url in this list
     result = extract_domain(normalized)
 
     if any(entry.url == result for entry in db_manager.read_all_black_list_model()):

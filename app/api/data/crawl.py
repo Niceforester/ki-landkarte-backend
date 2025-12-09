@@ -8,31 +8,41 @@ from app.services.mongo import DatabaseManager
 from app.shared.data.urls import Urls
 
 
-def is_valid_http_url(url: str) -> bool:
-    """
-    Check if string is a valid http(s) URL.
-    :param url: URL as string
-    :return: True if string is a valid http(s) URL
-    """
-    if not validators.url(url):
-        logging.warning("Invalid URL format detected: %s", url)
-        return False
-    return url.startswith("http://") or url.startswith("https://")
+def validate_and_normalize_urls(urls: Urls) -> Urls:
+    """Validate and normalize a list of URLs.
 
+    Strips whitespace from each URL and ensures it begins with either
+    http:// or https://. After normalization, all URLs are validated.
+    If any URL is invalid, an HTTP 422 exception is raised.
 
-def validate_urls(urls: Urls) -> None:
+    Args:
+      urls (Urls): An object containing a list of URLs to validate and normalize.
+
+    Returns:
+      Urls: A new `Urls` object containing the normalized and validated URLs.
+
+    Raises:
+      HTTPException: If one or more URLs fail validation (HTTP 422).
     """
-    takes list of urls and throw 422, when one of them invalid
-    :param urls: Urls
-    """
-    invalid_urls = [url for url in urls.urls if not is_valid_http_url(url)]
+    result: list[str] = []
+    for raw_url in urls.urls:
+        normalized_url = raw_url.strip()
+        if not normalized_url.startswith(("http://", "https://")):
+            normalized_url = "http://" + normalized_url
+            logging.info(f"Normalized URL: {raw_url} -> {normalized_url}")
+        result.append(normalized_url)
+
+    invalid_urls = [url for url in result if not validators.url(url)]
+
     if invalid_urls:
         logging.error("URL validation failed: invalid URLs found: %s", invalid_urls)
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="One or more URLs are invalid.",
         )
-    logging.info("All URLs validated successfully: %s", urls.urls)
+    logging.info("All URLs validated successfully: %s", result)
+
+    return Urls(urls=result)
 
 
 def check_black_list(urls: Urls) -> Urls:

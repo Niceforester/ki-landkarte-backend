@@ -26,7 +26,7 @@ async def validation(extractor_result: ExtractorResult) -> Response:
     ):  # Testing if anything is emtpy
         logging.error(
             "Validation failed (422): missing required fields (pages/tax_no/cid). cid=%s",
-            getattr(extractor_result, "cid", None),
+            extractor_result.cid,
         )
         raise HTTPException(
             status_code=422,
@@ -36,7 +36,7 @@ async def validation(extractor_result: ExtractorResult) -> Response:
         if not page.url or "." not in page.url:
             logging.error(
                 "Validation failed (400): invalid page url: %s",
-                getattr(page, "url", None),
+                page.url,
             )
             raise HTTPException(status_code=400)
 
