@@ -537,28 +537,38 @@ async def get_extractor_result_endpoint(reference: str) -> ExtractorResult | Non
         raise
 
 
-@router.post("/extractor_result")
+@router.post("/extractor_result", response_model=None)
 async def post_extractor_result_endpoint(
     request: ExtractorResult,
-) -> ReferenceObject:
+) -> Response | ReferenceObject:
     """endpoint for updating a ExtractorResult in the Database
     Args:
         request: ExtractorResult object
 
     Returns:
-        the reference of the ExtractorResult object
+        - 200 + ReferenceObject(id=<cid>) on success when changes were made
+        - 208 when no content changes were made
+        - 400 when processing or persisting the data fails
     """
     logging.info("POST data/extractor_result/{request} called with cid=%s", request.cid)
-    extractor_result = ExtractorResultMerger.process_extractor_result(
+    ref_id, changed = ExtractorResultMerger.process_extractor_result(
         db_manager, request
     )
-    if not extractor_result:
+    if not ref_id:
         logging.error(
             "Failed to process or persist ExtractorResult with cid=%s", request.cid
         )
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
-    logging.info(f"ExtractorResult processed and persisted: {extractor_result.cid}")
-    return ReferenceObject(id=str(extractor_result.cid))
+    if not changed:
+        logging.info(
+            "ExtractorResult for cid=%s already up to date; returning 208.",
+            request.cid,
+        )
+        return Response(status_code=status.HTTP_208_ALREADY_REPORTED)
+
+    logging.info("ExtractorResult processed and persisted with cid=%s", request.cid)
+
+    return ReferenceObject(id=str(ref_id))
 
 
 @router.post("/blacklist")

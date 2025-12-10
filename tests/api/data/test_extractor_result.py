@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -51,7 +52,7 @@ def test_get_extractor_result_not_found(mock_read: MagicMock) -> None:
     Args:
         mock_read: mock read method
 
-    Returns: status code 400
+    Returns: status code 404
     """
     mock_read.return_value = None
 
@@ -82,3 +83,39 @@ def test_get_extractor_result_invalid_reference() -> None:
     """
     response = client.get("/data/extractor_result/")
     assert response.status_code == 405
+
+
+@patch("app.api.data.routes.ExtractorResultMerger.process_extractor_result")
+def test_post_extractor_result_success(mock_process: MagicMock) -> None:
+    """
+    Successful post extractor result
+    Args:
+        mock_process: mock process_extractor_result method
+
+    Returns: status code 200 and a JSON reference object
+    """
+    mock_process.return_value = ("company123", True)
+
+    response = client.post("/data/extractor_result", json=valid_extractor_result)
+
+    assert response.status_code == 200
+    assert response.json() == {"id": "company123"}
+    mock_process.assert_called_once()
+
+
+@patch("app.api.data.routes.ExtractorResultMerger.process_extractor_result")
+def test_post_extractor_result_no_change_returns_208(mock_process: MagicMock) -> None:
+    """
+    Failure post extractor result - no new content
+    Args:
+        mock_process: mock process_extractor_result method
+
+    Returns: status code 208 (Already Reported) and an empty body
+    """
+    mock_process.return_value = (SimpleNamespace(cid="company123"), False)
+
+    response = client.post("/data/extractor_result", json=valid_extractor_result)
+
+    assert response.status_code == 208
+    assert response.text == ""
+    mock_process.assert_called_once()
