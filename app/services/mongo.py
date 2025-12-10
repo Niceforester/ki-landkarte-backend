@@ -1,7 +1,7 @@
 import logging
 import os
 from enum import Enum
-from typing import List, Union
+from typing import Any, List, Union
 
 import pymongo
 from bson import ObjectId
@@ -139,6 +139,54 @@ class DatabaseManager:
                 result.append(parsed)
 
         return result  # type: ignore[return-value]
+
+    def __read_all_with_attr_from_collection(
+        self, attr: str, value: str, collection: Collections
+    ) -> List[
+        CompanyOverviewDBModel
+        | CompanyDBModel
+        | CrawlResult
+        | ExtractorResult
+        | BlacklistDBModel
+    ]:
+        """
+        Read all records from collection with attribute from value
+        Args:
+           attr: The attribute name which should be checked
+           value: The value of attribute which should be checked
+           collection: The collection in which the attribute should be checked
+
+        Returns: List of records with matching attribute value
+        """
+
+        if self._instance is not None:
+            db_collection = self._instance.mydb[collection.value.__str__()]
+            query_value: str | ObjectId = value
+            if collection == Collections.CrawlResultDBModel:
+                query_value = ObjectId(value)
+
+            if attr == "description" and collection == Collections.CompanyDBModel:
+                myquery: dict[str, Any] = {
+                    "$or": [
+                        {"description_long": {"$regex": query_value, "$options": "i"}},
+                        {"description_short": {"$regex": query_value, "$options": "i"}},
+                        {"name": {"$regex": query_value, "$options": "i"}},
+                    ]
+                }
+
+            else:
+                myquery = {attr: query_value}
+
+            results = db_collection.find(myquery)
+
+            if results is None:
+                return []
+
+            parsed = []
+            for result in results:
+                parsed.append(_parse_json_to_basemodel(result, collection))
+            return parsed
+        return []
 
     def __read_with_attr_from_collection(
         self, attr: str, value: str, collection: Collections
@@ -309,6 +357,21 @@ class DatabaseManager:
         """
         return self.__read_with_attr_from_collection(
             "_id", reference, Collections.CrawlResultDBModel
+        )  # type: ignore[return-value]
+
+    def read_company_db_model_search(self, search_query: str) -> List[CompanyDBModel]:
+        """
+        Read a CompanyDBModel from the given search query
+        Args:
+            search_query: The search description of the Company
+
+        Returns: CompanyDBModel with the matching reference
+
+        """
+        if search_query == "":
+            return self.__read_all_from_collection(Collections.CompanyDBModel)  # type: ignore[return-value]
+        return self.__read_all_with_attr_from_collection(
+            "description", search_query, Collections.CompanyDBModel
         )  # type: ignore[return-value]
 
     def read_all_black_list_model(self) -> List[BlacklistDBModel]:

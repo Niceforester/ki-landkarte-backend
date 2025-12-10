@@ -3,8 +3,9 @@ from typing import List
 
 from fastapi import APIRouter, Body, HTTPException, Query, Response, status
 
+import app.api.data.company.search as data_search
 from app.api.data.company.details import get_company_details_by_cid
-from app.api.data.company.search import id_by_tax_no, search_companies
+from app.api.data.company.search import id_by_tax_no
 from app.api.data.crawl import (
     check_black_list,
     extract_domain,
@@ -102,17 +103,19 @@ async def extract(crawl_result: CrawlResult) -> Response:
 
 
 @router.get("/company/search", response_model=CompaniesOverviewUASModel)
-async def searchcompanies(
-    tags: List[str] = Query(default=[]),
+async def search_companies(
+    tag: List[str] = Query(default=[]), q: str = Query(default="")
 ) -> CompaniesOverviewUASModel:
     """
     search for companies with tags
-
-    :param tags: filter arguments
+    :param tag: filter arguments
+    :param q: search query
     :return: list of filtered companies
     """
-    logging.info("GET data/company/search called with tags: %s", tags)
-    return search_companies(tags)
+    logging.info(
+        "GET data/company/search_companies called with tags=%s and query=%s", tag, q
+    )
+    return data_search.search_companies(tag, q)
 
 
 @router.get("/company/details", response_model=CompanyDetails)
