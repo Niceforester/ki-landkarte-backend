@@ -1,0 +1,16 @@
+meta {
+	name: Captcha challenge
+	type: http
+	seq: 5
+}
+
+get {
+	url: http://localhost:8000/user/captcha/challenge
+	body: none
+	auth: inherit
+}
+
+settings {
+	encodeUrl: true
+	timeout: 0
+}

@@ -1,6 +1,6 @@
 import logging
 
-from fastapi import HTTPException
+from fastapi import HTTPException, status
 
 from app.services.mongo import DatabaseManager
 from app.shared.data.company_details_model import CompanyDetails
@@ -16,7 +16,10 @@ def get_company_details_by_cid(cid: str) -> CompanyDetails:
     result = DatabaseManager().read_company_details_db_model_from_cid(cid)
     if result is None:
         logging.error("Company with cid=%s not found", cid)
-        raise HTTPException(status_code=404, detail=f"Company with cid {cid} not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Company with cid {cid} not found",
+        )
 
     logging.info("Successfully fetched company details for cid=%s", cid)
     return result

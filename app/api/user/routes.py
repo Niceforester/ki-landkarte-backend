@@ -6,11 +6,68 @@ from fastapi import APIRouter, HTTPException, Query, Response, status
 import app.api.data.company.search as data_search
 from app.api.data.company.details import get_company_details_by_cid
 from app.api.user.company.register import process_company_register
+from app.services.captcha import generate_altcha_challenge, verify_altcha_response
 from app.shared.data.company_details_model import CompanyDetails
 from app.shared.data.company_overview_db_model import CompaniesOverviewUASModel
 from app.shared.data.urls import Urls
 
 router = APIRouter()
+
+
+@router.get("/captcha/challenge", response_class=Response)
+async def get_altcha_challenge() -> Response:
+    """Provides a challenge for the ALTCHA captcha system.
+
+    Returns:
+        Response: JSON string with the challenge data.
+
+    Raises:
+        HTTPException: If the challenge generation fails (HTTP 500).
+    """
+    try:
+        challenge = generate_altcha_challenge()
+        return Response(
+            content=challenge,
+            media_type="application/json",
+            status_code=status.HTTP_200_OK,
+        )
+    except Exception as e:
+        logging.error(f"Error generating ALTCHA challenge: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to generate captcha challenge",
+        )
+
+
+@router.post("/captcha/submit", response_class=Response)
+async def submit_altcha_captcha(payload: dict) -> Response:
+    """Verifies the ALTCHA captcha response from the client.
+
+    Args:
+        payload (dict): The captcha response payload from the client.
+
+    Returns:
+        Response: JSON indicating success (true/false).
+
+    Raises:
+        HTTPException: If verification fails due to a server error (HTTP 500).
+    """
+    try:
+        is_valid = verify_altcha_response(payload)
+        if is_valid:
+            return Response(
+                status_code=status.HTTP_200_OK,
+            )
+        else:
+            return Response(
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+    except Exception as e:
+        logging.error(f"Error verifying ALTCHA captcha: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to verify captcha response",
+        )
 
 
 @router.get("/company/search", response_model=CompaniesOverviewUASModel)
@@ -40,7 +97,10 @@ async def search_companies(
         return overviews
     except Exception as e:
         logging.error("Error while loading companies: %s", e)
-        raise HTTPException(status_code=400, detail="Error while loading companies")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Error while loading companies",
+        )
 
 
 @router.get("/company/details")

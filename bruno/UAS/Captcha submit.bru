@@ -1,0 +1,36 @@
+meta {
+  name: Captcha submit
+  type: http
+  seq: 6
+}
+
+post {
+  url: http://localhost:8000/user/captcha/submit
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "algorithm": "SHA-256",
+    "challenge": "<challenge>",
+    "number": 12345,
+    "salt": "<salt>",
+    "signature": "<signature>"
+  }
+}
+
+body:text {
+  {
+    "algorithm": "SHA-256",
+  "challenge": "<challenge>",
+  "number": 12345,
+  "salt": "<salt>",
+  "signature": "<signature>"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
