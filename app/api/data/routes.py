@@ -7,7 +7,7 @@ import app.api.data.company.search as data_search
 from app.api.data.company.details import get_company_details_by_cid
 from app.api.data.company.search import id_by_tax_no
 from app.api.data.crawl import (
-    check_black_list,
+    check_blacklist,
     extract_domain,
     normalize_url,
     validate_and_normalize_urls,
@@ -23,7 +23,8 @@ from app.services.rabbitmq import (
     publish_message,
     updater_result_to_company_db_model,
 )
-from app.shared.data.black_list_db_model import BlacklistDBModel
+from app.shared.data.blacklist_db_model import BlacklistDBModel
+from app.shared.data.blacklist_response import BlacklistResponse
 from app.shared.data.company_db_model import CompanyDBModel
 from app.shared.data.company_details_model import CompanyDetails
 from app.shared.data.company_overview_db_model import (
@@ -75,7 +76,7 @@ async def crawl_urls(urls: Urls) -> Response:
     logging.info("POST data/crawl called")
     urls = validate_and_normalize_urls(urls)
 
-    filtered_urls = check_black_list(urls)
+    filtered_urls = check_blacklist(urls)
     if len(filtered_urls.urls) == 0:
         logging.info("No URL for crawling will be send to RMQ")
         return Response(status_code=status.HTTP_200_OK)
@@ -575,7 +576,7 @@ async def post_extractor_result_endpoint(
 
 
 @router.post("/blacklist")
-async def post_black_list_urls_endpoint(
+async def post_blacklist_urls_endpoint(
     url: str = Body(..., media_type="text/plain"),
 ) -> Response:
     """Adds a URL to the blacklist
@@ -592,14 +593,14 @@ async def post_black_list_urls_endpoint(
     normalized = normalize_url(urls.urls[0])  # there is only one url in this list
     result = extract_domain(normalized)
 
-    if any(entry.url == result for entry in db_manager.read_all_black_list_model()):
+    if any(entry.url == result for entry in db_manager.read_all_blacklist_model()):
         logging.info("URL already in blacklist: %s", result)
         return Response(status_code=200)
 
     model = BlacklistDBModel(url=result)
-    insert_black_list = db_manager.insert_black_list_db_model(model)
+    insert_blacklist = db_manager.insert_blacklist_db_model(model)
 
-    if not insert_black_list:
+    if not insert_blacklist:
         logging.error("Failed to insert blacklist URL: %s", result)
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
 
@@ -607,12 +608,12 @@ async def post_black_list_urls_endpoint(
     return Response(status_code=200)
 
 
-@router.get("/blacklist", response_model=List[BlacklistDBModel])
-async def get_black_list_urls_endpoint() -> List[BlacklistDBModel]:
+@router.get("/blacklist", response_model=BlacklistResponse)
+async def get_blacklist_urls_endpoint() -> BlacklistResponse:
     """Returns all URLs stored in the blacklist
     Returns:
-        List[BlacklistDBModel]: A list of blacklist entries.
-        Returns an empty list if no entries exist.
+        BlacklistResponse: A dictionary containing a list of blacklist entries.
+        Returns a dictionary containing an empty list if no entries exist.
 
     Raises:
         status.HTTP_400_BAD_REQUEST if the database read operation fails
@@ -620,14 +621,15 @@ async def get_black_list_urls_endpoint() -> List[BlacklistDBModel]:
     logging.info("GET data/blacklist called")
 
     try:
-        result = db_manager.read_all_black_list_model()
+        db_models = db_manager.read_all_blacklist_model()
 
-        if not result:
+        if not db_models:
             logging.warning("Blacklist is empty")
-            return []
+            return BlacklistResponse(urls=[])
 
-        logging.info("Fetched %d blacklist entries", len(result))
-        return result
+        logging.info("Fetched %d blacklist entries", len(db_models))
+        blacklist: BlacklistResponse = BlacklistResponse.from_db_model(db_models)
+        return blacklist
 
     except Exception as e:
         logging.error("Error reading blacklist entries: %s", e)

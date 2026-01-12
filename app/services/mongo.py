@@ -8,7 +8,7 @@ from bson import ObjectId
 from pymongo.database import Database
 from pymongo.errors import DuplicateKeyError
 
-from app.shared.data.black_list_db_model import BlacklistDBModel
+from app.shared.data.blacklist_db_model import BlacklistDBModel
 from app.shared.data.company_db_model import CompanyDBModel
 from app.shared.data.company_details_model import CompanyDetails
 from app.shared.data.company_overview_db_model import CompanyOverviewDBModel
@@ -374,7 +374,7 @@ class DatabaseManager:
             "description", search_query, Collections.CompanyDBModel
         )  # type: ignore[return-value]
 
-    def read_all_black_list_model(self) -> List[BlacklistDBModel]:
+    def read_all_blacklist_model(self) -> List[BlacklistDBModel]:
         """
         Read all BlacklistDBModels
 
@@ -431,7 +431,7 @@ class DatabaseManager:
 
         return self.__insert(Collections.CrawlResultDBModel, crawl_result.model_dump())
 
-    def insert_black_list_db_model(
+    def insert_blacklist_db_model(
         self, blacklist_db_model: BlacklistDBModel
     ) -> tuple[bool, str | None]:
         """Insert a BlacklistDBModel into the BlacklistDBModel collection

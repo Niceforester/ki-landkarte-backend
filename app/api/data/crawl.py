@@ -45,7 +45,7 @@ def validate_and_normalize_urls(urls: Urls) -> Urls:
     return Urls(urls=result)
 
 
-def check_black_list(urls: Urls) -> Urls:
+def check_blacklist(urls: Urls) -> Urls:
     """Removes URLs that are blacklisted or whose domain is blacklisted.
 
     Args:
@@ -55,7 +55,7 @@ def check_black_list(urls: Urls) -> Urls:
       A new Urls object containing only URLs that are not blacklisted.
     """
     db = DatabaseManager()
-    blacklist = db.read_all_black_list_model()
+    blacklist = db.read_all_blacklist_model()
 
     # Separate blacklist into full URLs and domains
     blacklist_urls = set()

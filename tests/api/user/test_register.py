@@ -21,7 +21,7 @@ def test_company_register_valid_urls_returns_200(
     one URL is not debounced (i.e. will be sent to the queue).
     """
     mock_db = MagicMock()
-    mock_db.read_all_black_list_model.return_value = []
+    mock_db.read_all_blacklist_model.return_value = []
     mock_db_manager.return_value = mock_db
     mock_filter_and_mark_debounced.side_effect = lambda urls: list(urls)
 
@@ -66,7 +66,7 @@ def test_company_register_partial_debounce_only_new_urls_published(
     already debounced.
     """
     mock_db = MagicMock()
-    mock_db.read_all_black_list_model.return_value = []
+    mock_db.read_all_blacklist_model.return_value = []
     mock_db_manager.return_value = mock_db
     mock_filter_and_mark_debounced.return_value = ["https://openai.com"]
 

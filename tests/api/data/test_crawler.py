@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.api.data.crawl import extract_domain, normalize_url
 from app.main import app
-from app.shared.data.black_list_db_model import BlacklistDBModel
+from app.shared.data.blacklist_db_model import BlacklistDBModel
 
 client = TestClient(app)
 
@@ -21,7 +21,7 @@ def test_valid_url_list_returns_200(
     # Setup mock für leere Blacklist
     mock_db_instance = MagicMock()
     mock_db_manager.return_value = mock_db_instance
-    mock_db_instance.read_all_black_list_model.return_value = []
+    mock_db_instance.read_all_blacklist_model.return_value = []
 
     response = client.post(
         "/data/crawl", json={"urls": ["https://example.com", "https://openai.com"]}
@@ -72,7 +72,7 @@ def test_blacklisted_url_is_filtered(
     """Should filter out exact URLs that are on the blacklist."""
     mock_db = MagicMock()
     mock_db_manager.return_value = mock_db
-    mock_db.read_all_black_list_model.return_value = [
+    mock_db.read_all_blacklist_model.return_value = [
         BlacklistDBModel(url="https://malicious.com/bad-page")
     ]
 
@@ -104,7 +104,7 @@ def test_blacklisted_domain_filters_all_urls(
     """Should filter out all URLs from a blacklisted domain."""
     mock_db = MagicMock()
     mock_db_manager.return_value = mock_db
-    mock_db.read_all_black_list_model.return_value = [
+    mock_db.read_all_blacklist_model.return_value = [
         BlacklistDBModel(url="https://www.spam.com")
     ]
 
@@ -138,7 +138,7 @@ def test_blacklist_normalizes_urls_correctly(
     """Should normalize URLs (remove www, trailing slashes) when checking blacklist."""
     mock_db = MagicMock()
     mock_db_manager.return_value = mock_db
-    mock_db.read_all_black_list_model.return_value = [
+    mock_db.read_all_blacklist_model.return_value = [
         BlacklistDBModel(url="https://www.blocked.com/path")
     ]
 
@@ -168,7 +168,7 @@ def test_empty_blacklist_allows_all_urls(
     """Should allow all URLs to pass when the blacklist is empty."""
     mock_db = MagicMock()
     mock_db_manager.return_value = mock_db
-    mock_db.read_all_black_list_model.return_value = []
+    mock_db.read_all_blacklist_model.return_value = []
 
     response = client.post(
         "/data/crawl",
@@ -192,7 +192,7 @@ def test_all_urls_blacklisted_returns_empty_list(
     """Should return an empty list when all URLs are blacklisted."""
     mock_db = MagicMock()
     mock_db_manager.return_value = mock_db
-    mock_db.read_all_black_list_model.return_value = [
+    mock_db.read_all_blacklist_model.return_value = [
         BlacklistDBModel(url="https://blocked1.com"),
         BlacklistDBModel(url="https://blocked2.com"),
     ]
@@ -213,7 +213,7 @@ def test_blacklist_with_multiple_documents(
     """Should correctly handle multiple blacklist documents."""
     mock_db = MagicMock()
     mock_db_manager.return_value = mock_db
-    mock_db.read_all_black_list_model.return_value = [
+    mock_db.read_all_blacklist_model.return_value = [
         BlacklistDBModel(url="https://spam1.com"),
         BlacklistDBModel(url="https://spam2.com"),
         BlacklistDBModel(url="https://malicious.com/page"),
@@ -251,7 +251,7 @@ def test_subdomain_not_blocked_by_main_domain(
     """Should not block subdomains if only the main domain is blacklisted."""
     mock_db = MagicMock()
     mock_db_manager.return_value = mock_db
-    mock_db.read_all_black_list_model.return_value = [
+    mock_db.read_all_blacklist_model.return_value = [
         BlacklistDBModel(url="https://example.com")
     ]
 
