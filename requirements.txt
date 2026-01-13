@@ -21,3 +21,4 @@ vulture~=2.14
 altcha~=0.2.0
 requests~=2.31.0
 types-requests~=2.32.4.20250611
+pytest-cov~=7.0.0

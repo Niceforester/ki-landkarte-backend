@@ -41,7 +41,6 @@ paths = ["app"]
 
 [tool.pytest.ini_options]
 minversion = "6.0"
-addopts = "-rA"
 testpaths = [
     "tests"
 ]
