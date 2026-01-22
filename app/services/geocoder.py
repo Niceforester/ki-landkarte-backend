@@ -20,6 +20,25 @@ class Geocoder:
     _lock = threading.Lock()
     _last_call_ts: float = 0.0
 
+    # known central german beginning of zip codes
+    CENTRAL_GERMANY_ZIP_CODE_PATTERN = {
+        "01",
+        "02",
+        "03",
+        "04",
+        "06",
+        "07",
+        "08",
+        "09",
+        "14",
+        "29",
+        "37",
+        "38",
+        "39",
+        "98",
+        "99",
+    }
+
     def __init__(self, timeout: float = 10.0) -> None:
         """Creates an instance of Geocoder.
 
@@ -95,6 +114,23 @@ class Geocoder:
         except (KeyError, TypeError, ValidationError) as exc:
             logging.error(f"Unexpected payload from Nominatim: {exc}")
             raise ValueError("Unexpected payload from Nominatim") from exc
+
+    def does_contain_central_germany_zip(self, zip_code: str) -> bool:
+        """Checks if text contains a valid Central Germany zip code.
+
+        Scans the given text for five-digit postal codes and determines whether
+        any of them begin with known Central German prefixes.
+
+        Args:
+          zip_code: zip code as string.
+
+        Returns:
+          True if zip code is located in central germany.
+        """
+        result = zip_code[:2] in self.CENTRAL_GERMANY_ZIP_CODE_PATTERN
+        if result:
+            logging.info("zip_code sanity check successfull")
+        return result
 
 
 def _demo() -> None:

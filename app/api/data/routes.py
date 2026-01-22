@@ -491,10 +491,16 @@ async def post_updater_result_endpoint(
 
     Returns:
         A CrawlResult object
+
+    Raises:
+        status.HTTP_422_UNPROCESSABLE_ENTITY when LookupError or result not in central germany
+        status.HTTP_400_BAD_REQUEST when error updating company data
     """
+    geocoder: Geocoder = Geocoder()
+    dbm: DatabaseManager = DatabaseManager()
     logging.info("POST data/updater_result/{request} called with cid=%s", request.cid)
     try:
-        coordinates: CoordinatesModel = Geocoder().lookup(
+        coordinates: CoordinatesModel = geocoder.lookup(
             street=request.contact.street,
             city=request.contact.city,
             zip=request.contact.zip,
@@ -502,7 +508,18 @@ async def post_updater_result_endpoint(
         )
     except LookupError:
         logging.error("LookupError: Geocoding failed")
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="failed to look up coordinates",
+        )
+    result = geocoder.does_contain_central_germany_zip(request.contact.zip)
+    if not result:
+        logging.warning("zip code not in central germany")
+        dbm.delete_extractor_db_result(request.cid)
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="zip_code not in central germany",
+        )
     company_db_model = updater_result_to_company_db_model(request, coordinates)
     logging.info(f"Processed company model: {company_db_model.cid}")
     company_overview_db_model = company_db_model_to_overview_db_model(company_db_model)

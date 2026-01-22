@@ -79,3 +79,43 @@ def test_lookup_invalid_json(mock_get: AsyncMock, geocoder: Geocoder) -> None:
 
     with pytest.raises(ValueError):
         geocoder.lookup(street="Broken", no="0", zip="12345", city="Nowhere")
+
+
+def test_central_germany_zip_valid(geocoder: Geocoder) -> None:
+    """
+    tests a valid central germany zip code
+    """
+    result = geocoder.does_contain_central_germany_zip("01234")
+    assert result is True
+
+
+def test_central_germany_zip_valid_other_prefix(geocoder: Geocoder) -> None:
+    """
+    tests another valid central germany zip code prefix
+    """
+    result = geocoder.does_contain_central_germany_zip("99123")
+    assert result is True
+
+
+def test_central_germany_zip_invalid(geocoder: Geocoder) -> None:
+    """
+    tests a non central germany zip code
+    """
+    result = geocoder.does_contain_central_germany_zip("80331")
+    assert result is False
+
+
+def test_central_germany_zip_too_short(geocoder: Geocoder) -> None:
+    """
+    tests zip code shorter than two digits
+    """
+    result = geocoder.does_contain_central_germany_zip("9")
+    assert result is False
+
+
+def test_central_germany_zip_empty_string(geocoder: Geocoder) -> None:
+    """
+    tests empty zip code string
+    """
+    result = geocoder.does_contain_central_germany_zip("")
+    assert result is False

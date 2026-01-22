@@ -73,7 +73,12 @@ def test_post_updater_result_success(
     Returns: status code 200
     """
     mock_geocoder.return_value.lookup.return_value = {"lat": 52.52, "lon": 13.405}
-    mock_to_company.return_value = MagicMock()
+    mock_geocoder.return_value.does_contain_central_germany_zip.return_value = True
+
+    company_model = MagicMock()
+    company_model.cid = valid_updater_result["cid"]
+    mock_to_company.return_value = company_model
+
     mock_to_overview.return_value = MagicMock()
     mock_update_company.return_value = True
     mock_update_overview.return_value = True
@@ -104,7 +109,12 @@ def test_post_updater_result_db_failure(
     Returns: status code 400
     """
     mock_geocoder.return_value.lookup.return_value = {"lat": 52.52, "lon": 13.405}
-    mock_to_company.return_value = MagicMock()
+    mock_geocoder.return_value.does_contain_central_germany_zip.return_value = True
+
+    company_model = MagicMock()
+    company_model.cid = valid_updater_result["cid"]
+    mock_to_company.return_value = company_model
+
     mock_to_overview.return_value = MagicMock()
     mock_update_company.return_value = True
     mock_update_overview.return_value = False
@@ -114,6 +124,45 @@ def test_post_updater_result_db_failure(
     assert response.status_code == 400
     mock_update_company.assert_called_once()
     mock_update_overview.assert_called_once()
+
+
+@patch("app.api.data.routes.DatabaseManager")
+@patch("app.api.data.routes.db_manager.update_company_overview_db_model")
+@patch("app.api.data.routes.db_manager.update_company_db_model")
+@patch("app.api.data.routes.updater_result_to_company_db_model")
+@patch("app.api.data.routes.company_db_model_to_overview_db_model")
+@patch("app.api.data.routes.Geocoder")
+def test_post_updater_result_zip_not_in_central_germany(*mocks: MagicMock) -> None:
+    """
+    Failure post updater result - zip code not in central germany
+    Returns: status code 422
+    """
+    (
+        mock_geocoder,
+        mock_to_overview,
+        mock_to_company,
+        mock_update_company,
+        mock_update_overview,
+        mock_dbm,
+    ) = mocks
+
+    mock_geocoder.return_value.lookup.return_value = {"lat": 52.52, "lon": 13.405}
+    mock_geocoder.return_value.does_contain_central_germany_zip.return_value = False
+
+    response = client.post("/data/updater_result", json=valid_updater_result)
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "zip_code not in central germany"
+
+    mock_geocoder.return_value.lookup.assert_called_once()
+    mock_dbm.return_value.delete_extractor_db_result.assert_called_once_with(
+        valid_updater_result["cid"]
+    )
+
+    mock_update_company.assert_not_called()
+    mock_update_overview.assert_not_called()
+    mock_to_company.assert_not_called()
+    mock_to_overview.assert_not_called()
 
 
 def test_post_updater_result_missing_contact() -> None:
