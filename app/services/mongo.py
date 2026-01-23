@@ -1,7 +1,8 @@
 import logging
 import os
+import re
 from enum import Enum
-from typing import Any, List, Union
+from typing import Any, Dict, List, Union
 
 import pymongo
 from bson import ObjectId
@@ -71,6 +72,31 @@ def _parse_json_to_basemodel(
             return BlacklistDBModel(**document)
     logging.error("Invalid collection")
     raise ValueError("Invalid collection")
+
+
+def build_search_query(query_value: str) -> Dict[str, Any]:
+    """
+    Creates the Search query for MongoDB
+    :param query_value: The query value to build
+    :return: Search query
+    """
+    regex_clause = {"$regex": query_value, "$options": "i"}
+
+    return {
+        "$or": [
+            {"description_long": regex_clause},
+            {"description_short": regex_clause},
+            {"name": regex_clause},
+            {"key_facts": {"$elemMatch": regex_clause}},
+            {"use_cases": {"$elemMatch": {"title": regex_clause}}},
+            {"use_cases": {"$elemMatch": {"description": regex_clause}}},
+            {"tags": {"$elemMatch": regex_clause}},
+            {"contact.contact_partner": regex_clause},
+            {"contact.street": regex_clause},
+            {"contact.zip": regex_clause},
+            {"contact.city": regex_clause},
+        ]
+    }
 
 
 def _parse_basemodel_to_dbmodel(document: dict) -> dict:
@@ -161,18 +187,10 @@ class DatabaseManager:
 
         if self._instance is not None:
             db_collection = self._instance.mydb[collection.value.__str__()]
-            query_value: str | ObjectId = value
-            if collection == Collections.CrawlResultDBModel:
-                query_value = ObjectId(value)
-
+            value = re.escape(value)
+            query_value: str = value
             if attr == "description" and collection == Collections.CompanyDBModel:
-                myquery: dict[str, Any] = {
-                    "$or": [
-                        {"description_long": {"$regex": query_value, "$options": "i"}},
-                        {"description_short": {"$regex": query_value, "$options": "i"}},
-                        {"name": {"$regex": query_value, "$options": "i"}},
-                    ]
-                }
+                myquery = build_search_query(query_value)
 
             else:
                 myquery = {attr: query_value}
@@ -368,6 +386,7 @@ class DatabaseManager:
         Returns: CompanyDBModel with the matching reference
 
         """
+
         if search_query == "":
             return self.__read_all_from_collection(Collections.CompanyDBModel)  # type: ignore[return-value]
         return self.__read_all_with_attr_from_collection(
