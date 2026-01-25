@@ -5,7 +5,7 @@ import mongomock
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.services.mongo import DatabaseManager
+from app.services.mongo import DatabaseManager, remove_dollars_from_params
 from app.shared.data.company_db_model import CompanyDBModel, ContactDBModel
 from app.shared.data.company_overview_db_model import CompanyOverviewDBModel, Location
 from app.shared.data.extractor_page import ExtractorPage
@@ -174,4 +174,107 @@ class TestMongo:
         assert success is True, "Update failed"
         assert db.read_company_db_model_from_cid(test_company_db.cid) is not None, (
             "Read failed"
+        )
+
+    def test_sanitizes_dollar_in_cid(self) -> None:
+        """
+        Ensures '$' is removed from DBM parameters (cid) before querying.
+        """
+        result = db.read_company_db_model_from_cid("compa$ny_001")
+        assert isinstance(result, CompanyDBModel), "Not a CompanyDBModel"
+        assert result.cid == "company_001", "Wrong CID after sanitizing"
+
+    def test_sanitizes_dollar_in_search_query(self) -> None:
+        """
+        Ensures '$' is removed from DBM parameters (search_query) before querying.
+        """
+        results = db.read_company_db_model_search("Exa$mple")
+        assert isinstance(results, list), "Not a list"
+        assert len(results) >= 1, "Expected at least one search result"
+        assert isinstance(results[0], CompanyDBModel), "Not a CompanyDBModel"
+        assert results[0].cid == "company_001", "Wrong result after sanitizing"
+
+    def test_sanitizes_dollar_in_tax_no(self) -> None:
+        """
+        Ensures '$' is removed from DBM parameters (tax_no) before querying.
+        """
+        result = db.read_extractor_db_result_from_tax_no("123$456789")
+        assert isinstance(result, ExtractorResult), "Not a ExtractorResult"
+        assert result.tax_no == "123456789", "Wrong tax no after sanitizing"
+
+    def test_sanitizes_dollar_on_insert_nested_fields(self) -> None:
+        """
+        Ensures '$' is removed from nested string fields during insert.
+        """
+        company_with_dollars = mock_company_db_model.model_copy(deep=True)
+        company_with_dollars.cid = "company_999"
+        company_with_dollars.name = "Exa$mple Corp"
+        company_with_dollars.references[0].company_name = "Mai$nRef"
+        company_with_dollars.contact.email = "con$tact@example.com"
+
+        success, _ = db.insert_company_db_model(company_with_dollars)
+        assert success is True, "Insert failed"
+
+        stored = db.read_company_db_model_from_cid("company_999")
+        assert stored is not None, "Inserted company not found"
+        assert "$" not in stored.name, "Dollar not removed from name"
+        assert "$" not in stored.references[0].company_name, (
+            "Dollar not removed from nested reference"
+        )
+        assert "$" not in stored.contact.email, "Dollar not removed from nested contact"
+
+    def test_sanitizes_dollar_on_update(self) -> None:
+        """
+        Ensures '$' is removed during update path (delete + insert).
+        """
+        company = db.read_company_db_model_from_cid("company_001")
+        assert company is not None, "Company not found for update test"
+
+        company.description_short = "Shor$t desc"
+        success, _ = db.update_company_db_model(company)
+        assert success is True, "Update failed"
+
+        updated = db.read_company_db_model_from_cid("company_001")
+        assert updated is not None, "Updated company not found"
+        assert "$" not in updated.description_short, "Dollar not removed on update"
+
+    def test_remove_dollars_from_params_removes_dict_keys_recursively(self) -> None:
+        """
+        Ensures helper removes '$' from dict keys and nested structures (important for Mongo operator-style injection).
+        """
+        payload = {
+            "$or": [
+                {"na$me": {"$ne": "x"}},
+                {"desc$ription": {"$regex": "a$b", "$options": "i"}},
+            ],
+            "plain$": "va$lue",
+        }
+
+        sanitized = remove_dollars_from_params(payload)
+
+        # top-level key
+        assert "$or" not in sanitized, "Dollar not removed from top-level dict key"
+        assert "or" in sanitized, "Sanitized top-level dict key missing"
+
+        # nested keys
+        assert "name" in sanitized["or"][0], "Dollar not removed from nested dict key"
+        assert "description" in sanitized["or"][1], (
+            "Dollar not removed from nested dict key"
+        )
+
+        # operator keys should be stripped too
+        assert "ne" in sanitized["or"][0]["name"], (
+            "Dollar not removed from nested operator key"
+        )
+        assert "regex" in sanitized["or"][1]["description"], (
+            "Dollar not removed from nested operator key"
+        )
+        assert "options" in sanitized["or"][1]["description"], (
+            "Dollar not removed from nested operator key"
+        )
+
+        # values
+        assert sanitized["plain"] == "value", "Dollar not removed from string value"
+        assert sanitized["or"][1]["description"]["regex"] == "ab", (
+            "Dollar not removed from nested string value"
         )

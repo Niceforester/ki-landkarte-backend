@@ -1,11 +1,13 @@
 import logging
 from typing import List
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 
 import app.api.data.company.search as data_search
 from app.api.data.company.details import get_company_details_by_cid
 from app.api.user.company.register import process_company_register
+from app.api.user.security import remove_dollar_prefix
+from app.rate_limiter import limiter
 from app.services.captcha import generate_altcha_challenge, verify_altcha_response
 from app.shared.data.company_details_model import CompanyDetails
 from app.shared.data.company_overview_db_model import CompaniesOverviewUASModel
@@ -15,7 +17,8 @@ router = APIRouter()
 
 
 @router.get("/captcha/challenge", response_class=Response)
-async def get_altcha_challenge() -> Response:
+@limiter.limit("2/second")
+async def get_altcha_challenge(request: Request) -> Response:  # noqa: ARG001
     """Provides a challenge for the ALTCHA captcha system.
 
     Returns:
@@ -40,7 +43,8 @@ async def get_altcha_challenge() -> Response:
 
 
 @router.post("/captcha/submit", response_class=Response)
-async def submit_altcha_captcha(payload: dict) -> Response:
+@limiter.limit("2/second")
+async def submit_altcha_captcha(request: Request, payload: dict) -> Response:  # noqa: ARG001
     """Verifies the ALTCHA captcha response from the client.
 
     Args:
@@ -71,7 +75,9 @@ async def submit_altcha_captcha(payload: dict) -> Response:
 
 
 @router.get("/company/search", response_model=CompaniesOverviewUASModel)
+@limiter.limit("2/second")
 async def search_companies(
+    request: Request,  # noqa: ARG001
     tag: List[str] = Query(default=[]),
     q: str = Query(default=""),
 ) -> CompaniesOverviewUASModel:
@@ -88,7 +94,7 @@ async def search_companies(
     logging.info("GET user/company/search called with tags=%s and query=%s", tag, q)
     try:
         overviews: CompaniesOverviewUASModel = data_search.search_companies(
-            tags=tag, q=q
+            tags=tag, q=remove_dollar_prefix(q)
         )
         if not overviews.companies:
             logging.info(
@@ -104,7 +110,8 @@ async def search_companies(
 
 
 @router.get("/company/details")
-async def user_company_details(cid: str) -> CompanyDetails:
+@limiter.limit("2/second")
+async def user_company_details(request: Request, cid: str) -> CompanyDetails:  # noqa: ARG001
     """
     Providing GET-Endpoint for company details for FE
     Company details: HTTP_200_OK
@@ -118,7 +125,8 @@ async def user_company_details(cid: str) -> CompanyDetails:
 
 
 @router.post("/company/register")
-async def crawl_urls(urls: Urls) -> Response:
+@limiter.limit("1/10 seconds")
+async def crawl_urls(request: Request, urls: Urls) -> Response:  # noqa: ARG001
     """Endpoint for submitting URLs to the crawler with debouncing
 
     Args:

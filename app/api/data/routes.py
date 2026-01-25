@@ -1,7 +1,14 @@
 import logging
 from typing import List
 
-from fastapi import APIRouter, Body, HTTPException, Query, Response, status
+from fastapi import (
+    APIRouter,
+    Body,
+    HTTPException,
+    Query,
+    Response,
+    status,
+)
 
 import app.api.data.company.search as data_search
 from app.api.data.company.details import get_company_details_by_cid

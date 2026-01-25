@@ -1,18 +1,21 @@
 import asyncio
 import logging
 from contextlib import asynccontextmanager
-from typing import AsyncGenerator, cast
+from typing import AsyncGenerator, Awaitable, Callable, cast
 
 from aio_pika.abc import AbstractRobustChannel
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 from starlette.responses import JSONResponse
 
 import app.services.mongo as db
 import app.services.rabbitmq as rmq
 from app.api.data.routes import router as data_router
 from app.api.user.routes import router as user_router
+from app.rate_limiter import limiter
 from app.services.backend_logger import setup_logger
 
 background_tasks = set()
@@ -56,6 +59,15 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
 
 
 app = FastAPI(lifespan=lifespan)
+
+app.state.limiter = limiter
+app.add_exception_handler(
+    RateLimitExceeded,
+    cast(
+        Callable[[Request, Exception], Response | Awaitable[Response]],
+        _rate_limit_exceeded_handler,
+    ),
+)
 
 # to make the API available for the Frontend with a different origin
 # an origin includes a protocol, domain and port

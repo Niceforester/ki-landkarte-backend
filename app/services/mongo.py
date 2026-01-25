@@ -111,6 +111,38 @@ def _parse_basemodel_to_dbmodel(document: dict) -> dict:
     return document
 
 
+def remove_dollars_from_params(value: Any) -> Any:
+    """Remove all '$' characters from all parameters passed into DBM methods.
+
+    Args:
+        value: Any input value (e.g., str, dict, list, tuple) that may contain '$'.
+
+    Returns:
+        The same structure as the input, but with all '$' removed from any strings
+        (and also from dict keys, recursively).
+    """
+    if isinstance(value, str):
+        return value.replace("$", "")
+
+    if isinstance(value, list):
+        return [remove_dollars_from_params(v) for v in value]
+
+    if isinstance(value, tuple):
+        return tuple(remove_dollars_from_params(v) for v in value)
+
+    if isinstance(value, set):
+        return {remove_dollars_from_params(v) for v in value}
+
+    if isinstance(value, dict):
+        sanitized: dict[Any, Any] = {}
+        for k, v in value.items():
+            sanitized_key = remove_dollars_from_params(k) if isinstance(k, str) else k
+            sanitized[sanitized_key] = remove_dollars_from_params(v)
+        return sanitized
+
+    return value
+
+
 class DatabaseManager:
     _instance = None
     client: pymongo.MongoClient | None = None
@@ -186,6 +218,9 @@ class DatabaseManager:
         """
 
         if self._instance is not None:
+            attr = remove_dollars_from_params(attr)
+            value = remove_dollars_from_params(value)
+
             db_collection = self._instance.mydb[collection.value.__str__()]
             value = re.escape(value)
             query_value: str = value
@@ -224,6 +259,9 @@ class DatabaseManager:
         :return: Single record where the value is matching, none if there is no match
         """
         if self._instance is not None:
+            attr = remove_dollars_from_params(attr)
+            value = remove_dollars_from_params(value)
+
             db_collection = self._instance.mydb[collection.value.__str__()]
 
             query_value: str | ObjectId = value
@@ -247,6 +285,8 @@ class DatabaseManager:
         :return: True if the insertion was successful, False otherwise
         """
         if self._instance is not None:
+            document = remove_dollars_from_params(document)
+
             db_collection = self._instance.mydb[collection.value.__str__()]
             cid_for_log = str(document.get("cid")) if "cid" in document else None
             try:
@@ -277,11 +317,17 @@ class DatabaseManager:
         :param document: The document to be updated
         :return: True if the update was successful, false otherwise
         """
+        document = remove_dollars_from_params(document)
+
         cid_for_log = str(document.get("cid"))
         self.__delete(collection, str(document.get("cid")))
         ok, inserted_id = self.__insert(collection, document)
         if ok:
-            logging.info("Updated in %s: cid=%s", collection.value, cid_for_log)
+            logging.info(
+                "Updated in %s: cid=%s",
+                collection.value,
+                cid_for_log,
+            )
         else:
             logging.error("Update failed in %s: cid=%s", collection.value, cid_for_log)
         return ok, inserted_id
@@ -294,6 +340,8 @@ class DatabaseManager:
         :return: True if the deletion was successful, false otherwise
         """
         if self._instance is not None:
+            cid = remove_dollars_from_params(cid)
+
             db_collection = self._instance.mydb[collection.value.__str__()]
 
             query_value: str | ObjectId = cid
@@ -386,6 +434,7 @@ class DatabaseManager:
         Returns: CompanyDBModel with the matching reference
 
         """
+        search_query = remove_dollars_from_params(search_query)
 
         if search_query == "":
             return self.__read_all_from_collection(Collections.CompanyDBModel)  # type: ignore[return-value]
