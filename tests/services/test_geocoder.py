@@ -85,7 +85,7 @@ def test_central_germany_zip_valid(geocoder: Geocoder) -> None:
     """
     tests a valid central germany zip code
     """
-    result = geocoder.does_contain_central_germany_zip("01234")
+    result = geocoder.does_contain_central_germany_zip("04317")  # Leipzig
     assert result is True
 
 
@@ -93,7 +93,7 @@ def test_central_germany_zip_valid_other_prefix(geocoder: Geocoder) -> None:
     """
     tests another valid central germany zip code prefix
     """
-    result = geocoder.does_contain_central_germany_zip("99123")
+    result = geocoder.does_contain_central_germany_zip("39104")  # Magdeburg
     assert result is True
 
 
@@ -101,7 +101,7 @@ def test_central_germany_zip_invalid(geocoder: Geocoder) -> None:
     """
     tests a non central germany zip code
     """
-    result = geocoder.does_contain_central_germany_zip("80331")
+    result = geocoder.does_contain_central_germany_zip("38100")  # Braunschweig
     assert result is False
 
 

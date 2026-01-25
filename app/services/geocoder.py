@@ -6,6 +6,7 @@ from typing import Final
 import httpx
 from pydantic import ValidationError
 
+from app.shared.central_germany_zip_codes import CENTRAL_GERMANY_ZIP_CODE_PATTERN
 from app.shared.data.shared_models import CoordinatesModel
 
 
@@ -20,25 +21,6 @@ class Geocoder:
     _lock = threading.Lock()
     _last_call_ts: float = 0.0
 
-    # known central german beginning of zip codes
-    CENTRAL_GERMANY_ZIP_CODE_PATTERN = {
-        "01",
-        "02",
-        "03",
-        "04",
-        "06",
-        "07",
-        "08",
-        "09",
-        "14",
-        "29",
-        "37",
-        "38",
-        "39",
-        "98",
-        "99",
-    }
-
     def __init__(self, timeout: float = 10.0) -> None:
         """Creates an instance of Geocoder.
 
@@ -46,6 +28,7 @@ class Geocoder:
             timeout: A maximum number of seconds to wait for a response.
         """
         self._timeout = timeout
+        self.central_germany_zip_codes = CENTRAL_GERMANY_ZIP_CODE_PATTERN
 
     def lookup(
         self,
@@ -127,9 +110,9 @@ class Geocoder:
         Returns:
           True if zip code is located in central germany.
         """
-        result = zip_code[:2] in self.CENTRAL_GERMANY_ZIP_CODE_PATTERN
+        result = zip_code in self.central_germany_zip_codes
         if result:
-            logging.info("zip_code sanity check successfull")
+            logging.info("zip_code sanity check successful")
         return result
 
 
