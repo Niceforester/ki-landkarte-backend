@@ -1,11 +1,32 @@
 import logging
+from typing import List
 from urllib.parse import urlparse
 
 import validators
 from fastapi import HTTPException, status
 
 from app.services.mongo import DatabaseManager
+from app.shared.data.company_db_model import CompanyDBModel
 from app.shared.data.urls import Urls
+
+SEED = Urls(
+    urls=[
+        "https://it-mitteldeutschland.de/mitglieder/",
+        "https://www.silicon-saxony.de/mitglieder/",
+        "https://www.cluster-thueringen.de/ikt-innovative-und-produktionsnahe-dienstleistungen/",
+        "https://www.itnet-th.de/ueberuns/akteure/",
+        "https://www.amz-sachsen.de/lieferantenportal/",
+        "https://www.gruenderstadt-leipzig.de/unternehmen/",
+        "https://thueringen-startups.de/",
+        "https://www.hs-merseburg.de/transfer/gruendungsservice/start-ups/",
+        "https://www.startups-saxony.de/",
+        "https://startup-mitteldeutschland.de/startup-datenbank/",
+        "https://www.ki-sachsen.de/",
+        "https://www.proki-ilmenau.de/",
+        "https://ki-kollektiv.info/",
+        "https://www.smart-systems-hub.de/",
+    ]
+)
 
 
 def validate_and_normalize_urls(urls: Urls) -> Urls:
@@ -142,3 +163,23 @@ def normalize_url(url: str) -> str:
     except Exception as e:
         logging.warning("Failed to normalize URL %s: %s", url, e)
         return url.lower()
+
+
+def collect_main_urls(db_manager: DatabaseManager) -> Urls:
+    """
+    Fetches all CompanyDBModel entries from the database and collects
+    their main URLs into a Urls object.
+
+    Args:
+        db_manager: DatabaseManager object
+
+    Returns:
+        Urls object with main URLs
+    """
+    companies: List[CompanyDBModel] = db_manager.read_all_company_db_model()
+
+    main_urls: List[str] = [
+        company.urls.main for company in companies if company.urls.main
+    ]
+
+    return Urls(urls=main_urls)

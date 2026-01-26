@@ -555,6 +555,13 @@ class DatabaseManager:
         """
         self.__delete(Collections.ExtractorDBResult, cid)
 
+    def read_all_company_db_model(self) -> List[CompanyDBModel]:
+        """
+        Read all CompanyDBModels
+        :return: A list of CompanyDBModels
+        """
+        return self.__read_all_from_collection(Collections.CompanyDBModel)  # type: ignore[return-value]
+
     def delete_company_db_model(self, cid: str) -> None:
         """
         Delete a CompanyDBModel from the CompanyDBModel collection

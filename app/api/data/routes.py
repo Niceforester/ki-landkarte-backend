@@ -14,7 +14,9 @@ import app.api.data.company.search as data_search
 from app.api.data.company.details import get_company_details_by_cid
 from app.api.data.company.search import id_by_tax_no
 from app.api.data.crawl import (
+    SEED,
     check_blacklist,
+    collect_main_urls,
     extract_domain,
     normalize_url,
     validate_and_normalize_urls,
@@ -88,7 +90,11 @@ async def crawl_urls(urls: Urls) -> Response:
         logging.info("No URL for crawling will be send to RMQ")
         return Response(status_code=status.HTTP_200_OK)
 
-    await publish_message(Queues.CRAWLER_INPUT.value, filtered_urls.model_dump_json())
+    for url in filtered_urls.urls:
+        await publish_message(
+            Queues.CRAWLER_INPUT.value, Urls(urls=[url]).model_dump_json()
+        )
+
     logging.info("Successfully sent crawl URLs to queue")
     return Response(status_code=status.HTTP_200_OK)
 
@@ -188,6 +194,32 @@ async def read_all_company_overview_db_model_endpoint() -> List[CompanyOverviewD
     except Exception as e:
         logging.error("Error reading company overview models: %s", e)
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="not found")
+
+
+@router.get("/read/all_company_db_model", response_model=List[CompanyDBModel])
+async def read_all_company_db_model_endpoint() -> List[CompanyDBModel]:
+    """
+    endpoint for testing read_all_company_db_model()
+
+    Returns:
+         List[CompanyDBModel]
+    Raises:
+        HTTPException status_code 404 if no all_company_db_models found
+    """
+    logging.info("GET data/read/read_all_company_db_model called")
+    try:
+        result = db_manager.read_all_company_db_model()
+
+    except Exception as e:
+        logging.error("Error reading company_db_model: %s", e)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    if not result:
+        logging.warning("No company_db_model found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+
+    logging.info("Fetched %d company_db_model", len(result))
+    return result
 
 
 @router.get("/read/company_db_model_from_cid/{cid}", response_model=CompanyDBModel)
@@ -668,6 +700,7 @@ async def post_crawl_seed_endpoint() -> Response:
         200(OK)
     """
     logging.info("POST data/crawl/seed called")
+    await crawl_urls(SEED)
     return Response(status_code=status.HTTP_200_OK)
 
 
@@ -679,4 +712,6 @@ async def post_crawl_whitelist_endpoint() -> Response:
         200(OK)
     """
     logging.info("POST data/crawl/whitelist called")
+    whitelist = collect_main_urls(db_manager)
+    await crawl_urls(whitelist)
     return Response(status_code=status.HTTP_200_OK)

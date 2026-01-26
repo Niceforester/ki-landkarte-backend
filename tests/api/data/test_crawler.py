@@ -3,15 +3,28 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from app.api.data.crawl import extract_domain, normalize_url
+from app.api.data.crawl import collect_main_urls, extract_domain, normalize_url
 from app.main import app
 from app.shared.data.blacklist_db_model import BlacklistDBModel
 
 client = TestClient(app)
 
 
+def _published_urls(publish_message: AsyncMock) -> list[str]:
+    import json
+
+    published: list[str] = []
+    for call in publish_message.call_args_list:
+        payload = json.loads(call.args[1])
+        assert "urls" in payload
+        assert isinstance(payload["urls"], list)
+        assert len(payload["urls"]) == 1
+        published.extend(payload["urls"])
+    return published
+
+
 @patch("app.api.data.routes.publish_message", new_callable=AsyncMock)
-@patch("app.api.data.crawl.DatabaseManager")  # 👈 DatabaseManager mocken
+@patch("app.api.data.crawl.DatabaseManager")
 def test_valid_url_list_returns_200(
     mock_db_manager: MagicMock, publish_message: AsyncMock
 ) -> None:
@@ -88,12 +101,11 @@ def test_blacklisted_url_is_filtered(
     )
 
     assert response.status_code == status.HTTP_200_OK
-    publish_message.assert_called_once()
-    import json
 
-    call_data = json.loads(publish_message.call_args[0][1])
-    assert "https://malicious.com/bad-page" not in call_data["urls"]
-    assert len(call_data["urls"]) == 2
+    published = _published_urls(publish_message)
+    assert publish_message.call_count == 2
+    assert "https://malicious.com/bad-page" not in published
+    assert set(published) == {"https://example.com", "https://openai.com"}
 
 
 @patch("app.api.data.routes.publish_message", new_callable=AsyncMock)
@@ -122,12 +134,10 @@ def test_blacklisted_domain_filters_all_urls(
     )
 
     assert response.status_code == status.HTTP_200_OK
-    import json
 
-    call_data = json.loads(publish_message.call_args[0][1])
-    assert len(call_data["urls"]) == 2
-    assert "https://example.com" in call_data["urls"]
-    assert "https://openai.com" in call_data["urls"]
+    published = _published_urls(publish_message)
+    assert publish_message.call_count == 2
+    assert set(published) == {"https://example.com", "https://openai.com"}
 
 
 @patch("app.api.data.routes.publish_message", new_callable=AsyncMock)
@@ -178,10 +188,14 @@ def test_empty_blacklist_allows_all_urls(
     )
 
     assert response.status_code == status.HTTP_200_OK
-    import json
 
-    call_data = json.loads(publish_message.call_args[0][1])
-    assert len(call_data["urls"]) == 3
+    published = _published_urls(publish_message)
+    assert publish_message.call_count == 3
+    assert set(published) == {
+        "https://example.com",
+        "https://openai.com",
+        "https://test.com",
+    }
 
 
 @patch("app.api.data.routes.publish_message", new_callable=AsyncMock)
@@ -235,12 +249,10 @@ def test_blacklist_with_multiple_documents(
     )
 
     assert response.status_code == status.HTTP_200_OK
-    import json
 
-    call_data = json.loads(publish_message.call_args[0][1])
-    assert len(call_data["urls"]) == 2
-    assert "https://example.com" in call_data["urls"]
-    assert "https://openai.com" in call_data["urls"]
+    published = _published_urls(publish_message)
+    assert publish_message.call_count == 2
+    assert set(published) == {"https://example.com", "https://openai.com"}
 
 
 @patch("app.api.data.routes.publish_message", new_callable=AsyncMock)
@@ -267,12 +279,13 @@ def test_subdomain_not_blocked_by_main_domain(
     )
 
     assert response.status_code == status.HTTP_200_OK
-    import json
 
-    call_data = json.loads(publish_message.call_args[0][1])
-    assert len(call_data["urls"]) == 2
-    assert "https://subdomain.example.com" in call_data["urls"]
-    assert "https://api.example.com" in call_data["urls"]
+    published = _published_urls(publish_message)
+    assert publish_message.call_count == 2
+    assert set(published) == {
+        "https://subdomain.example.com",
+        "https://api.example.com",
+    }
 
 
 def test_extract_domain_basic() -> None:
@@ -301,3 +314,51 @@ def test_normalize_url_with_query() -> None:
     url = "https://example.com/path/?id=123&Sort=asc"
     result = normalize_url(url)
     assert result == "https://example.com/path?id=123&Sort=asc"
+
+
+def test_collect_main_urls_collects_all_main_urls() -> None:
+    """
+    Should collect all main URLs from CompanyDBModel entries into a Urls object.
+    """
+    # Arrange: mock db_manager with some fake companies
+    mock_db_manager = MagicMock()
+
+    company1 = MagicMock()
+    company1.urls = MagicMock(main="https://company1.com")
+
+    company2 = MagicMock()
+    company2.urls = MagicMock(main="https://company2.com")
+
+    mock_db_manager.read_all_company_db_model.return_value = [company1, company2]
+
+    # Act
+    result = collect_main_urls(mock_db_manager)
+
+    # Assert
+    mock_db_manager.read_all_company_db_model.assert_called_once()
+    assert result.urls == ["https://company1.com", "https://company2.com"]
+
+
+def test_collect_main_urls_ignores_empty_main() -> None:
+    """
+    Should ignore companies with empty main URL.
+    """
+    mock_db_manager = MagicMock()
+
+    company_with_main = MagicMock()
+    company_with_main.urls = MagicMock(main="https://valid.com")
+
+    company_with_empty_main = MagicMock()
+    company_with_empty_main.urls = MagicMock(main="")
+
+    mock_db_manager.read_all_company_db_model.return_value = [
+        company_with_main,
+        company_with_empty_main,
+    ]
+
+    # Act
+    result = collect_main_urls(mock_db_manager)
+
+    # Assert
+    mock_db_manager.read_all_company_db_model.assert_called_once()
+    assert result.urls == ["https://valid.com"]
