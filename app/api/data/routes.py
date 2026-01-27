@@ -863,7 +863,9 @@ async def post_crawl_result_endpoint(request: CrawlResult) -> ReferenceObject:
     path="/updater_result",
     tags=[__DATABASE_DATA_SERVICES_TAG],
     summary="Insert company models in database",
-    description="Update existing CompanyDBModel and CompanyOverviewDBModel based on updater result.",
+    description="Update existing CompanyDBModel and CompanyOverviewDBModel based on updater result.\n\n"
+    + "Note that the following fields are required and must not be empty: cid, tax_no, urls.main, name, descriptions "
+    + "(short and long), address and last_update.",
     responses={
         status.HTTP_422_UNPROCESSABLE_ENTITY: {
             "description": "Unprocessable Entity",
@@ -885,8 +887,16 @@ async def post_updater_result_endpoint(request: UpdaterResult) -> ReferenceObjec
 
     Raises:
         status.HTTP_422_UNPROCESSABLE_ENTITY when LookupError or result not in central germany
-        status.HTTP_400_BAD_REQUEST when error updating company data
+        status.HTTP_400_BAD_REQUEST on error updating company data
     """
+    if not request.has_required_fields():
+        logging.error("POST /data/updater_result called with missing required fields")
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Not all required fields are provided (required fields: cid, tax_no, urls.main, name, "
+            + "descriptions, address, last_update)",
+        )
+
     geocoder: Geocoder = Geocoder()
     dbm: DatabaseManager = DatabaseManager()
     logging.info("POST data/updater_result/{request} called with cid=%s", request.cid)
@@ -906,11 +916,11 @@ async def post_updater_result_endpoint(request: UpdaterResult) -> ReferenceObjec
 
     result = geocoder.does_contain_central_germany_zip(request.contact.zip)
     if not result:
-        logging.warning("zip code not in central germany")
+        logging.warning("ZIP code not in central germany")
         dbm.delete_extractor_db_result(request.cid)
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="zip_code not in central germany",
+            detail="ZIP code not in central germany",
         )
     company_db_model = updater_result_to_company_db_model(request, coordinates)
     logging.info(f"Processed company model: {company_db_model.cid}")

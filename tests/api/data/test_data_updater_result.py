@@ -153,7 +153,7 @@ def test_post_updater_result_zip_not_in_central_germany(*mocks: MagicMock) -> No
     response = client.post("/data/updater_result", json=valid_updater_result)
 
     assert response.status_code == 422
-    assert response.json()["detail"] == "zip_code not in central germany"
+    assert response.json()["detail"] == "ZIP code not in central germany"
 
     mock_geocoder.return_value.lookup.assert_called_once()
     mock_dbm.return_value.delete_extractor_db_result.assert_called_once_with(
@@ -213,3 +213,14 @@ def test_post_updater_result_non_json() -> None:
     response = client.post("/data/updater_result", json="not a json")
 
     assert response.status_code in (400, 422)
+
+
+def test_post_updater_result_missing_required_fields() -> None:
+    """
+    Test that POST /data/updater_result will return 400 if required fields are missing
+    """
+    payload = valid_updater_result
+    payload["name"] = ""  # remove required field
+
+    response = client.post("/data/updater_result", json=payload)
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY

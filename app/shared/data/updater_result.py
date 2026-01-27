@@ -38,3 +38,28 @@ class UpdaterResult(BaseModel):
     contact: UpdaterResultContactModel
     last_update: datetime
     key_facts: List[str]
+
+    def has_required_fields(self) -> bool:
+        """
+        Check if all required fields are not empty.
+
+        Returns:
+            bool: true if all required fields are present, false otherwise
+        """
+        if not self.cid or not self.tax_no or not self.name:
+            return False
+        if not self.urls.main:
+            return False
+        if not self.description_short or not self.description_long:
+            return False
+        if (
+            not self.contact.street
+            or not self.contact.no
+            or not self.contact.zip
+            or not self.contact.city
+        ):
+            return False
+        if not self.last_update:
+            return False
+
+        return True
