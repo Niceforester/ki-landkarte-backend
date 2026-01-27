@@ -9,10 +9,10 @@ client = TestClient(app)
 
 class TestExtract:
     @patch(
-        "app.api.data.extract.DatabaseManager.insert_crawl_result_db_model",
+        "app.api.data.data_services.extract.DatabaseManager.insert_crawl_result_db_model",
         new_callable=MagicMock,
     )
-    @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
+    @patch("app.api.data.data_services.extract.publish_message", new_callable=AsyncMock)
     def test_page_success(
         self, publish_message: AsyncMock, insert_crawl_result_db_model: MagicMock
     ) -> None:
@@ -42,7 +42,7 @@ class TestExtract:
         )
         assert response.status_code == 200
 
-    @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
+    @patch("app.api.data.data_services.extract.publish_message", new_callable=AsyncMock)
     def test_page_json_empty(self, publish_message: AsyncMock) -> None:
         """Should fail if a CrawlResult with an empty pages list is accepted.
 
@@ -57,7 +57,7 @@ class TestExtract:
         )
         assert response.status_code == 422
 
-    @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
+    @patch("app.api.data.data_services.extract.publish_message", new_callable=AsyncMock)
     def test_page_tld_empty(self, publish_message: AsyncMock) -> None:
         """Should fail if a CrawlResult with an empty tld is accepted.
 
@@ -82,7 +82,7 @@ class TestExtract:
         )
         assert response.status_code == 400
 
-    @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
+    @patch("app.api.data.data_services.extract.publish_message", new_callable=AsyncMock)
     def test_page_tld_format_false(self, publish_message: AsyncMock) -> None:
         """Should fail if a CrawlResult with an invalid tld is accepted.
 
@@ -107,7 +107,7 @@ class TestExtract:
         )
         assert response.status_code == 400
 
-    @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
+    @patch("app.api.data.data_services.extract.publish_message", new_callable=AsyncMock)
     def test_page_date_empty(self, publish_message: AsyncMock) -> None:
         """Should fail if a CrawlResult with an empty date is accepted.
 
@@ -132,7 +132,7 @@ class TestExtract:
         )
         assert response.status_code == 422
 
-    @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
+    @patch("app.api.data.data_services.extract.publish_message", new_callable=AsyncMock)
     def test_page_date_wrong(self, publish_message: AsyncMock) -> None:
         """Should fail if a CrawlResult date is wrongly formatted.
 
@@ -158,10 +158,10 @@ class TestExtract:
         assert response.status_code == 422
 
     @patch(
-        "app.api.data.extract.DatabaseManager.insert_crawl_result_db_model",
+        "app.api.data.data_services.extract.DatabaseManager.insert_crawl_result_db_model",
         new_callable=MagicMock,
     )
-    @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
+    @patch("app.api.data.data_services.extract.publish_message", new_callable=AsyncMock)
     def test_page_date_without_time(
         self, publish_message: AsyncMock, insert_crawl_result_db_model: MagicMock
     ) -> None:
@@ -191,7 +191,7 @@ class TestExtract:
         )
         assert response.status_code == 200
 
-    @patch("app.api.data.extract.publish_message", new_callable=AsyncMock)
+    @patch("app.api.data.data_services.extract.publish_message", new_callable=AsyncMock)
     def test_page_html_empty(self, publish_message: AsyncMock) -> None:
         """Should fail if a CrawlResult with empty content gets accepted.
 

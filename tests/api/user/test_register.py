@@ -10,7 +10,7 @@ client = TestClient(app)
 
 @patch("app.api.data.routes.publish_message", new_callable=AsyncMock)
 @patch("app.api.user.company.register.filter_and_mark_debounced")
-@patch("app.api.data.crawl.DatabaseManager")
+@patch("app.api.data.data_services.crawl.DatabaseManager")
 def test_company_register_valid_urls_returns_200(
     mock_db_manager: MagicMock,
     mock_filter_and_mark_debounced: MagicMock,
@@ -55,7 +55,7 @@ def test_company_register_all_urls_debounced_returns_200(
 
 @patch("app.api.data.routes.publish_message", new_callable=AsyncMock)
 @patch("app.api.user.company.register.filter_and_mark_debounced")
-@patch("app.api.data.crawl.DatabaseManager")
+@patch("app.api.data.data_services.crawl.DatabaseManager")
 def test_company_register_partial_debounce_only_new_urls_published(
     mock_db_manager: MagicMock,
     mock_filter_and_mark_debounced: MagicMock,

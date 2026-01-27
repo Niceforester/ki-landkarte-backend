@@ -59,7 +59,7 @@ def validate_and_normalize_urls(urls: Urls) -> Urls:
         logging.error("URL validation failed: invalid URLs found: %s", invalid_urls)
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="One or more URLs are invalid.",
+            detail=f"URL validation failed: invalid URLs found: {invalid_urls}",
         )
     logging.info("All URLs validated successfully: %s", result)
 

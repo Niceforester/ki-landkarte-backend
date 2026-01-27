@@ -3,7 +3,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from app.api.data.crawl import collect_main_urls, extract_domain, normalize_url
+from app.api.data.data_services.crawl import (
+    collect_main_urls,
+    extract_domain,
+    normalize_url,
+)
 from app.main import app
 from app.shared.data.blacklist_db_model import BlacklistDBModel
 
@@ -24,7 +28,7 @@ def _published_urls(publish_message: AsyncMock) -> list[str]:
 
 
 @patch("app.api.data.routes.publish_message", new_callable=AsyncMock)
-@patch("app.api.data.crawl.DatabaseManager")
+@patch("app.api.data.data_services.crawl.DatabaseManager")
 def test_valid_url_list_returns_200(
     mock_db_manager: MagicMock, publish_message: AsyncMock
 ) -> None:
@@ -78,7 +82,7 @@ def test_invalid_url_422(publish_message: AsyncMock) -> None:
 
 
 @patch("app.api.data.routes.publish_message", new_callable=AsyncMock)
-@patch("app.api.data.crawl.DatabaseManager")
+@patch("app.api.data.data_services.crawl.DatabaseManager")
 def test_blacklisted_url_is_filtered(
     mock_db_manager: MagicMock, publish_message: AsyncMock
 ) -> None:
@@ -109,7 +113,7 @@ def test_blacklisted_url_is_filtered(
 
 
 @patch("app.api.data.routes.publish_message", new_callable=AsyncMock)
-@patch("app.api.data.crawl.DatabaseManager")
+@patch("app.api.data.data_services.crawl.DatabaseManager")
 def test_blacklisted_domain_filters_all_urls(
     mock_db_manager: MagicMock, publish_message: AsyncMock
 ) -> None:
@@ -141,7 +145,7 @@ def test_blacklisted_domain_filters_all_urls(
 
 
 @patch("app.api.data.routes.publish_message", new_callable=AsyncMock)
-@patch("app.api.data.crawl.DatabaseManager")
+@patch("app.api.data.data_services.crawl.DatabaseManager")
 def test_blacklist_normalizes_urls_correctly(
     mock_db_manager: MagicMock, publish_message: AsyncMock
 ) -> None:
@@ -171,7 +175,7 @@ def test_blacklist_normalizes_urls_correctly(
 
 
 @patch("app.api.data.routes.publish_message", new_callable=AsyncMock)
-@patch("app.api.data.crawl.DatabaseManager")
+@patch("app.api.data.data_services.crawl.DatabaseManager")
 def test_empty_blacklist_allows_all_urls(
     mock_db_manager: MagicMock, publish_message: AsyncMock
 ) -> None:
@@ -199,7 +203,7 @@ def test_empty_blacklist_allows_all_urls(
 
 
 @patch("app.api.data.routes.publish_message", new_callable=AsyncMock)
-@patch("app.api.data.crawl.DatabaseManager")
+@patch("app.api.data.data_services.crawl.DatabaseManager")
 def test_all_urls_blacklisted_returns_empty_list(
     mock_db_manager: MagicMock, publish_message: AsyncMock
 ) -> None:
@@ -220,7 +224,7 @@ def test_all_urls_blacklisted_returns_empty_list(
 
 
 @patch("app.api.data.routes.publish_message", new_callable=AsyncMock)
-@patch("app.api.data.crawl.DatabaseManager")
+@patch("app.api.data.data_services.crawl.DatabaseManager")
 def test_blacklist_with_multiple_documents(
     mock_db_manager: MagicMock, publish_message: AsyncMock
 ) -> None:
@@ -256,7 +260,7 @@ def test_blacklist_with_multiple_documents(
 
 
 @patch("app.api.data.routes.publish_message", new_callable=AsyncMock)
-@patch("app.api.data.crawl.DatabaseManager")
+@patch("app.api.data.data_services.crawl.DatabaseManager")
 def test_subdomain_not_blocked_by_main_domain(
     mock_db_manager: MagicMock, publish_message: AsyncMock
 ) -> None:

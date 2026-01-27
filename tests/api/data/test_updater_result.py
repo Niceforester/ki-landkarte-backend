@@ -1,6 +1,7 @@
 from unittest.mock import MagicMock, patch
 
 from fastapi.testclient import TestClient
+from starlette import status
 
 from app.main import app
 
@@ -106,7 +107,7 @@ def test_post_updater_result_db_failure(
 ) -> None:
     """
     Failure post updater result - one DB update fails
-    Returns: status code 400
+    Returns: status code 500
     """
     mock_geocoder.return_value.lookup.return_value = {"lat": 52.52, "lon": 13.405}
     mock_geocoder.return_value.does_contain_central_germany_zip.return_value = True
@@ -121,7 +122,7 @@ def test_post_updater_result_db_failure(
 
     response = client.post("/data/updater_result", json=valid_updater_result)
 
-    assert response.status_code == 400
+    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
     mock_update_company.assert_called_once()
     mock_update_overview.assert_called_once()
 

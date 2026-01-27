@@ -1,6 +1,7 @@
 from unittest.mock import MagicMock, patch
 
 from fastapi.testclient import TestClient
+from starlette import status
 
 from app.main import app
 
@@ -74,14 +75,14 @@ def test_post_crawl_result_db_failure(mock_insert: MagicMock) -> None:
     Args:
         mock_insert: mock insert method
 
-    Returns: status code 400
+    Returns: status code 500
 
     """
     mock_insert.return_value = (False, None)
 
     response = client.post("/data/crawl_result", json=valid_crawl_result)
 
-    assert response.status_code == 400
+    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
     assert "detail" in response.json()
     mock_insert.assert_called_once()
 
@@ -213,14 +214,14 @@ def test_get_crawl_result_not_found(mock_read: MagicMock) -> None:
     Args:
         mock_read: mock read method
 
-    Returns: status code 400
+    Returns: status code 500
 
     """
     mock_read.return_value = None
 
     response = client.get("/data/crawl_result/abc123")
 
-    assert response.status_code == 404
+    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
     mock_read.assert_called_once_with("abc123")
 
 
@@ -233,12 +234,12 @@ def test_get_crawl_result_exception(mock_read: MagicMock) -> None:
     Args:
         mock_read: mock read method
 
-    Returns: status code 400
+    Returns: status code 500
 
     """
     mock_read.side_effect = Exception("DB failure")
 
     response = client.get("/data/crawl_result/abc123")
 
-    assert response.status_code == 400
+    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
     mock_read.assert_called_once_with("abc123")

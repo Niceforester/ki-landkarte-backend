@@ -89,7 +89,7 @@ def test_get_blacklist_urls_endpoint_exception(mock_db_manager: MagicMock) -> No
     Test for the GET blacklist endpoint when the database call results in an exception.
 
     Check if in case of the database throwing an exception,
-    then the returned HTTP status is 400.
+    then the returned HTTP status is 500.
 
     Args:
         mock_db_manager: A mocked instance of the database manager
@@ -101,4 +101,4 @@ def test_get_blacklist_urls_endpoint_exception(mock_db_manager: MagicMock) -> No
 
     response = client.get("/data/blacklist")
 
-    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR

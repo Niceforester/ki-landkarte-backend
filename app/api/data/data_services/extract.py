@@ -1,6 +1,7 @@
 import logging
 
 from fastapi import HTTPException
+from starlette import status
 from starlette.responses import Response
 
 from app.services.mongo import DatabaseManager
@@ -16,8 +17,11 @@ async def extract_data(crawl_result: CrawlResult) -> Response:
     Args:
         crawl_result: input data with domain and a list of crawled pages
 
-    Returns
-        A Response to the HTTP Request
+    Raises:
+        HTTPException: 400 if validation fails, 422 if no valid pages found, 500 for database errors
+
+    Returns:
+        Response: HTTP response to send to the user
     """
 
     if not crawl_result.tld or "." not in crawl_result.tld:
@@ -25,13 +29,20 @@ async def extract_data(crawl_result: CrawlResult) -> Response:
             "Validation failed (400): invalid or missing tld: %s",
             getattr(crawl_result, "tld", None),
         )
-        raise HTTPException(status_code=400)
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid or missing domain: {crawl_result.tld}",
+        )
+
     if not crawl_result.pages or not any(page.content for page in crawl_result.pages):
         logging.error(
             "Validation failed (422): no valid pages found for tld=%s",
             getattr(crawl_result, "tld", None),
         )
-        raise HTTPException(status_code=422)
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"No valid pages found for domain {crawl_result.tld}",
+        )
 
     dbm = DatabaseManager()
     success, reference = dbm.insert_crawl_result_db_model(
@@ -42,7 +53,10 @@ async def extract_data(crawl_result: CrawlResult) -> Response:
         logging.error(
             f"Writing CrawlResult with tld {crawl_result.tld} to database failed."
         )
-        raise HTTPException(status_code=500)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error when writing CrawlResult into database",
+        )
 
     reference_object: ReferenceObject = ReferenceObject(id=str(reference))
 
@@ -55,4 +69,8 @@ async def extract_data(crawl_result: CrawlResult) -> Response:
         "Successfully sent CrawlResult to queue. Responding 200 for tld=%s",
         crawl_result.tld,
     )
-    return Response(status_code=200)
+    return Response(
+        status_code=status.HTTP_200_OK,
+        content="Successfully sent CrawlResult to queue",
+        media_type="text/plain",
+    )

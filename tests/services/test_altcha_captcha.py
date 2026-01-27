@@ -21,7 +21,6 @@ def test_altcha_captcha() -> None:
         challenge["challenge"],
         challenge["salt"],
         challenge["algorithm"],
-        int(challenge["maxNumber"]),
     )
     # Ensure number is always int, raise if not valid
     if number_obj is not None and hasattr(number_obj, "number"):

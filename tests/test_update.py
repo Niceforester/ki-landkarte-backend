@@ -7,8 +7,10 @@ from app.main import app
 client = TestClient(app)
 
 
-@patch("app.api.data.update.handle_extractor_output", new_callable=AsyncMock)
-def test_page_success(handle_extractor_output: AsyncMock) -> None:
+@patch(
+    "app.api.data.data_services.update.process_extractor_result", new_callable=AsyncMock
+)
+def test_page_success(process_extractor_result: AsyncMock) -> None:
     """
     Testing with completed input.
     "cid": "str",
@@ -35,8 +37,10 @@ def test_page_success(handle_extractor_output: AsyncMock) -> None:
     assert response.status_code == 200
 
 
-@patch("app.api.data.update.handle_extractor_output", new_callable=AsyncMock)
-def test_page_failure(handle_extractor_output: AsyncMock) -> None:
+@patch(
+    "app.api.data.data_services.update.process_extractor_result", new_callable=AsyncMock
+)
+def test_page_failure(process_extractor_result: AsyncMock) -> None:
     """
     Testing with failed input. Content of pages is missing
     "cid": "1", "tax_nom": "1245", "pages": []
@@ -48,8 +52,10 @@ def test_page_failure(handle_extractor_output: AsyncMock) -> None:
     assert response.status_code == 422
 
 
-@patch("app.api.data.update.handle_extractor_output", new_callable=AsyncMock)
-def test_url_failure(handle_extractor_output: AsyncMock) -> None:
+@patch(
+    "app.api.data.data_services.update.process_extractor_result", new_callable=AsyncMock
+)
+def test_url_failure(process_extractor_result: AsyncMock) -> None:
     """
     Testing with failed input. Content of url is incorrect.
     :return: Code: 400 if Test is completed
@@ -68,8 +74,10 @@ def test_url_failure(handle_extractor_output: AsyncMock) -> None:
     assert response.status_code == 400
 
 
-@patch("app.api.data.update.handle_extractor_output", new_callable=AsyncMock)
-def test_all_failure(handle_extractor_output: AsyncMock) -> None:
+@patch(
+    "app.api.data.data_services.update.process_extractor_result", new_callable=AsyncMock
+)
+def test_all_failure(process_extractor_result: AsyncMock) -> None:
     """
     Testing with failed input. Content of json is missing.
     :return: Code: 422 if Test is completed
@@ -79,8 +87,10 @@ def test_all_failure(handle_extractor_output: AsyncMock) -> None:
     assert response.status_code == 422
 
 
-@patch("app.api.data.update.handle_extractor_output", new_callable=AsyncMock)
-def test_cid_failure(handle_extractor_output: AsyncMock) -> None:
+@patch(
+    "app.api.data.data_services.update.process_extractor_result", new_callable=AsyncMock
+)
+def test_cid_failure(process_extractor_result: AsyncMock) -> None:
     """
     Testing with failed input. Content of cid is incorrect.
     :return: Code: 422 if Test is completed

@@ -2,6 +2,7 @@ import logging
 from typing import List
 
 from fastapi import HTTPException
+from starlette import status
 
 from app.services.mongo import DatabaseManager
 from app.shared.data.company_db_model import CompanyDBModel
@@ -61,7 +62,10 @@ def search_companies(tags: List[str], q: str) -> CompaniesOverviewUASModel:
 
     except Exception as e:
         logging.error("Error during company search - Database not reachable: %s", e)
-        raise HTTPException(status_code=500, detail="Error: Database not reachable.")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Database access failed",
+        )
 
 
 def id_by_tax_no(tax_no: str) -> str | None:

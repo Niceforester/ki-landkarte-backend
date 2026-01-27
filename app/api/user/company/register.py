@@ -4,7 +4,7 @@ from typing import Any, List
 
 from cachetools import TTLCache
 
-from app.api.data.crawl import validate_and_normalize_urls
+from app.api.data.data_services.crawl import validate_and_normalize_urls
 from app.api.data.routes import crawl_urls
 from app.shared.data.urls import Urls
 

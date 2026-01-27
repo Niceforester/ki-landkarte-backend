@@ -7,6 +7,7 @@ from fastapi import status
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.shared.data.submit_altcha_payload import SubmitAltchaPayload
 
 client = TestClient(app)
 
@@ -39,21 +40,25 @@ def test_rate_limit_captcha_challenge_third_call_is_429(
     assert r3.status_code == status.HTTP_429_TOO_MANY_REQUESTS
 
 
-@patch("app.api.user.routes.verify_altcha_response")
-def test_rate_limit_captcha_submit_third_call_is_429(
-    mock_verify: Any,
-) -> None:
+def test_rate_limit_captcha_submit_third_call_is_429() -> None:
     """Should return 429 when /user/captcha/submit is called 3x quickly (2/second)."""
     _reset_rate_limiter()
-    mock_verify.return_value = True
 
-    r1 = client.post("/user/captcha/submit", json={"any": "payload"})
-    assert r1.status_code == status.HTTP_200_OK
+    test_payload = SubmitAltchaPayload(
+        algorithm="SHA-256",
+        challenge="97fda2afe0b06fd158053c53505f6612a972d525b4104d87d21f6ab245635bc8",
+        number=123,
+        salt="c4cb7c0c86e1aeaadfa04bb0?expires=1768505049",
+        signature="4ff8c69b95af5910b7eec84a83efee16ab74aae6d8388d8f387319874a3b8e2f",
+    )
 
-    r2 = client.post("/user/captcha/submit", json={"any": "payload"})
-    assert r2.status_code == status.HTTP_200_OK  # still allowed (2/second)
+    r1 = client.post("/user/captcha/submit", json=test_payload.model_dump())
+    assert r1.status_code == status.HTTP_400_BAD_REQUEST  # solution invalid
 
-    r3 = client.post("/user/captcha/submit", json={"any": "payload"})
+    r2 = client.post("/user/captcha/submit", json=test_payload.model_dump())
+    assert r2.status_code == status.HTTP_400_BAD_REQUEST  # still allowed (2/second)
+
+    r3 = client.post("/user/captcha/submit", json=test_payload.model_dump())
     assert r3.status_code == status.HTTP_429_TOO_MANY_REQUESTS
 
 

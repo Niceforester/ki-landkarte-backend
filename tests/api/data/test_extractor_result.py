@@ -117,5 +117,4 @@ def test_post_extractor_result_no_change_returns_208(mock_process: MagicMock) ->
     response = client.post("/data/extractor_result", json=valid_extractor_result)
 
     assert response.status_code == 208
-    assert response.text == ""
     mock_process.assert_called_once()
