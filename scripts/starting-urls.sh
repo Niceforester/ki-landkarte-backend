@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e
 
-DEV_ENDPOINT="http://localhost:8000/data/crawl"
-PROD_ENDPOINT="https://sp26.imn.htwk-leipzig.de/data/crawl"
+DEV_ENDPOINT="http://localhost:8000/user/company/register"
+PROD_ENDPOINT="https://sp26.imn.htwk-leipzig.de/api/user/company/register"
 
 
 usage() {
@@ -39,6 +39,8 @@ case "$1" in
 esac
 
 URLS="
+https://silicon-saxony.de/unsere-mitglieder/mitgliederliste/
+https://it-mitteldeutschland.de/mitglieder/
 https://www.zeitwert-service.com/
 https://sedenius.com/
 https://www.rooom.com
@@ -119,15 +121,28 @@ https://www.stroeer.de/
 https://levelbuild.com/
 https://hybeam.io/
 https://mitteldeutsche-it.de/
+https://www.wandelbots.com/
+https://www.robotron.de/
+https://www.xenon-automation.com/
+https://www.regiocom.com/home
+https://www.cloudandheat.com/
+https://www.spinlab.co/startups
+https://scads.ai/
+https://optonet-jena.de/mitglieder/
+https://www.fida.de/
+https://smile.uni-leipzig.de/startups/
 "
 
 
 for URL in $URLS; do
-  echo -e "\nVerarbeite: $URL"
+  echo -e "Verarbeite: $URL"
 
   curl -X POST "$ENDPOINT" \
        -H "Content-Type: application/json" \
        -d "{\"urls\": [\"$URL\"]}"
-      
+
   echo
+
+  # due to rate limiting (1 request per 10 sec + buffer)
+  sleep 11
 done
