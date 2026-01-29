@@ -1,8 +1,8 @@
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-import pytest
 from fastapi.testclient import TestClient
+from starlette import status
 
 from app.main import app
 
@@ -68,11 +68,13 @@ def test_get_extractor_result_exception(mock_read: MagicMock) -> None:
     Failure get extractor result - unexpected exception (DB error)
     Der Endpoint fängt Exception **nicht** ab → pytest erwartet diese Exception.
     """
-    mock_read.side_effect = Exception("DB error")
+    error_description = "DB error"
+    mock_read.side_effect = Exception(error_description)
 
-    with pytest.raises(Exception, match="DB error"):
-        client.get("/data/extractor_result/abc123")
+    response = client.get("/data/extractor_result/abc123")
 
+    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+    assert error_description in response.json()["detail"]
     mock_read.assert_called_once_with("abc123")
 
 

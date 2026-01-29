@@ -214,14 +214,14 @@ def test_get_crawl_result_not_found(mock_read: MagicMock) -> None:
     Args:
         mock_read: mock read method
 
-    Returns: status code 500
+    Returns: status code 404
 
     """
     mock_read.return_value = None
 
     response = client.get("/data/crawl_result/abc123")
 
-    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+    assert response.status_code == status.HTTP_404_NOT_FOUND
     mock_read.assert_called_once_with("abc123")
 
 

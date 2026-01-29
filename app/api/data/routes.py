@@ -570,12 +570,21 @@ async def insert_extractor_db_result_endpoint(
     :param extractor_result: ExtractorResult
     :return: status.HTTP_200_OK
     """
-    logging.info(
-        "POST data/insert/extractor_db_result called with cid: %s",
-        extractor_result.cid,
-    )
-    db_manager.insert_extractor_db_result(extractor_result)
-    return Response(status_code=status.HTTP_200_OK)
+    try:
+        logging.info(
+            "POST data/insert/extractor_db_result called with cid: %s",
+            extractor_result.cid,
+        )
+        db_manager.insert_extractor_db_result(extractor_result)
+        return Response(status_code=status.HTTP_200_OK)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error inserting ExtractorDBResult: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error inserting ExtractorDBResult: {e}",
+        )
 
 
 @router.post(
@@ -592,12 +601,21 @@ async def insert_company_db_model_endpoint(
     :param company_db_model: CompanyDBModel
     :return: status.HTTP_200_OK
     """
-    logging.info(
-        "POST data/insert/company_db_model called with cid: %s",
-        company_db_model.cid,
-    )
-    db_manager.insert_company_db_model(company_db_model)
-    return Response(status_code=status.HTTP_200_OK)
+    try:
+        logging.info(
+            "POST data/insert/company_db_model called with cid: %s",
+            company_db_model.cid,
+        )
+        db_manager.insert_company_db_model(company_db_model)
+        return Response(status_code=status.HTTP_200_OK)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error inserting CompanyDBModel: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error inserting CompanyDBModel: {e}",
+        )
 
 
 @router.post(
@@ -614,12 +632,21 @@ async def insert_company_overview_db_model_endpoint(
     :param company_overview_db_model: CompanyOverviewDBModel
     :return: status.HTTP_200_OK
     """
-    logging.info(
-        "POST data/insert/company_overview_db_model called with cid: %s",
-        company_overview_db_model.cid,
-    )
-    db_manager.insert_company_overview_db_model(company_overview_db_model)
-    return Response(status_code=status.HTTP_200_OK)
+    try:
+        logging.info(
+            "POST data/insert/company_overview_db_model called with cid: %s",
+            company_overview_db_model.cid,
+        )
+        db_manager.insert_company_overview_db_model(company_overview_db_model)
+        return Response(status_code=status.HTTP_200_OK)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error inserting CompanyOverviewDBModel: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error inserting CompanyOverviewDBModel: {e}",
+        )
 
 
 @router.put(
@@ -636,12 +663,21 @@ async def update_extractor_db_result_endpoint(
     :param extractor_result: ExtractorResult
     :return: status.HTTP_200_OK
     """
-    logging.info(
-        "PUT data/update/extractor_db_result called with cid (sanitized): %s",
-        extractor_result.cid,
-    )
-    db_manager.update_extractor_db_result(extractor_result)
-    return Response(status_code=status.HTTP_200_OK)
+    try:
+        logging.info(
+            "PUT data/update/extractor_db_result called with cid (sanitized): %s",
+            extractor_result.cid,
+        )
+        db_manager.update_extractor_db_result(extractor_result)
+        return Response(status_code=status.HTTP_200_OK)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error updating ExtractorDBResult: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error inserting ExtractorDBResult: {e}",
+        )
 
 
 @router.put(
@@ -656,12 +692,21 @@ async def update_company_db_model_endpoint(company_model: CompanyDBModel) -> Res
     :param company_model: CompanyDBModel
     :return: status.HTTP_200_OK
     """
-    logging.info(
-        "PUT data/update/company_db_model called with cid: %s",
-        company_model.cid,
-    )
-    db_manager.update_company_db_model(company_model)
-    return Response(status_code=status.HTTP_200_OK)
+    try:
+        logging.info(
+            "PUT data/update/company_db_model called with cid: %s",
+            company_model.cid,
+        )
+        db_manager.update_company_db_model(company_model)
+        return Response(status_code=status.HTTP_200_OK)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error updating CompanyDBModel: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error updating CompanyDBModel: {e}",
+        )
 
 
 @router.put(
@@ -678,12 +723,21 @@ async def update_company_overview_db_model_endpoint(
     :param company_overview_db_model: CompanyOverviewDBModel
     :return: status.HTTP_200_OK
     """
-    logging.info(
-        "PUT data/update/company_overview_db_model called with cid: %s",
-        company_overview_db_model.cid,
-    )
-    db_manager.update_company_overview_db_model(company_overview_db_model)
-    return Response(status_code=status.HTTP_200_OK)
+    try:
+        logging.info(
+            "PUT data/update/company_overview_db_model called with cid: %s",
+            company_overview_db_model.cid,
+        )
+        db_manager.update_company_overview_db_model(company_overview_db_model)
+        return Response(status_code=status.HTTP_200_OK)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error updating CompanyOverviewDBModel: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error updating CompanyOverviewDBModel: {e}",
+        )
 
 
 @router.delete(
@@ -698,9 +752,18 @@ async def delete_extractor_db_result_endpoint(cid: str) -> Response:
     :param cid: str
     :return: status.HTTP_200_OK
     """
-    logging.info("DELETE data/delete/extractor_db_result called with cid=%s", cid)
-    db_manager.delete_extractor_db_result(cid)
-    return Response(status_code=status.HTTP_200_OK)
+    try:
+        logging.info("DELETE data/delete/extractor_db_result called with cid=%s", cid)
+        db_manager.delete_extractor_db_result(cid)
+        return Response(status_code=status.HTTP_200_OK)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error deleting ExtractorDBResult for cid {cid}: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error deleting ExtractorDBResult for cid {cid}: {e}",
+        )
 
 
 @router.delete(
@@ -715,9 +778,18 @@ async def delete_company_db_model_endpoint(cid: str) -> Response:
     :param cid: str
     :return: status.HTTP_200_OK
     """
-    logging.info("DELETE data/delete/company_db_model called with cid=%s", cid)
-    db_manager.delete_company_db_model(cid)
-    return Response(status_code=status.HTTP_200_OK)
+    try:
+        logging.info("DELETE data/delete/company_db_model called with cid=%s", cid)
+        db_manager.delete_company_db_model(cid)
+        return Response(status_code=status.HTTP_200_OK)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error deleting CompanyDBModel for cid {cid}: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error deleting CompanyDBModel for cid {cid}: {e}",
+        )
 
 
 @router.delete(
@@ -732,9 +804,20 @@ async def delete_company_overview_db_model_endpoint(cid: str) -> Response:
     :param cid: str
     :return: status.HTTP_200_OK
     """
-    logging.info("DELETE data/delete/company_overview_db_model called with cid=%s", cid)
-    db_manager.delete_company_overview_db_model(cid)
-    return Response(status_code=status.HTTP_200_OK)
+    try:
+        logging.info(
+            "DELETE data/delete/company_overview_db_model called with cid=%s", cid
+        )
+        db_manager.delete_company_overview_db_model(cid)
+        return Response(status_code=status.HTTP_200_OK)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error deleting CompanyOverviewDBModel for cid {cid}: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error deleting CompanyOverviewDBModel for cid {cid}: {e}",
+        )
 
 
 @router.delete(
@@ -750,9 +833,18 @@ async def delete_all_models_endpoint(cid: str) -> Response:
     :param cid: str
     :return: status.HTTP_200_OK
     """
-    logging.info("DELETE data/delete/all_models called with cid=%s", cid)
-    db_manager.delete_all_models(cid)
-    return Response(status_code=status.HTTP_200_OK)
+    try:
+        logging.info("DELETE data/delete/all_models called with cid=%s", cid)
+        db_manager.delete_all_models(cid)
+        return Response(status_code=status.HTTP_200_OK)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error deleting all models for cid {cid}: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error deleting all models for cid {cid}: {e}",
+        )
 
 
 @router.delete(
@@ -767,12 +859,14 @@ async def delete_crawl_result_endpoint(reference: str) -> Response:
     Args:
         reference: The UUID of the crawl result
     """
-    logging.info(
-        "DELETE data/crawl_result/{reference} called with reference=%s", reference
-    )
     try:
+        logging.info(
+            "DELETE data/crawl_result/{reference} called with reference=%s", reference
+        )
         db_manager.delete_crawl_result_db_model(reference)
         return Response(status_code=status.HTTP_204_NO_CONTENT)
+    except HTTPException:
+        raise
     except Exception as e:
         logging.error("Error deleting CrawlResult for reference=%s: %s", reference, e)
         raise HTTPException(
@@ -809,10 +903,10 @@ async def get_crawl_result_endpoint(reference: str) -> Response | CrawlResult:
     Returns:
         A CrawlResult object
     """
-    logging.info(
-        "GET data/crawl_result/{reference} called with reference=%s", reference
-    )
     try:
+        logging.info(
+            "GET data/crawl_result/{reference} called with reference=%s", reference
+        )
         db_result = db_manager.read_company_crawl_result_db_model_from_reference(
             reference
         )
@@ -823,11 +917,13 @@ async def get_crawl_result_endpoint(reference: str) -> Response | CrawlResult:
                 detail=f"CrawlResult for reference {reference} not found",
             )
         return db_result
+    except HTTPException:
+        raise
     except Exception as e:
         logging.error("Error reading CrawlResult for reference=%s: %s", reference, e)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Error reading CrawlResult for reference {reference}",
+            detail=f"Error reading CrawlResult for reference {reference}: {e}",
         )
 
 
@@ -845,17 +941,26 @@ async def post_crawl_result_endpoint(request: CrawlResult) -> ReferenceObject:
     Returns:
         A CrawlResult object
     """
-    logging.info(
-        "POST data/crawl_result/{request} called with request tld=%s", request.tld
-    )
-    success, reference = db_manager.insert_crawl_result_db_model(request)
-    if success and reference is not None:
-        return ReferenceObject(id=str(reference))
-    else:
-        logging.error("Error inserting CrawlResult for reference=%s", reference)
+    try:
+        logging.info(
+            "POST data/crawl_result/{request} called with request tld=%s", request.tld
+        )
+        success, reference = db_manager.insert_crawl_result_db_model(request)
+        if success and reference is not None:
+            return ReferenceObject(id=str(reference))
+        else:
+            logging.error(f"Error inserting CrawlResult with tld {request.tld}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Error inserting CrawlResult with tld {request.tld}",
+            )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error inserting CrawlResult with tld {request.tld}: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Error inserting CrawlResult for reference {reference}",
+            detail=f"Error inserting CrawlResult with tld {request.tld}: {e}",
         )
 
 
@@ -889,6 +994,8 @@ async def post_updater_result_endpoint(request: UpdaterResult) -> ReferenceObjec
         status.HTTP_422_UNPROCESSABLE_ENTITY when LookupError or result not in central germany
         status.HTTP_400_BAD_REQUEST on error updating company data
     """
+    logging.info("POST data/updater_result/{request} called with cid=%s", request.cid)
+
     if not request.has_required_fields():
         logging.error("POST /data/updater_result called with missing required fields")
         raise HTTPException(
@@ -899,7 +1006,7 @@ async def post_updater_result_endpoint(request: UpdaterResult) -> ReferenceObjec
 
     geocoder: Geocoder = Geocoder()
     dbm: DatabaseManager = DatabaseManager()
-    logging.info("POST data/updater_result/{request} called with cid=%s", request.cid)
+
     try:
         coordinates: CoordinatesModel = geocoder.lookup(
             street=request.contact.street,
@@ -913,26 +1020,53 @@ async def post_updater_result_endpoint(request: UpdaterResult) -> ReferenceObjec
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"LookupError: Geocoding failed: {e}",
         )
+    except Exception as e:
+        logging.error(f"Geocoding failed: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error geocoding failed: {e}",
+        )
 
     result = geocoder.does_contain_central_germany_zip(request.contact.zip)
     if not result:
         logging.warning("ZIP code not in central germany")
-        dbm.delete_extractor_db_result(request.cid)
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="ZIP code not in central germany",
-        )
+        try:
+            dbm.delete_extractor_db_result(request.cid)
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="ZIP code not in central germany",
+            )
+        except HTTPException:
+            raise
+        except Exception as e:
+            logging.error(f"Error deleting ExtractorDBResult: {e}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Error deleting ExtractorDBResult: {e}",
+            )
+
     company_db_model = updater_result_to_company_db_model(request, coordinates)
     logging.info(f"Processed company model: {company_db_model.cid}")
 
     company_overview_db_model = company_db_model_to_overview_db_model(company_db_model)
-    if db_manager.update_company_db_model(
-        company_db_model
-    ) and db_manager.update_company_overview_db_model(company_overview_db_model):
-        logging.info(f"Updated company data in DB for: {company_db_model.cid}")
-        return ReferenceObject(id=str(company_db_model.cid))
 
-    logging.error("Error updating company data in DB for: %s", company_db_model.cid)
+    try:
+        if db_manager.update_company_db_model(
+            company_db_model
+        ) and db_manager.update_company_overview_db_model(company_overview_db_model):
+            logging.info(f"Updated company data in DB for: {company_db_model.cid}")
+            return ReferenceObject(id=str(company_db_model.cid))
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(
+            f"Error updating company data in DB for {company_db_model.cid}: {e}",
+        )
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error updating company data in DB for {company_db_model.cid}: {e}",
+        )
+
     raise HTTPException(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         detail=f"Error updating company data in database for {company_db_model.cid}",
@@ -969,13 +1103,23 @@ async def get_extractor_result_endpoint(reference: str) -> ExtractorResult | Non
     logging.info(
         "GET data/extractor_result/{reference} called with reference=%s", reference
     )
-    db_result = db_manager.read_extractor_db_result_from_cid(reference)
+
+    try:
+        db_result = db_manager.read_extractor_db_result_from_cid(reference)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error reading extractor result for reference {reference}: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error reading extractor result for reference {reference}: {e}",
+        )
 
     if not db_result:
         logging.error("ExtractorResult for reference=%s not found", reference)
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="ExtractorResult for reference {reference} not found",
+            detail=f"ExtractorResult for reference {reference} not found",
         )
 
     return db_result
@@ -1012,32 +1156,43 @@ async def post_extractor_result_endpoint(
         - 208 when no content changes were made
         - 500 when processing or persisting the data fails
     """
-    logging.info("POST data/extractor_result/{request} called with cid=%s", request.cid)
-    ref_id, changed = ExtractorResultMerger.process_extractor_result(
-        db_manager, request
-    )
-
-    if not ref_id:
-        logging.error(
-            "Failed to process or persist ExtractorResult with cid=%s", request.cid
+    try:
+        logging.info(
+            "POST data/extractor_result/{request} called with cid=%s", request.cid
         )
+        ref_id, changed = ExtractorResultMerger.process_extractor_result(
+            db_manager, request
+        )
+
+        if not ref_id:
+            logging.error(
+                "Failed to process or persist ExtractorResult with cid=%s", request.cid
+            )
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Failed to process or persist ExtractorResult with cid {request.cid}",
+            )
+
+        if not changed:
+            logging.info(
+                "ExtractorResult for cid=%s already up to date; returning 208.",
+                request.cid,
+            )
+            raise HTTPException(
+                status_code=status.HTTP_208_ALREADY_REPORTED,
+                detail=f"ExtractorResult for cid {request.cid} already up to date",
+            )
+
+        logging.info("ExtractorResult processed and persisted with cid=%s", request.cid)
+        return ReferenceObject(id=str(ref_id))
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error updating extractor result for cid {request.cid}: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to process or persist ExtractorResult with cid {request.cid}",
+            detail=f"Error updating extractor result for cid {request.cid}: {e}",
         )
-
-    if not changed:
-        logging.info(
-            "ExtractorResult for cid=%s already up to date; returning 208.",
-            request.cid,
-        )
-        raise HTTPException(
-            status_code=status.HTTP_208_ALREADY_REPORTED,
-            detail=f"ExtractorResult for cid {request.cid} already up to date",
-        )
-
-    logging.info("ExtractorResult processed and persisted with cid=%s", request.cid)
-    return ReferenceObject(id=str(ref_id))
 
 
 @router.post(
@@ -1063,12 +1218,21 @@ async def post_blacklist_urls_endpoint(
     normalized = normalize_url(urls.urls[0])  # there is only one url in this list
     result = extract_domain(normalized)
 
-    if any(entry.url == result for entry in db_manager.read_all_blacklist_model()):
-        logging.info("URL already in blacklist: %s", result)
-        return Response(status_code=status.HTTP_200_OK)
+    try:
+        if any(entry.url == result for entry in db_manager.read_all_blacklist_model()):
+            logging.info("URL already in blacklist: %s", result)
+            return Response(status_code=status.HTTP_200_OK)
 
-    model = BlacklistDBModel(url=result)
-    success, reference = db_manager.insert_blacklist_db_model(model)
+        model = BlacklistDBModel(url=result)
+        success, reference = db_manager.insert_blacklist_db_model(model)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error inserting blacklist entry {result}: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error inserting blacklist entry {result}: {e}",
+        )
 
     if not success:
         logging.error("Failed to insert blacklist URL: %s", result)
@@ -1110,6 +1274,8 @@ async def get_blacklist_urls_endpoint() -> BlacklistResponse:
         blacklist: BlacklistResponse = BlacklistResponse.from_db_model(db_models)
         return blacklist
 
+    except HTTPException:
+        raise
     except Exception as e:
         logging.error("Error reading blacklist entries: %s", e)
         raise HTTPException(
