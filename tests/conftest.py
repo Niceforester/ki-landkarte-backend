@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from app.main import app
+from app.main_uas import app
 
 
 @pytest.fixture(autouse=True)

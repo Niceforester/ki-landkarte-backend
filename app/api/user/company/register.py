@@ -4,40 +4,10 @@ from typing import Any, List
 
 from cachetools import TTLCache
 
-from app.api.data.data_services.crawl import validate_and_normalize_urls
-from app.api.data.routes import crawl_urls
-from app.shared.data.urls import Urls
-
 URL_DEBOUNCE_CACHE: TTLCache[str, Any] = TTLCache(
     maxsize=10_000, ttl=3600
 )  # 3600s = 1h
 URL_DEBOUNCE_LOCK = Lock()
-
-
-async def process_company_register(urls: Urls) -> None:
-    """Process submitted company URLs with normalization, debouncing and queue publishing.
-
-    Args:
-        urls: Urls object containing the list of URL strings to be normalized,
-            filtered by debounce cache and validated before sending to the
-            crawler queue.
-
-    Returns:
-        None. URLs that are not debounced are validated and published to the
-        crawler input queue. If all URLs are currently debounced, nothing is
-        sent to the queue.
-    """
-    urls = validate_and_normalize_urls(urls)
-    urls.urls = filter_and_mark_debounced(urls.urls)
-
-    if not urls.urls:
-        logging.info(
-            "All submitted URLs are currently debounced; nothing sent to queue"
-        )
-        return None
-
-    await crawl_urls(urls)
-    return None
 
 
 def filter_and_mark_debounced(urls: List[str]) -> List[str]:

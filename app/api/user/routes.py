@@ -1,14 +1,15 @@
 import logging
 from typing import List
 
+import httpx
 from altcha import Challenge, verify_solution
 from fastapi import APIRouter, Body, HTTPException, Query, Request, Response, status
+from slowapi import Limiter
+from slowapi.util import get_remote_address
 
-import app.api.data.company.search as data_search
-from app.api.data.company.details import get_company_details_by_cid
-from app.api.user.company.register import process_company_register
+from app.api.data.data_services.crawl import validate_and_normalize_urls
+from app.api.user.company.register import filter_and_mark_debounced
 from app.api.user.security import remove_dollar_prefix
-from app.rate_limiter import limiter
 from app.services.captcha import generate_altcha_challenge
 from app.shared.data.company_details_model import CompanyDetails
 from app.shared.data.company_overview_db_model import CompaniesOverviewUASModel
@@ -27,6 +28,11 @@ __SUBMIT_ALTCHA_PAYLOAD_EXAMPLE = {
     "salt": "bb33119a0c5e348cd5439449?expires=1768506627",
     "signature": "ffe1e22cf3f806e76cc12c588f6ed8cd8618d9e06ac9e81466e0f5ee59ced26b",
 }
+
+
+REQUEST_TIMEOUT = 10
+DEFAULT_LIMITER = "10/second"
+limiter = Limiter(key_func=get_remote_address)
 
 
 @router.get(
@@ -52,7 +58,7 @@ __SUBMIT_ALTCHA_PAYLOAD_EXAMPLE = {
     },
     response_model=None,
 )
-@limiter.limit("2/second")
+@limiter.limit(DEFAULT_LIMITER)
 async def get_altcha_challenge(request: Request) -> Challenge:  # noqa: ARG001
     """Provides a challenge for the ALTCHA captcha system.
 
@@ -84,7 +90,7 @@ async def get_altcha_challenge(request: Request) -> Challenge:  # noqa: ARG001
         },
     },
 )
-@limiter.limit("2/second")
+@limiter.limit(DEFAULT_LIMITER)
 async def submit_altcha_captcha(
     request: Request,  # noqa: ARG001
     payload: SubmitAltchaPayload = Body(..., example=__SUBMIT_ALTCHA_PAYLOAD_EXAMPLE),
@@ -149,7 +155,7 @@ async def submit_altcha_captcha(
         },
     },
 )
-@limiter.limit("2/second")
+@limiter.limit(DEFAULT_LIMITER)
 async def search_companies(
     request: Request,  # noqa: ARG001
     tag: List[str] = Query(default=[], description="Tags (not implemented, yet)"),
@@ -163,21 +169,34 @@ async def search_companies(
 
     :return: company overview representing search results
     """
-    logging.info("GET user/company/search called with tags=%s and query=%s", tag, q)
+    search_term: str = remove_dollar_prefix(q)
+    logging.info(
+        "GET user/company/search called with tags=%s and query=%s", tag, search_term
+    )
     try:
-        overviews: CompaniesOverviewUASModel = data_search.search_companies(
-            tags=tag, q=remove_dollar_prefix(q)
+        url: str = "/data/company/search"
+        client: httpx.AsyncClient = request.app.state.http_client
+
+        res = await client.get(url, params={"q": search_term, "tags": tag})
+        res.raise_for_status()
+        overviews: CompaniesOverviewUASModel = CompaniesOverviewUASModel.model_validate(
+            res.json()
         )
         if not overviews.companies:
             logging.info(
                 "GET user/company/search returned empty CompanyOverviewUASModel"
             )
         return overviews
-    except Exception as e:
-        logging.error("Error while loading companies: %s", e)
+    except httpx.HTTPStatusError as e:
+        logging.error(
+            f"DAS returned error {e.response.status_code} for search_term: {search_term} and tags: {tag}"
+        )
+        raise HTTPException(status_code=e.response.status_code, detail=e.response.text)
+    except (httpx.ConnectError, httpx.TimeoutException) as e:
+        logging.error(f"Could not connect to DAS: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Error while loading companies",
+            detail="Data API Service unreachable",
         )
 
 
@@ -197,7 +216,7 @@ async def search_companies(
         }
     },
 )
-@limiter.limit("2/second")
+@limiter.limit(DEFAULT_LIMITER)
 async def user_company_details(
     request: Request,  # noqa: ARG001
     cid: str = Query(description="Company ID"),
@@ -209,14 +228,24 @@ async def user_company_details(
     :return: company details
     """
     logging.info("GET user/company/details called with cid=%s", cid)
-    company_details = get_company_details_by_cid(cid)
-    if not company_details:
-        logging.error("Company with cid=%s not found", cid)
+
+    try:
+        url: str = "/data/company/details"
+        client: httpx.AsyncClient = request.app.state.http_client
+
+        res = await client.get(url, params={"cid": cid})
+        res.raise_for_status()
+
+        return CompanyDetails.model_validate(res.json())
+    except httpx.HTTPStatusError as e:
+        logging.error(f"DAS returned error {e.response.status_code} for {cid}")
+        raise HTTPException(status_code=e.response.status_code, detail=e.response.text)
+    except (httpx.ConnectError, httpx.TimeoutException) as e:
+        logging.error(f"Could not connect to DAS: {e}")
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Company with cid {cid} not found",
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Data API Service unreachable",
         )
-    return company_details
 
 
 @router.post(
@@ -255,5 +284,27 @@ async def register_company(
         If validation of the remaining URLs fails, returns HTTP_422_UNPROCESSABLE_ENTITY.
     """
     logging.info("POST user/company/register called")
-    await process_company_register(urls)
+    urls = validate_and_normalize_urls(urls)
+    urls.urls = filter_and_mark_debounced(urls.urls)
+
+    if not urls.urls:
+        logging.info("All submitted URLs are currently debounced; nothing sent to DAS")
+        return Response(status_code=status.HTTP_200_OK)
+
+    try:
+        url: str = "/data/crawl"
+        client: httpx.AsyncClient = request.app.state.http_client
+        res = await client.post(
+            url, json=urls.model_dump(mode="json"), timeout=REQUEST_TIMEOUT
+        )
+        res.raise_for_status()
+    except httpx.HTTPStatusError as e:
+        logging.error(f"DAS returned error {e.response.status_code}")
+        raise HTTPException(status_code=e.response.status_code, detail=e.response.text)
+    except (httpx.ConnectError, httpx.TimeoutException) as e:
+        logging.error(f"Could not connect to DAS: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Data API Service unreachable",
+        )
     return Response(status_code=status.HTTP_200_OK)

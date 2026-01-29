@@ -4,7 +4,7 @@ from datetime import datetime
 import mongomock
 from fastapi.testclient import TestClient
 
-from app.main import app
+from app.main_das import app
 from app.services.mongo import DatabaseManager, remove_dollars_from_params
 from app.shared.data.company_db_model import CompanyDBModel, ContactDBModel
 from app.shared.data.company_overview_db_model import CompanyOverviewDBModel, Location

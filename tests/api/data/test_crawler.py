@@ -8,7 +8,7 @@ from app.api.data.data_services.crawl import (
     extract_domain,
     normalize_url,
 )
-from app.main import app
+from app.main_das import app
 from app.shared.data.blacklist_db_model import BlacklistDBModel
 
 client = TestClient(app)

@@ -28,22 +28,40 @@ services:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: example
       MONGO_INITDB_DATABASE: mydb
-  backend:
-    build: .
-    container_name: backend
+  backend_das:
+    build:
+      context: .
+      dockerfile: Dockerfile.das
+    container_name: backend_das
     depends_on:
       mongodb:
         condition: service_started
       rabbitmq:
         condition: service_healthy
     ports:
-      - "8000:8000"
+      - "8001:8001"
     networks:
       - kila
     environment:
       PYTHONUNBUFFERED: 1
       MONGO_HOST: mongodb
       RABBITMQ_HOST: rabbitmq
+    restart: on-failure
+  backend_uas:
+    build:
+      context: .
+      dockerfile: Dockerfile.uas
+    container_name: backend_uas
+    depends_on:
+      - backend_das
+    ports:
+      - "8000:8000"
+    networks:
+      - kila
+    environment:
+      PYTHONUNBUFFERED: 1
+      BACKEND_DAS_URL: http://backend_das:8001
+    restart: on-failure
 
 networks:
   kila:

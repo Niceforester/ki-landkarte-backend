@@ -9,8 +9,10 @@
 $ pip install -r requirements.txt
 # Starten von MongoDB und RabbitMQ
 $ docker compose --file docker-compose-dev.yml up -d
-# Starten des Servers
-$ fastapi dev app/main.py
+# Starten des UAS
+$ fastapi dev app/main_user.py --port 8000
+# Starten des DAS
+$ fastapi dev app/main_data.py --port 8001  
 
 # Beenden von MongoDB und RabbitMQ
 $ docker compose down -v
@@ -20,7 +22,8 @@ Folgende Services sind anschließend erreichbar:
 - RabbitMQ: `http://127.0.0.1:15672/`
   - Username: `guest`
   - Password: `guest`
-- Backend: `http://127.0.0.1:8000/`
+- Backend (UAS): `http://127.0.0.1:8000/`
+- Backend (DAS): `http://127.0.0.1:8001/`
 - MongoDB:
   - kann über `docker` eingesehen werden, siehe dafür [Testdaten in MongoDB](#testdaten-in-mongodb)
 
@@ -38,7 +41,8 @@ Folgende Services sind anschließend erreichbar:
 - RabbitMQ: `http://127.0.0.1:15672/`
   - Username: `guest`
   - Password: `guest`
-- Backend: `http://127.0.0.1:8000/`
+- Backend (UAS): `http://127.0.0.1:8000/`
+- Backend (DAS): `http://127.0.0.1:8001/`
 - MongoDB:
   - kann über `docker` eingesehen werden, siehe dafür [Testdaten in MongoDB](#testdaten-in-mongodb)
 

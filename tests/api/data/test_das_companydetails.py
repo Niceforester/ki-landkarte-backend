@@ -4,7 +4,7 @@ from unittest.mock import patch
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from app.main import app
+from app.main_das import app
 from app.shared.data.company_db_model import ContactDBModel
 from app.shared.data.company_details_model import CompanyDetails
 from app.shared.data.shared_models import (

@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 from fastapi.testclient import TestClient
 from starlette import status
 
-from app.main import app
+from app.main_das import app
 
 client = TestClient(app)
 

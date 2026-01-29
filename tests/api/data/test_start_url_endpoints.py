@@ -2,8 +2,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from fastapi.testclient import TestClient
 
-import app.api.data.routes as data_routes  # wichtig: das Modul, in dem die Endpoints definiert sind
-from app.main import app
+import app.api.data.routes as data_routes
+from app.main_das import app
 
 client = TestClient(app)
 

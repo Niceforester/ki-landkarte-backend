@@ -6,7 +6,9 @@ from typing import Final
 import httpx
 from pydantic import ValidationError
 
-from app.shared.central_germany_zip_codes import CENTRAL_GERMANY_ZIP_CODE_PATTERN
+from app.services.central_germany_zip_codes import (
+    CENTRAL_GERMANY_ZIP_CODE_PATTERN,
+)
 from app.shared.data.shared_models import CoordinatesModel
 
 

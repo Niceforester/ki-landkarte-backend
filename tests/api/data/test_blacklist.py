@@ -3,7 +3,7 @@ from unittest.mock import MagicMock, patch
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from app.main import app
+from app.main_das import app
 from app.shared.data.blacklist_db_model import BlacklistDBModel
 
 client = TestClient(app)

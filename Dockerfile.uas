@@ -8,6 +8,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
+ENV BACKEND_DAS_URL=127.0.0.1:8001
+
 EXPOSE 8000
 
-ENTRYPOINT ["fastapi", "run", "app/main.py", "--port", "8000"]
+ENTRYPOINT ["fastapi", "run", "app/main_uas.py", "--port", "8000"]

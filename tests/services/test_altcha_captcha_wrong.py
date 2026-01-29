@@ -1,7 +1,7 @@
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from app.main import app
+from app.main_uas import app
 
 client = TestClient(app)
 
