@@ -53,7 +53,7 @@ async def process_extractor_result(extractor_result: ExtractorResult) -> Respons
     )
 
     dbm = DatabaseManager()
-    success, reference = dbm.insert_extractor_db_result(extractor_result)
+    success, reference = dbm.insert_extractor_result_db_model(extractor_result)
 
     if not success:
         logging.error(

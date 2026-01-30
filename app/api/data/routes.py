@@ -486,7 +486,9 @@ async def read_extractor_db_result_from_tax_no_endpoint(tax_no: str) -> Extracto
         "GET data/read/extractor_db_result_from_tax_no called with tax_no=%s", tax_no
     )
     try:
-        result = db_manager.read_extractor_db_result_from_tax_no(tax_no)
+        result: ExtractorResult | None = db_manager.read_extractor_result_from_tax_no(
+            tax_no
+        )
 
         if not result:
             logging.warning("ExtractorResult not found for tax_no=%s", tax_no)
@@ -534,7 +536,7 @@ async def read_extractor_db_result_from_cid_endpoint(cid: str) -> ExtractorResul
     """
     logging.info("GET data/read/extractor_db_result_from_cid called with cid=%s", cid)
     try:
-        result = db_manager.read_extractor_db_result_from_cid(cid)
+        result = db_manager.read_extractor_result_from_cid(cid)
 
         if not result:
             logging.warning("ExtractorResult not found for cid=%s", cid)
@@ -575,7 +577,7 @@ async def insert_extractor_db_result_endpoint(
             "POST data/insert/extractor_db_result called with cid: %s",
             extractor_result.cid,
         )
-        db_manager.insert_extractor_db_result(extractor_result)
+        db_manager.insert_extractor_result_db_model(extractor_result)
         return Response(status_code=status.HTTP_200_OK)
     except HTTPException:
         raise
@@ -668,7 +670,7 @@ async def update_extractor_db_result_endpoint(
             "PUT data/update/extractor_db_result called with cid (sanitized): %s",
             extractor_result.cid,
         )
-        db_manager.update_extractor_db_result(extractor_result)
+        db_manager.update_extractor_result_db_model(extractor_result)
         return Response(status_code=status.HTTP_200_OK)
     except HTTPException:
         raise
@@ -754,7 +756,7 @@ async def delete_extractor_db_result_endpoint(cid: str) -> Response:
     """
     try:
         logging.info("DELETE data/delete/extractor_db_result called with cid=%s", cid)
-        db_manager.delete_extractor_db_result(cid)
+        db_manager.delete_extractor_result_db_model(cid)
         return Response(status_code=status.HTTP_200_OK)
     except HTTPException:
         raise
@@ -825,7 +827,7 @@ async def delete_company_overview_db_model_endpoint(cid: str) -> Response:
     tags=[__DATABASE_TESTING_TAG],
     summary="Delete all models from database",
     description="Delete all models with the passed `cid` from database, i.e. `ExtractorDBResult`, `CompandDBModel` "
-    + "`CompanyOverviewDBModel",
+    + "`CompanyOverviewDBModel`",
 )
 async def delete_all_models_endpoint(cid: str) -> Response:
     """
@@ -907,9 +909,7 @@ async def get_crawl_result_endpoint(reference: str) -> Response | CrawlResult:
         logging.info(
             "GET data/crawl_result/{reference} called with reference=%s", reference
         )
-        db_result = db_manager.read_company_crawl_result_db_model_from_reference(
-            reference
-        )
+        db_result = db_manager.read_crawl_result_db_model_from_reference(reference)
         if not db_result:
             logging.error("CrawlResult for reference=%s not found", reference)
             raise HTTPException(
@@ -1031,7 +1031,7 @@ async def post_updater_result_endpoint(request: UpdaterResult) -> ReferenceObjec
     if not result:
         logging.warning("ZIP code not in central germany")
         try:
-            dbm.delete_extractor_db_result(request.cid)
+            dbm.delete_extractor_result_db_model(request.cid)
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="ZIP code not in central germany",
@@ -1044,7 +1044,6 @@ async def post_updater_result_endpoint(request: UpdaterResult) -> ReferenceObjec
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail=f"Error deleting ExtractorDBResult: {e}",
             )
-
     company_db_model = updater_result_to_company_db_model(request, coordinates)
     logging.info(f"Processed company model: {company_db_model.cid}")
 
@@ -1105,7 +1104,7 @@ async def get_extractor_result_endpoint(reference: str) -> ExtractorResult | Non
     )
 
     try:
-        db_result = db_manager.read_extractor_db_result_from_cid(reference)
+        db_result = db_manager.read_extractor_result_from_cid(reference)
     except HTTPException:
         raise
     except Exception as e:

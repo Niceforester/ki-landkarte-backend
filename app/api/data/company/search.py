@@ -81,7 +81,7 @@ def id_by_tax_no(tax_no: str) -> str | None:
     logging.info("Received request to resolve company id by tax_no=%s", tax_no)
 
     db = DatabaseManager()
-    result = db.read_extractor_db_result_from_tax_no(tax_no)
+    result = db.read_extractor_result_from_tax_no(tax_no)
 
     if result is None:
         logging.warning("No company found for tax_no=%s", tax_no)

@@ -27,7 +27,7 @@ valid_extractor_result = {
 }
 
 
-@patch("app.api.data.routes.db_manager.read_extractor_db_result_from_cid")
+@patch("app.api.data.routes.db_manager.read_extractor_result_from_cid")
 def test_get_extractor_result_success(mock_read: MagicMock) -> None:
     """
     Successful get extractor result
@@ -45,7 +45,7 @@ def test_get_extractor_result_success(mock_read: MagicMock) -> None:
     mock_read.assert_called_once_with("abc123")
 
 
-@patch("app.api.data.routes.db_manager.read_extractor_db_result_from_cid")
+@patch("app.api.data.routes.db_manager.read_extractor_result_from_cid")
 def test_get_extractor_result_not_found(mock_read: MagicMock) -> None:
     """
     Failure get extractor result - no record found
@@ -62,7 +62,7 @@ def test_get_extractor_result_not_found(mock_read: MagicMock) -> None:
     mock_read.assert_called_once_with("abc123")
 
 
-@patch("app.api.data.routes.db_manager.read_extractor_db_result_from_cid")
+@patch("app.api.data.routes.db_manager.read_extractor_result_from_cid")
 def test_get_extractor_result_exception(mock_read: MagicMock) -> None:
     """
     Failure get extractor result - unexpected exception (DB error)

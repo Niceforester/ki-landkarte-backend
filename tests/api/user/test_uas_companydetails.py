@@ -1,12 +1,12 @@
 from datetime import datetime
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
 from fastapi import status
 from fastapi.testclient import TestClient
 
 from app.main_uas import app
-from app.shared.data.company_db_model import ContactDBModel
+from app.shared.data.company_db_model import CompanyDBModel, ContactDBModel
 from app.shared.data.company_details_model import CompanyDetails
 from app.shared.data.shared_models import (
     CoordinatesModel,
@@ -18,64 +18,47 @@ from app.shared.data.shared_models import (
 client = TestClient(app)
 
 
-def create_mock_company_details() -> CompanyDetails:
-    """A builder function for a mock CompanyDetails object
+def create_mock_company_db_model() -> CompanyDBModel:
+    """A builder function for a mock CompanyDBModel object
 
     Returns:
-        A mock CompanyDetails object for testing.
+        A mock CompanyDBModel object for testing.
     """
-    return CompanyDetails(
+    return CompanyDBModel(
         cid="123",
-        name="Mock Company",
-        logo="https://example.com/logo.png",
+        tax_no="123456789",
         urls=UrlsModel(
-            main="https://example.com",
-            career="https://example.com/career",
-            news="https://example.com/news",
+            main="https://company.com",
+            career="https://company.com/careers",
+            news="https://company.com/news",
         ),
-        tags=["Tag 1", "Tag 2"],
-        description="Mock description for use case",
+        logo="https://company.com/logo.png",
+        name="Mock Company",
+        tags=["IT", "AI"],
+        description_long="A detailed description of the company, including its mission, vision, and products.",
+        description_short="Short desc",
         use_cases=[
             UseCaseModel(
-                title="Mock Use Case",
-                description="Mock description for use case",
+                title="Use Case 1",
+                description="How the company uses AI to automate workflows.",
                 references=[
-                    ReferenceModel(
-                        url="https://example.com/reference", company_name="Mock Company"
-                    )
+                    ReferenceModel(url="https://ref.com", company_name="RefCo")
                 ],
-            ),
-            UseCaseModel(
-                title="Mock Use Case 2",
-                description="Mock description for use case 2",
-                references=[
-                    ReferenceModel(
-                        url="https://example.com/reference2",
-                        company_name="Mock Company 2",
-                    )
-                ],
-            ),
+            )
         ],
-        references=[
-            ReferenceModel(
-                url="https://example.com/reference", company_name="Mock Company"
-            ),
-            ReferenceModel(
-                url="https://example.com/reference2", company_name="Mock Company 2"
-            ),
-        ],
+        references=[ReferenceModel(url="https://ref-main.com", company_name="MainRef")],
         contact=ContactDBModel(
             contact_partner="John Doe",
-            street="Karl-Liebknecht-Straße",
-            no="145",
-            zip="04277",
+            street="Main St",
+            no="42",
+            zip="12345",
             city="Leipzig",
-            phone="0123456789",
-            email="info@example.com",
+            phone="+49 123 4567890",
+            email="contact@example.com",
             coordinates=CoordinatesModel(lat=51.313188, lon=12.373792),
         ),
-        last_update=datetime(1970, 1, 1),
-        key_facts=["Key fact 1", "Key fact 2"],
+        last_update=datetime.utcnow(),
+        key_facts=["Founded 2020", "100+ employees"],
     )
 
 
@@ -86,22 +69,27 @@ def test_user_company_details_success() -> None:
     mock_client = AsyncMock(spec=httpx.AsyncClient)
     mock_client.get.return_value = httpx.Response(
         status_code=200,
-        json=create_mock_company_details().model_dump(mode="json"),
+        json=CompanyDetails.from_db_model(create_mock_company_db_model()).model_dump(
+            mode="json"
+        ),
         request=httpx.Request("GET", "http://das/data/company/details"),
     )
 
     app.state.http_client = mock_client
     app.state.limiter = MagicMock()
 
-    response = client.get("/user/company/details?cid=123")
-
-    assert response.status_code == status.HTTP_200_OK
-    data = response.json()
-    assert data["cid"] == "123"
-    assert data["name"] == "Mock Company"
-    assert data["contact"]["contact_partner"] == "John Doe"
-    assert data["contact"]["coordinates"]["lat"] == 51.313188
-    assert data["contact"]["coordinates"]["lon"] == 12.373792
+    with patch(
+        "app.services.mongo.DatabaseManager.read_company_db_model_from_cid",
+    ) as mock_db:
+        mock_db.return_value = create_mock_company_db_model()
+        response = client.get("/user/company/details?cid=123")
+        assert response.status_code == status.HTTP_200_OK
+        data = response.json()
+        assert data["cid"] == "123"
+        assert data["name"] == "Mock Company"
+        assert data["contact"]["contact_partner"] == "John Doe"
+        assert data["contact"]["coordinates"]["lat"] == 51.313188
+        assert data["contact"]["coordinates"]["lon"] == 12.373792
 
 
 def test_user_company_details_not_found() -> None:
@@ -116,5 +104,10 @@ def test_user_company_details_not_found() -> None:
     app.state.http_client = mock_client
     app.state.limiter = MagicMock()
 
-    response = client.get("/user/company/details?cid=notfound")
-    assert response.status_code == status.HTTP_404_NOT_FOUND
+    with patch(
+        "app.services.mongo.DatabaseManager.read_company_db_model_from_cid",
+    ) as mock_db:
+        mock_db.return_value = None
+        response = client.get("/user/company/details?cid=notfound")
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert "" in response.json()["detail"]

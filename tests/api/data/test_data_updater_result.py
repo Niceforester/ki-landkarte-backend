@@ -156,7 +156,7 @@ def test_post_updater_result_zip_not_in_central_germany(*mocks: MagicMock) -> No
     assert response.json()["detail"] == "ZIP code not in central germany"
 
     mock_geocoder.return_value.lookup.assert_called_once()
-    mock_dbm.return_value.delete_extractor_db_result.assert_called_once_with(
+    mock_dbm.return_value.delete_extractor_result_db_model.assert_called_once_with(
         valid_updater_result["cid"]
     )
 

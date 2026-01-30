@@ -1,30 +1,40 @@
 db = db.getSiblingDB('mydb');
 
-db.createCollection("ExtractorDBResult", {
+db.createCollection("PageDBModel", {
   validator: {
     $jsonSchema: {
       bsonType: "object",
-      required: ["_id", "tax_no", "pages"],
+      required: ["url", "date", "content"],
+      properties: {
+        url: { bsonType: "string" },
+        date: { bsonType: "date" },
+        content: { bsonType: "string" }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error"
+});
+
+db.createCollection("ExtractorResultDBModel", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["_id", "tax_no", "page_ids"],
       properties: {
         _id: { bsonType: "string" },
         tax_no: { bsonType: "string" },
-        pages: {
+        page_ids: {
           bsonType: "array",
           items: {
-            bsonType: "object",
-            required: ["url", "date", "content"],
-            properties: {
-              url: { bsonType: "string" },
-              date: { bsonType: "date" },
-              content: { bsonType: "string" }
-            }
+            bsonType: "string"
           }
         }
       }
     }
   },
-validationLevel: "strict",
-validationAction: "error",
+  validationLevel: "strict",
+  validationAction: "error"
 });
 
 db.createCollection("CompanyDBModel", {
@@ -97,8 +107,8 @@ db.createCollection("CompanyDBModel", {
               bsonType: "object",
               required: ["lat", "lon"],
               properties: {
-                lat: {bsonType: "double"},
-                lon: {bsonType: "double"}
+                lat: { bsonType: "double" },
+                lon: { bsonType: "double" }
               }
             }
           }
@@ -108,8 +118,8 @@ db.createCollection("CompanyDBModel", {
       }
     }
   },
-validationLevel: "strict",
-validationAction: "error",
+  validationLevel: "strict",
+  validationAction: "error",
 });
 
 db.createCollection("CompanyOverviewDBModel", {
@@ -144,35 +154,29 @@ db.createCollection("CompanyOverviewDBModel", {
       }
     }
   },
-validationLevel: "strict",
-validationAction: "error",
+  validationLevel: "strict",
+  validationAction: "error",
 });
 
 db.createCollection("CrawlResultDBModel", {
   validator: {
     $jsonSchema: {
       bsonType: "object",
-      required: ["_id", "tld", "pages"],
+      required: ["_id", "tld", "page_ids"],
       properties: {
         _id: { bsonType: "objectId" },
         tld: { bsonType: "string" },
-         pages: {
+        page_ids: {
           bsonType: "array",
           items: {
-            bsonType: "object",
-            required: ["url", "date", "content"],
-            properties: {
-              url: { bsonType: "string" },
-              date: { bsonType: "date" },
-              content: { bsonType: "string" }
-            }
+            bsonType: "string"
           }
         }
       }
     }
   },
-validationLevel: "strict",
-validationAction: "error",
+  validationLevel: "strict",
+  validationAction: "error",
 });
 
 db.createCollection("BlacklistDBModel", {

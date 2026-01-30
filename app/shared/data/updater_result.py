@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import List
 
 from pydantic import BaseModel
 
@@ -30,14 +29,14 @@ class UpdaterResult(BaseModel):
     urls: UrlsModel
     logo: str
     name: str
-    tags: List[str]
+    tags: list[str]
     description_long: str
     description_short: str
-    use_cases: List[UseCaseModel]
-    references: List[ReferenceModel]
+    use_cases: list[UseCaseModel]
+    references: list[ReferenceModel]
     contact: UpdaterResultContactModel
     last_update: datetime
-    key_facts: List[str]
+    key_facts: list[str]
 
     def has_required_fields(self) -> bool:
         """

@@ -1,42 +1,50 @@
 db = db.getSiblingDB('mydb');
 
-
-
-//Insert a few URLs to blacklist
+/**
+ * BLACKLIST
+ */
 db.BlacklistDBModel.insertMany([
-  { url: "https://www.amazon.de"},
-  { url: "https://x.com"},
-  { url: "https://www.facebook.com"},
-  { url: "https://de-de.facebook.com"},
-  { url: "https://www.federalreserve.gov"}
+  { url: "https://www.amazon.de" },
+  { url: "https://x.com" },
+  { url: "https://www.facebook.com" },
+  { url: "https://de-de.facebook.com" },
+  { url: "https://www.federalreserve.gov" }
 ]);
 
-//Kupper IT GmbH example
-//Insert into ExtractorDBResult – valid (Kupper IT GmbH example)
+/**
+ * KUPPER IT GMBH
+ */
+db.PageDBModel.insertMany(
+  [{
+    _id: "kupper1",
+    url: "https://www.kupper-it.com/impressum",
+    date: new Date("2025-06-05T20:55:22"),
+    content: `Impressum - KUPPER IT GmbHKontaktSupportNewsletterNewsIT. innovativ. effizient. sicher.HomePortfolioCloud & RechenzentrumCloud ServicesRechenzentrumsbetriebvBox CloudspeicherVeeam Cloud ConnectInfrastrukturen & ProdukteIT-Infrastrukturl\u00f6sungenHard- und SoftwareDigitalisierungDigitalisierungsl\u00f6sungenDataMotive f\u00fcr Autoh\u00e4userDataMotive f\u00fcr AufbereiterHinweisgebersystemFastGate TestcenterFastGate EinlassmanagementIT-SicherheitIT Sicherheitsl\u00f6sungenIT-Security CheckNIS2-Gap-AnalyseNetzwerksicherheitMulti-Faktor-AuthentifizierungDatensicherheitSafer SecSoftware & L\u00f6sungenSoftwarel\u00f6sungenSoftwareentwicklungWebsolutionsDienstleistungen & SupportManaged ServicesDienstleistungenReferenzenUnternehmen\u00dcber KUPPERStandorteZertifizierungenPartnerEngagementKarriereHomeImpressumImpressumAnschriftKUPPER IT GmbHPrager Stra\u00dfe 1504103 LeipzigGesch\u00e4ftsf\u00fchrerDipl. - Ing. Andreas KupperKontaktTelefon:+49 341 305 36 0Telefax: +49 341 305 36 63E-Mail:info(at)kupper-it.comWeb:www.kupper-it.comHandelsregisterAmtsgericht LeipzigHRB 19970Umsatzsteuer-Ident.-Nr.DE 813 788 050Konzept, Design, UmsetzungKUPPER IT GmbHWebsolutionsHaftungshinweisTrotz sorgf\u00e4ltiger inhaltlicher Kontrolle \u00fcbernehmen wir keine Haftung f\u00fcr die Inhalte externer Links. F\u00fcr den Inhalt der verlinkten Seiten sind ausschlie\u00dflich deren Betreiber verantwortlich.BildnachweisDesigned by fullvector / FreepikDesigned by vectorpouch / FreepikDesigned by vvstudio / FreepikDesigned by rawpixel.com / FreepikDas Unternehmen KUPPER IT GmbH ist nicht bereit, an Streitbeilegungsverfahren bei der Schlichtungsstelle teilzunehmen.Zust\u00e4ndige Verbraucherschlichtungsstelle:Allgemeine Verbraucherschlichtungsstelle des Zentrums f\u00fcr Schlichtung e. V.Stra\u00dfburger Str. 877694 KehlTelefon: +49 7851 79579 40Telefax: +49 7851 79579 41Internet:www.verbraucher-schlichter.deE-Mail:mail(at)verbraucher-schlichter.de\u200b\u200b\u200b\u200b\u200b\u200b\u200bDiese Schlichtungsstelle ist eine \u201eAllgemeine Verbraucherschlichtungsstelle\u201c nach \u00a7 4 Absatz 2 Satz 2 VSBG.KontaktStandorteSupportPortfolioCloud & RechenzentrenIT-InfrastrukturenAnwendersoftwareService & Support\u00dcber KUPPER ITKarriereUnternehmenEngagementZertifizierungenNews & EventsNachrichtenVeranstaltungenNewsletter\u00a92025KUPPER IT GmbHWir sind zertifiziert nach:ISO 9001 | ISO 14001 | ISO 27001 | ISO 27018Folgen Sie uns:ImpressumDatenschutzCookie-Einstellungen anpassenRufen sie uns an:+49 341 305360Schreiben Sie uns:info@kupper-it.comSupport-Hotline (0,12 \u20ac/min):+49 180 577 5501`
+  },
+  {
+    _id: "kupper2",
+    url: "https://jobs.kupper-it.com/",
+    date: new Date("2025-06-05T20:55:22"),
+    content: `IT-Talente gesucht @ KUPPER ITJobsWir sind KupperWir als Arbeitgeber. Hier erfahrt ihr, was uns ausmachtund was wir f\u00fcr eine Arbeitskultur leben.VisionUnser BestrebenKulturKUPPER IT im KernBenefitsDavon profitieren alleEngagementWir \u00fcbernehmen gesellschaftliche VerantwortungDein EinstiegDu m\u00f6chtest gern zum#TeamKupperdazu geh\u00f6ren?Dann informiere dich hier, wie du Teil unseres Teams werden kannst.Dein EinstiegVon Sch\u00fcler*innen bis zu BerufserfahrenenEinstiegsbereicheTechnik, Vertrieb oder VerwaltungOnboardingSo startest du bei unsStandorteHier sind wir t\u00e4tigBlogIT-Talente aufgepasst!Wir suchen engagierte und kluge K\u00f6pfe, die gemeinsam mit unsdie digitale Welt voranbringenwollen. Wir von derKUPPER ITstreben eine Arbeitswelt ohne digitale Barrieren an, in der jeder Mensch zuverl\u00e4ssig, sicher und effizient seiner T\u00e4tigkeit nachgehen kann. F\u00fcr dieses Ziel geben wir t\u00e4glich alles und suchen daher aufgeschlossene Kollegen, die die gleiche Vision haben wie wir: eine IT, die verbindet und der Zukunft zugewandt ist.Unterst\u00fctze uns jetztin diesem Vorhaben undbewirb dichals IT-Systemingenieur, IT-Administrator oder Web-Entwickler im Team KUPPER.Wir freuen uns auf deine Bewerbung.Hier geht's zu den IT-JobsSchau direkt mal rein - virtueller B\u00fcrorundgangNeue Stellen bei Kupper ITOffene StellenBereichStandortPresales Engineer (w/m/d)Consulting / PreSalesLeipzigDetailsSolution Engineer (m/w/d) VMware by BroadcomSystems EngineeringLeipzig,DresdenDetailsIT-Vertrieb Au\u00dfendienst /Accountmanager (m/w/d)SalesG\u00f6rlitz,Chemnitz,Dresden,BerlinDetailsAlle StellenangeboteHands-on statt hands-offWir suchen IT-Talente, die ...... die \u00c4rmel hochkrempeln, Aufgaben angehen und dabei neue Wege beschreiten. Wir suchen nach IT-Frachkr\u00e4ften, die mit anpacken, gestalten, stets neugierig sind und nicht aufh\u00f6ren, Fragen zu stellen. Wir stehen f\u00fcr Hands-on- anstatt f\u00fcr Hands-off-Mentalit\u00e4t und \u00fcberzeugen durch Handlungen und nicht mit leerem Gerede. Du auch? Dannbewirb dich jetztund baue gemeinsam mit uns als Team etwasNeues und Innovativesauf.Unsere BenefitsAls angehendes beziehungsweise ausgebildetes IT-Talent hast du nur das Beste verdient, weshalb wir f\u00fcr dich an dieser Stelle die wichtigstenVorteile unserer IT-Jobszusammengetragen haben. Nat\u00fcrlich kommen noch ein einmaliger Teamspirit, interessante Aufgabenstellungen, eine Menge Gestaltungsspielr\u00e4umeund einePrise Humorhinzu. Der Job soll schlie\u00dflich auch Spa\u00df machen. Klicke dich jetzt durch unsere Benefits und \u00fcberzeuge dich selbst davon, dass es sich lohnt, ins Team KUPPER zu wechseln.JobticketWir unterst\u00fctzen dich bei deinem Arbeitsweg mit einem Jobticket. Je nach Standort und \u00d6PNV-Anbieter mit einem vollen Ticket oder einem Zuschuss.PersonalrabattDu brauchst ein neues Notebook oder\u00a0einen Drucker? Als Mitarbeiter*in kannst du\u00a0neue IT-Hardware aus unserem Sortiment zu verg\u00fcnstigten Konditionen einkaufen.Gute LageUnsere B\u00fcros liegen zentral und sind\u00a0sehr gut mit dem \u00f6ffentlichen\u00a0Personennahverkehr zu erreichen.29 Tage UrlaubUnser Anliegen ist es, dass unsere\u00a0Mitarbeiter*innen den Urlaub voll und ganz genie\u00dfen k\u00f6nnen.\u00a0Daher kommen auf die gesetzlichen 20 Tagen, neun weitere Tage hinzu!Free WiFiIn all unseren Niederlassungen k\u00f6nnen\u00a0unsere Kolleg*innen das WiFi f\u00fcr ihr privates Smartphone nutzen.VertrauensarbeitszeitKontrolle ist gut, Vertrauen ist besser!\u00a0Flexible Arbeitszeiten auf Vertrauensbasis, die zu deinen aktuellen Lebensumst\u00e4nden\u00a0passen.ImpressumDatenschutzCookie-Einstellungen anpassen\u00a92025KUPPER IT GmbH`
+  },
+  {
+    _id: "kupper3",
+    url: "https://www.kupper-it.com/newvs",
+    date: new Date("2025-06-05T20:55:22"),
+    content: `News - KUPPER IT GmbHKontaktSupportNewsletterNewsIT. innovativ. effizient. sicher.HomePortfolioCloud & RechenzentrumCloud ServicesRechenzentrumsbetriebvBox CloudspeicherVeeam Cloud ConnectInfrastrukturen & ProdukteIT-Infrastrukturl\u00f6sungenHard- und SoftwareDigitalisierungDigitalisierungsl\u00f6sungenDataMotive f\u00fcr Autoh\u00e4userDataMotive f\u00fcr AufbereiterHinweisgebersystemFastGate TestcenterFastGate EinlassmanagementIT-SicherheitIT Sicherheitsl\u00f6sungenIT-Security CheckNIS2-Gap-AnalyseNetzwerksicherheitMulti-Faktor-AuthentifizierungDatensicherheitSafer SecSoftware & L\u00f6sungenSoftwarel\u00f6sungenSoftwareentwicklungWebsolutionsDienstleistungen & SupportManaged ServicesDienstleistungenReferenzenUnternehmen\u00dcber KUPPERStandorteZertifizierungenPartnerEngagementKarriereHomeNewsKupper IT Champions-Talk: IT-Strategie & Spitzensport hautnah!IT-Wissen, starke Partner und ein spannendes Handballspiel - Ein Event, das begeistert und in Erinnerung bleibt!Mehr lesen19.05.2025VeranstaltungPowerfrauen in der IT: Ein Blick hinter die KulissenWir sind stolz darauf, so viele talentierte Frauen bei Kupper zu haben! In den kommenden Wochen werden wir einige Powerfrauen aus unserem Unternehmen\u2026Mehr lesen14.03.2025Der\u00a0IT-Express: Wissen auf SchienenAm 13. M\u00e4rz fand unser einzigartiges Event, der IT-Express, in Dresden statt und es war eine spannende Mischung aus Fachwissen, Networking und\u2026Mehr lesen13.03.2025VeranstaltungWatchGuard Apogee 2024 - Wir sind Partner of the YearWir waren vom 21. bis 23. Mai auf der WatchGuard Apogee in Amsterdam und wurden vor Ort mit dem \"Partner-of-the-Year-Award\" ausgezeichnet. Wir freuen\u2026Mehr lesen30.05.2024Webinar \"Voller Posteingang ad\u00e9\" zum Digitaltag 2024Kennen Sie das auch: Obwohl Sie Ihre E-Mails m\u00f6glichst gleich beantworten, weiterleiten oder l\u00f6schen und sich eine passende Ordnerstruktur angelegt\u2026Mehr lesen06.05.2024VeranstaltungDurchblick im Daten-Dschungel - NetApp Data Sense WebinarIn einer Zeit, in der Daten das neue Gold sind, wird deren Sicherheit und Verwaltung zum kritischen Erfolgsfaktor f\u00fcr Unternehmen aller Gr\u00f6\u00dfen. Unser\u2026Mehr lesen06.05.2024VeranstaltungRooftop Talk mit WatchGuard zum Thema SOCExperten teilen ihr Wissen, und zwar beim KUPPER IT Rooftop Talk. Gestern haben wir \u00fcber das Thema SOC gesprochen und zusammen mit unserem Partner\u2026Mehr lesen26.04.2024NeuigkeitenErster KUPPER IT Rooftop Talk zum Thema NIS-2Experten teilen ihr Wissen bei unserem neuen Netzwerk-Format, dem KUPPER IT Rooftop Talk. Heute ging es um das Thema NIS-2 und was Unternehmen beim\u2026Mehr lesen29.02.2024NeuigkeitenNetApp-Brunch am Flughafen Leipzig/ HalleZusammen mit unserem Kunden der Mitteldeutschen Flughafen AG sowie unserem Fokuspartner NetApp haben wir am Flughafen Leipzig/ Halle zum ersten Mal\u2026Mehr lesen28.11.2023Neuigkeiten123456KontaktStandorteSupportPortfolioCloud & RechenzentrenIT-InfrastrukturenAnwendersoftwareService & Support\u00dcber KUPPER ITKarriereUnternehmenEngagementZertifizierungenNews & EventsNachrichtenVeranstaltungenNewsletter\u00a92025KUPPER IT GmbHWir sind zertifiziert nach:ISO 9001 | ISO 14001 | ISO 27001 | ISO 27018Folgen Sie uns:ImpressumDatenschutzCookie-Einstellungen anpassenRufen sie uns an:+49 341 305360Schreiben Sie uns:info@kupper-it.comSupport-Hotline (0,12 \u20ac/min):+49 180 577 5501`
+  }]
+)
+
 db.ExtractorDBResult.insertOne({
   _id: "bc9e9a42-1a9e-45ff-8978-d50e64ed6693",
   tax_no: "DE813788050",
-  pages: [
-    {
-      url: "https://www.kupper-it.com/impressum",
-      date: new Date("2025-06-05T20:55:22"),
-      content: `Impressum - KUPPER IT GmbHKontaktSupportNewsletterNewsIT. innovativ. effizient. sicher.HomePortfolioCloud & RechenzentrumCloud ServicesRechenzentrumsbetriebvBox CloudspeicherVeeam Cloud ConnectInfrastrukturen & ProdukteIT-Infrastrukturl\u00f6sungenHard- und SoftwareDigitalisierungDigitalisierungsl\u00f6sungenDataMotive f\u00fcr Autoh\u00e4userDataMotive f\u00fcr AufbereiterHinweisgebersystemFastGate TestcenterFastGate EinlassmanagementIT-SicherheitIT Sicherheitsl\u00f6sungenIT-Security CheckNIS2-Gap-AnalyseNetzwerksicherheitMulti-Faktor-AuthentifizierungDatensicherheitSafer SecSoftware & L\u00f6sungenSoftwarel\u00f6sungenSoftwareentwicklungWebsolutionsDienstleistungen & SupportManaged ServicesDienstleistungenReferenzenUnternehmen\u00dcber KUPPERStandorteZertifizierungenPartnerEngagementKarriereHomeImpressumImpressumAnschriftKUPPER IT GmbHPrager Stra\u00dfe 1504103 LeipzigGesch\u00e4ftsf\u00fchrerDipl. - Ing. Andreas KupperKontaktTelefon:+49 341 305 36 0Telefax: +49 341 305 36 63E-Mail:info(at)kupper-it.comWeb:www.kupper-it.comHandelsregisterAmtsgericht LeipzigHRB 19970Umsatzsteuer-Ident.-Nr.DE 813 788 050Konzept, Design, UmsetzungKUPPER IT GmbHWebsolutionsHaftungshinweisTrotz sorgf\u00e4ltiger inhaltlicher Kontrolle \u00fcbernehmen wir keine Haftung f\u00fcr die Inhalte externer Links. F\u00fcr den Inhalt der verlinkten Seiten sind ausschlie\u00dflich deren Betreiber verantwortlich.BildnachweisDesigned by fullvector / FreepikDesigned by vectorpouch / FreepikDesigned by vvstudio / FreepikDesigned by rawpixel.com / FreepikDas Unternehmen KUPPER IT GmbH ist nicht bereit, an Streitbeilegungsverfahren bei der Schlichtungsstelle teilzunehmen.Zust\u00e4ndige Verbraucherschlichtungsstelle:Allgemeine Verbraucherschlichtungsstelle des Zentrums f\u00fcr Schlichtung e. V.Stra\u00dfburger Str. 877694 KehlTelefon: +49 7851 79579 40Telefax: +49 7851 79579 41Internet:www.verbraucher-schlichter.deE-Mail:mail(at)verbraucher-schlichter.de\u200b\u200b\u200b\u200b\u200b\u200b\u200bDiese Schlichtungsstelle ist eine \u201eAllgemeine Verbraucherschlichtungsstelle\u201c nach \u00a7 4 Absatz 2 Satz 2 VSBG.KontaktStandorteSupportPortfolioCloud & RechenzentrenIT-InfrastrukturenAnwendersoftwareService & Support\u00dcber KUPPER ITKarriereUnternehmenEngagementZertifizierungenNews & EventsNachrichtenVeranstaltungenNewsletter\u00a92025KUPPER IT GmbHWir sind zertifiziert nach:ISO 9001 | ISO 14001 | ISO 27001 | ISO 27018Folgen Sie uns:ImpressumDatenschutzCookie-Einstellungen anpassenRufen sie uns an:+49 341 305360Schreiben Sie uns:info@kupper-it.comSupport-Hotline (0,12 \u20ac/min):+49 180 577 5501`
-    },
-    {
-      url: "https://jobs.kupper-it.com/",
-      date: new Date("2025-06-05T20:55:22"),
-      content: `IT-Talente gesucht @ KUPPER ITJobsWir sind KupperWir als Arbeitgeber. Hier erfahrt ihr, was uns ausmachtund was wir f\u00fcr eine Arbeitskultur leben.VisionUnser BestrebenKulturKUPPER IT im KernBenefitsDavon profitieren alleEngagementWir \u00fcbernehmen gesellschaftliche VerantwortungDein EinstiegDu m\u00f6chtest gern zum#TeamKupperdazu geh\u00f6ren?Dann informiere dich hier, wie du Teil unseres Teams werden kannst.Dein EinstiegVon Sch\u00fcler*innen bis zu BerufserfahrenenEinstiegsbereicheTechnik, Vertrieb oder VerwaltungOnboardingSo startest du bei unsStandorteHier sind wir t\u00e4tigBlogIT-Talente aufgepasst!Wir suchen engagierte und kluge K\u00f6pfe, die gemeinsam mit unsdie digitale Welt voranbringenwollen. Wir von derKUPPER ITstreben eine Arbeitswelt ohne digitale Barrieren an, in der jeder Mensch zuverl\u00e4ssig, sicher und effizient seiner T\u00e4tigkeit nachgehen kann. F\u00fcr dieses Ziel geben wir t\u00e4glich alles und suchen daher aufgeschlossene Kollegen, die die gleiche Vision haben wie wir: eine IT, die verbindet und der Zukunft zugewandt ist.Unterst\u00fctze uns jetztin diesem Vorhaben undbewirb dichals IT-Systemingenieur, IT-Administrator oder Web-Entwickler im Team KUPPER.Wir freuen uns auf deine Bewerbung.Hier geht's zu den IT-JobsSchau direkt mal rein - virtueller B\u00fcrorundgangNeue Stellen bei Kupper ITOffene StellenBereichStandortPresales Engineer (w/m/d)Consulting / PreSalesLeipzigDetailsSolution Engineer (m/w/d) VMware by BroadcomSystems EngineeringLeipzig,DresdenDetailsIT-Vertrieb Au\u00dfendienst /Accountmanager (m/w/d)SalesG\u00f6rlitz,Chemnitz,Dresden,BerlinDetailsAlle StellenangeboteHands-on statt hands-offWir suchen IT-Talente, die ...... die \u00c4rmel hochkrempeln, Aufgaben angehen und dabei neue Wege beschreiten. Wir suchen nach IT-Frachkr\u00e4ften, die mit anpacken, gestalten, stets neugierig sind und nicht aufh\u00f6ren, Fragen zu stellen. Wir stehen f\u00fcr Hands-on- anstatt f\u00fcr Hands-off-Mentalit\u00e4t und \u00fcberzeugen durch Handlungen und nicht mit leerem Gerede. Du auch? Dannbewirb dich jetztund baue gemeinsam mit uns als Team etwasNeues und Innovativesauf.Unsere BenefitsAls angehendes beziehungsweise ausgebildetes IT-Talent hast du nur das Beste verdient, weshalb wir f\u00fcr dich an dieser Stelle die wichtigstenVorteile unserer IT-Jobszusammengetragen haben. Nat\u00fcrlich kommen noch ein einmaliger Teamspirit, interessante Aufgabenstellungen, eine Menge Gestaltungsspielr\u00e4umeund einePrise Humorhinzu. Der Job soll schlie\u00dflich auch Spa\u00df machen. Klicke dich jetzt durch unsere Benefits und \u00fcberzeuge dich selbst davon, dass es sich lohnt, ins Team KUPPER zu wechseln.JobticketWir unterst\u00fctzen dich bei deinem Arbeitsweg mit einem Jobticket. Je nach Standort und \u00d6PNV-Anbieter mit einem vollen Ticket oder einem Zuschuss.PersonalrabattDu brauchst ein neues Notebook oder\u00a0einen Drucker? Als Mitarbeiter*in kannst du\u00a0neue IT-Hardware aus unserem Sortiment zu verg\u00fcnstigten Konditionen einkaufen.Gute LageUnsere B\u00fcros liegen zentral und sind\u00a0sehr gut mit dem \u00f6ffentlichen\u00a0Personennahverkehr zu erreichen.29 Tage UrlaubUnser Anliegen ist es, dass unsere\u00a0Mitarbeiter*innen den Urlaub voll und ganz genie\u00dfen k\u00f6nnen.\u00a0Daher kommen auf die gesetzlichen 20 Tagen, neun weitere Tage hinzu!Free WiFiIn all unseren Niederlassungen k\u00f6nnen\u00a0unsere Kolleg*innen das WiFi f\u00fcr ihr privates Smartphone nutzen.VertrauensarbeitszeitKontrolle ist gut, Vertrauen ist besser!\u00a0Flexible Arbeitszeiten auf Vertrauensbasis, die zu deinen aktuellen Lebensumst\u00e4nden\u00a0passen.ImpressumDatenschutzCookie-Einstellungen anpassen\u00a92025KUPPER IT GmbH`
-    },
-    {
-      url: "https://www.kupper-it.com/news",
-      date: new Date("2025-06-05T20:55:22"),
-      content: `News - KUPPER IT GmbHKontaktSupportNewsletterNewsIT. innovativ. effizient. sicher.HomePortfolioCloud & RechenzentrumCloud ServicesRechenzentrumsbetriebvBox CloudspeicherVeeam Cloud ConnectInfrastrukturen & ProdukteIT-Infrastrukturl\u00f6sungenHard- und SoftwareDigitalisierungDigitalisierungsl\u00f6sungenDataMotive f\u00fcr Autoh\u00e4userDataMotive f\u00fcr AufbereiterHinweisgebersystemFastGate TestcenterFastGate EinlassmanagementIT-SicherheitIT Sicherheitsl\u00f6sungenIT-Security CheckNIS2-Gap-AnalyseNetzwerksicherheitMulti-Faktor-AuthentifizierungDatensicherheitSafer SecSoftware & L\u00f6sungenSoftwarel\u00f6sungenSoftwareentwicklungWebsolutionsDienstleistungen & SupportManaged ServicesDienstleistungenReferenzenUnternehmen\u00dcber KUPPERStandorteZertifizierungenPartnerEngagementKarriereHomeNewsKupper IT Champions-Talk: IT-Strategie & Spitzensport hautnah!IT-Wissen, starke Partner und ein spannendes Handballspiel - Ein Event, das begeistert und in Erinnerung bleibt!Mehr lesen19.05.2025VeranstaltungPowerfrauen in der IT: Ein Blick hinter die KulissenWir sind stolz darauf, so viele talentierte Frauen bei Kupper zu haben! In den kommenden Wochen werden wir einige Powerfrauen aus unserem Unternehmen\u2026Mehr lesen14.03.2025Der\u00a0IT-Express: Wissen auf SchienenAm 13. M\u00e4rz fand unser einzigartiges Event, der IT-Express, in Dresden statt und es war eine spannende Mischung aus Fachwissen, Networking und\u2026Mehr lesen13.03.2025VeranstaltungWatchGuard Apogee 2024 - Wir sind Partner of the YearWir waren vom 21. bis 23. Mai auf der WatchGuard Apogee in Amsterdam und wurden vor Ort mit dem \"Partner-of-the-Year-Award\" ausgezeichnet. Wir freuen\u2026Mehr lesen30.05.2024Webinar \"Voller Posteingang ad\u00e9\" zum Digitaltag 2024Kennen Sie das auch: Obwohl Sie Ihre E-Mails m\u00f6glichst gleich beantworten, weiterleiten oder l\u00f6schen und sich eine passende Ordnerstruktur angelegt\u2026Mehr lesen06.05.2024VeranstaltungDurchblick im Daten-Dschungel - NetApp Data Sense WebinarIn einer Zeit, in der Daten das neue Gold sind, wird deren Sicherheit und Verwaltung zum kritischen Erfolgsfaktor f\u00fcr Unternehmen aller Gr\u00f6\u00dfen. Unser\u2026Mehr lesen06.05.2024VeranstaltungRooftop Talk mit WatchGuard zum Thema SOCExperten teilen ihr Wissen, und zwar beim KUPPER IT Rooftop Talk. Gestern haben wir \u00fcber das Thema SOC gesprochen und zusammen mit unserem Partner\u2026Mehr lesen26.04.2024NeuigkeitenErster KUPPER IT Rooftop Talk zum Thema NIS-2Experten teilen ihr Wissen bei unserem neuen Netzwerk-Format, dem KUPPER IT Rooftop Talk. Heute ging es um das Thema NIS-2 und was Unternehmen beim\u2026Mehr lesen29.02.2024NeuigkeitenNetApp-Brunch am Flughafen Leipzig/ HalleZusammen mit unserem Kunden der Mitteldeutschen Flughafen AG sowie unserem Fokuspartner NetApp haben wir am Flughafen Leipzig/ Halle zum ersten Mal\u2026Mehr lesen28.11.2023Neuigkeiten123456KontaktStandorteSupportPortfolioCloud & RechenzentrenIT-InfrastrukturenAnwendersoftwareService & Support\u00dcber KUPPER ITKarriereUnternehmenEngagementZertifizierungenNews & EventsNachrichtenVeranstaltungenNewsletter\u00a92025KUPPER IT GmbHWir sind zertifiziert nach:ISO 9001 | ISO 14001 | ISO 27001 | ISO 27018Folgen Sie uns:ImpressumDatenschutzCookie-Einstellungen anpassenRufen sie uns an:+49 341 305360Schreiben Sie uns:info@kupper-it.comSupport-Hotline (0,12 \u20ac/min):+49 180 577 5501`
-    }
+  pageIds: [
+    "kupper1",
+    "kupper2",
+    "kupper3",
   ]
 });
 
-
-//Insert into CompanyDBModel – valid (Kupper IT GmbH example)
 db.CompanyDBModel.insertOne({
   _id: "bc9e9a42-1a9e-45ff-8978-d50e64ed6693",
   tax_no: "DE813788050",
@@ -72,14 +80,14 @@ db.CompanyDBModel.insertOne({
   contact: {
     contact_partner: "Dipl. - Ing. Andreas Kupper",
     street: "Prager Straße",
-    no: "15", 
+    no: "15",
     zip: "04103",
     city: "Leipzig",
     phone: "+49341305360",
     email: "info@kupper-it.com",
     coordinates: {
-                "lat": 51.3341,
-                "lon": 12.3937
+      "lat": 51.3341,
+      "lon": 12.3937
     }
   },
   last_update: new Date("2025-07-17T13:03:32"),
@@ -96,7 +104,6 @@ db.CompanyDBModel.insertOne({
   ]
 });
 
-//Insert into CompanyOverviewDBModel – valid (Kupper IT GmbH example)
 db.CompanyOverviewDBModel.insertOne({
   _id: "bc9e9a42-1a9e-45ff-8978-d50e64ed6693",
   logo: "https://www.kupper-it.com/typo3conf/ext/kp_website_kp/Resources/Public/img/logoKPinvert.svg",
@@ -108,8 +115,8 @@ db.CompanyOverviewDBModel.insertOne({
     zip: "04103",
     city: "Leipzig",
     coordinates: {
-                "lat": 51.3341,
-                "lon": 12.3937
+      "lat": 51.3341,
+      "lon": 12.3937
     }
   },
   tags: [
@@ -121,16 +128,15 @@ db.CompanyOverviewDBModel.insertOne({
   ]
 });
 
-//E-dox example
-//Insert into ExtractorDBResult – valid (E-dox example)
-db.ExtractorDBResult.insertOne({
-  _id: "96ee7900-c1a0-48d0-a2aa-301c50ce0aff",
-  tax_no: "DE223921079",
-  pages: [
-    {
-      url: "https://www.e-dox.ag/",
-      date: new Date("2025-06-05T20:18:49"),
-      content: `WIR LÖSEN DEN KNOTEN IN DEINEN BETRIEBLICHEN ABLÄUFEN IN 3 MONATEN
+/**
+ * E-DOX AG
+ */
+db.PageDBModel.insertMany(
+  [{
+    _id: "edox1",
+    url: "https://www.e-dox.ag/",
+    date: new Date("2025-06-05T20:18:49"),
+    content: `WIR LÖSEN DEN KNOTEN IN DEINEN BETRIEBLICHEN ABLÄUFEN IN 3 MONATEN
 
 KI & DIGITALISIERUNG VERSPRECHEN, BETRIEBLICHE ABLÄUFE ZU VEREINFACHEN. VIELE UNTERNEHMEN SCHEITERN JEDOCH AN DER KOMPLEXITÄT DIESER AUFGABE.
 
@@ -231,11 +237,12 @@ Neue Funktionen bei M-Files: Desktop-Kollaboration für eine bessere Zusammenarb
 Aktuelle digitale Trends und die Rolle der KI
 
 Im Jahr 2017 haben wir einen Blick auf die kommenden fünf Jahre der digitalen Technologie-Trends geworfen. Heute, im Jahr 2025, ist es an der Zeit, erneut in die Zukunft zu schauen und die aktuellen Entwicklungen [...]`
-    },
-    {
-      url: "https://www.e-dox.ag/blog/",
-      date: new Date("2025-06-05T20:18:49"),
-      content: `
+  },
+  {
+    _id: "edox2",
+    url: "https://www.e-dox.ag/blog/",
+    date: new Date("2025-06-05T20:18:49"),
+    content: `
 Blog
 Neuigkeiten, Tipps, Tricks, Drucken, Optimieren, hybrides Arbeiten, IT-Sicherheit und Xerox auf dem Blog der e-dox AG
 
@@ -316,11 +323,12 @@ Februar 10, 2025|News
 
 Die digitale Arbeitswelt entwickelt sich rasant weiter und prägt maßgeblich die Art und Weise, wie wir arbeiten. Im Arbeitsweltalltag gestalten wir unsere Arbeitswelt und die unserer Kunden. Mit Neugier und Interesse haben wir unseren Finger auf dem Puls. Im Jahr [...]
 Read More`
-    },
-    {
-      url: "https://www.e-dox.ag/impressum/",
-      date: new Date("2025-06-05T20:18:49"),
-      content: `e-dox AG
+  },
+  {
+    _id: "edox3",
+    url: "https://www.e-dox.ag/impressum/",
+    date: new Date("2025-06-05T20:18:49"),
+    content: `e-dox AG
  Maximilianallee 2
  04129 Leipzig
 Telefon: 0341 – 3034 59 0
@@ -363,11 +371,12 @@ e-dox AG
 Maximilianallee 2
 04129 Leipzig
 Tel: 0341 30 34 59 0`
-    },
-    {
-      url: "https://www.e-dox.ag/unternehmen/",
-      date: new Date("2025-06-05T20:18:49"),
-      content: `Wir glauben, dass der richtige Einsatz von digitaler Technologie und agilen Methoden die Arbeitswelt so gestalten kann, dass Menschen wirksamer und zufriedener ihre tägliche Arbeit erledigen können. Gemeinsam digitale Arbeitswelten gestalten.        
+  },
+  {
+    _id: "edox4",
+    url: "https://www.e-dox.ag/unternehmen/",
+    date: new Date("2025-06-05T20:18:49"),
+    content: `Wir glauben, dass der richtige Einsatz von digitaler Technologie und agilen Methoden die Arbeitswelt so gestalten kann, dass Menschen wirksamer und zufriedener ihre tägliche Arbeit erledigen können. Gemeinsam digitale Arbeitswelten gestalten.        
 Wie machen wir das?     
 
 Zuhören   
@@ -387,29 +396,40 @@ Kundenservice MPS
 Mail: susanne.krajan(at)e-dox.ag
 Tel: 0341 30 34 59 12
 `
-    },
-    {
-      url: "https://www.e-dox.ag/leistungen/knoten-loesen-gefoerdert/",
-      date: new Date("2025-06-05T20:18:49"),
-      content: `WIR LÖSEN DEN KNOTEN IN DEINEN BETRIEBLICHEN ABLÄUFEN IN 3 MONATEN
+  },
+  {
+    _id: "edox5",
+    url: "https://www.e-dox.ag/leistungen/knoten-loesen-gefoerdert/",
+    date: new Date("2025-06-05T20:18:49"),
+    content: `WIR LÖSEN DEN KNOTEN IN DEINEN BETRIEBLICHEN ABLÄUFEN IN 3 MONATEN
   KI &amp; DIGITALISIERUNG VERSPRECHEN, BETRIEBLICHE ABLÄUFE ZU VEREINFACHEN. VIELE UNTERNEHMEN SCHEITERN JEDOCH AN DER KOMPLEXITÄT DIESER AUFGABE.
   WIR FÜHREN UNTERNEHMEN DURCH DEN WANDEL &#8211; INKLUSIVE DER UMSETZUNG.
 
   Staatliche Förderung für kleine und mittlere Unternehmen. Sprecht gerne mit den Firmen, denen wir schon geholfen haben:
   „Dank der Digitalisierung unserer Projektakten durch die e-dox AG haben wir jetzt schnellen und einfachen Zugriff auf alle wichtigen Brandschutzpläne. Die Ablage ist nicht nur GoBD-konform, sondern spart uns auch viel Zeit im täglichen Geschäft.“
   Brandschutzbüro Jürgen Hahn GmbH`
-    }
+  }]
+)
+
+db.ExtractorDBResult.insertOne({
+  _id: "96ee7900-c1a0-48d0-a2aa-301c50ce0aff",
+  tax_no: "DE223921079",
+  pageIds: [
+    "edox1",
+    "edox2",
+    "edox3",
+    "edox4",
+    "edox5",
   ]
 });
 
-//Insert into CompanyDBModel – valid (E-dox example)
 db.CompanyDBModel.insertOne({
   _id: "96ee7900-c1a0-48d0-a2aa-301c50ce0aff",
   tax_no: "DE223921079",
   urls: {
-      main: "https://www.e-dox.ag/",
-      career: "https://example.com/",
-      news: "https://www.e-dox.ag/blog/"
+    main: "https://www.e-dox.ag/",
+    career: "https://example.com/",
+    news: "https://www.e-dox.ag/blog/"
   },
   logo: "https://www.e-dox.ag/wp-content/uploads/2021/06/edoxLogo-e1601976916270.png",
   name: "e-dox AG",
@@ -449,8 +469,8 @@ db.CompanyDBModel.insertOne({
     phone: "03413034590",
     email: "leipzig@e-dox.ag",
     coordinates: {
-                "lat": 51.3651,
-                "lon": 12.3994
+      "lat": 51.3651,
+      "lon": 12.3994
     }
   },
   last_update: new Date("2025-07-17T13:03:32"),
@@ -462,7 +482,6 @@ db.CompanyDBModel.insertOne({
   ]
 });
 
-//Insert into CompanyOverviewDBModel – valid (E-dox example)
 db.CompanyOverviewDBModel.insertOne({
   _id: "96ee7900-c1a0-48d0-a2aa-301c50ce0aff",
   logo: "https://www.e-dox.ag/wp-content/uploads/2021/06/edoxLogo-e1601976916270.png",
@@ -474,8 +493,8 @@ db.CompanyOverviewDBModel.insertOne({
     zip: "04129",
     city: "Leipzig",
     coordinates: {
-                "lat": 51.3651,
-                "lon": 12.3994
+      "lat": 51.3651,
+      "lon": 12.3994
     }
   },
   tags: [
@@ -487,16 +506,15 @@ db.CompanyOverviewDBModel.insertOne({
   ]
 });
 
-//Sedenius Engineering GmbH example
-//Insert into ExtractorDBResult – valid (Sedenius Engineering GmbH example)
-db.ExtractorDBResult.insertOne({
-  _id: "6e4434d0-4204-4a8b-a057-1184d3b4d65a",
-  tax_no: "DE284267948",
-  pages: [
-    {
-      url: "https://sedenius.com/",
-      date: new Date("2025-06-05T20:38:32"),
-      content: `Lösungen die verbinden.
+/**
+ * SEDENIUS ENGINEERING GMBH
+ */
+db.PageDBModel.insertMany([
+  {
+    _id: "sedenius1",
+    url: "https://sedenius.com/",
+    date: new Date("2025-06-05T20:38:32"),
+    content: `Lösungen die verbinden.
 
 Ihr Partner für
 intelligente Systemintegration und datengetriebene Lösungen
@@ -649,11 +667,12 @@ Kontaktieren Sie uns noch heute, um Ihre Ideen zu besprechen, einen Beratungster
 +49 341 602478-90
 info@sedenius.com
 04159 Leipzig, Bitterfelderstraße 7-9`
-    },
-    {
-      url: "https://sedenius.com/index.php/dashboards/",
-      date: new Date("2025-06-05T20:38:32"),
-      content: `Dashboards
+  },
+  {
+    _id: "sedenius2",
+    url: "https://sedenius.com/index.php/dashboards/",
+    date: new Date("2025-06-05T20:38:32"),
+    content: `Dashboards
 Dashboards
 Daten im Blick behalten, Entscheidungen optimieren
 
@@ -704,11 +723,12 @@ Kontaktieren Sie uns noch heute, um Ihre Ideen zu besprechen, einen Beratungster
 +49 341 602478-90
 info@sedenius.com
 04159 Leipzig, Bitterfelderstraße 7-9`
-    },
-    {
-      url: "https://sedenius.com/index.php/imprint/",
-      date: new Date("2025-06-05T20:38:32"),
-      content: `Imprint
+  },
+  {
+    _id: "sedenius3",
+    url: "https://sedenius.com/index.php/imprint/",
+    date: new Date("2025-06-05T20:38:32"),
+    content: `Imprint
 Responsible for the content of these pages:
 
 Sedenius Engineering GmbH
@@ -748,11 +768,12 @@ Legal validity of this exclusion of liability:
 
 This disclaimer is to be regarded as part of the internet publication which you were referred from. If sections or individual terms of this statement are not legal or correct, the content or validity of the other parts remains uninfluenced by this fact.`
 
-    },
-    {
-      url: "https://sedenius.com/index.php/privacy-policy/",
-      date: new Date("2025-06-05T20:38:32"),
-      content: `Data Protection Policy
+  },
+  {
+    _id: "sedenius4",
+    url: "https://sedenius.com/index.php/privacy-policy/",
+    date: new Date("2025-06-05T20:38:32"),
+    content: `Data Protection Policy
 
 Thank you very much for your interest in our company. On this page you will find information about the handling of your personal data when you visit our website. In order to provide the functions and services of our website, it is necessary for us to collect personal data about you. Below we explain what information we collect about you, what it is necessary to do so for, and what rights you have with respect to your information. 
 
@@ -859,9 +880,10 @@ https://www.google.com/policies/privacy
 You may refuse the use of cookies by selecting the appropriate settings on your browser, however please note that if you do this you may not be able to use the full functionality of this website. You can also prevent Google from collecting the data generated by the cookie and related to your use of the website (including your IP address) and Google from processing this data by downloading`
   },
   {
-      url: "https://sedenius.com/index.php/sedenius-110-rc-model-car/",
-      date: new Date("2025-06-05T20:38:32"),
-      content: `Sedenius 1:10 RC Model Car
+    _id: "sedenius5",
+    url: "https://sedenius.com/index.php/sedenius-110-rc-model-car/",
+    date: new Date("2025-06-05T20:38:32"),
+    content: `Sedenius 1:10 RC Model Car
 Die perfekte Entwicklungsplattform für Forschung und Lehre
 Sedenius RC Model Car Platform
 
@@ -906,11 +928,12 @@ Kontaktieren Sie uns noch heute, um mehr über das Sedenius 1:10 RC Model Car zu
 
 E-Mail: sales@sedenius.com
 Treten Sie mit Uns in Kontakt `
-    },
-    {
-      url: "https://sedenius.com/index.php/can-gateway-industrie-prototyp/",
-      date: new Date("2025-06-05T20:38:32"),
-      content: `CAN-Gateway (Industrie) Prototyp
+  },
+  {
+    _id: "sedenius6",
+    url: "https://sedenius.com/index.php/can-gateway-industrie-prototyp/",
+    date: new Date("2025-06-05T20:38:32"),
+    content: `CAN-Gateway (Industrie) Prototyp
 Verbindung und Optimierung von CAN-Netzwerken
 CAN-Gateway (Industrie)
 
@@ -970,11 +993,12 @@ Kontaktieren Sie uns noch heute, um mehr über das Projekt und die Einsatzgebiet
 
 E-Mail: sales@sedenius.com
 Treten Sie mit Uns in Kontakt`
-    },
-    {
-      url: "https://sedenius.com/index.php/automated-bus-shuttle-in-leipzig/",
-      date: new Date("2025-06-05T20:38:32"),
-      content: `Automated Bus Shuttle in Leipzig
+  },
+  {
+    _id: "sedenius7",
+    url: "https://sedenius.com/index.php/automated-bus-shuttle-in-leipzig/",
+    date: new Date("2025-06-05T20:38:32"),
+    content: `Automated Bus Shuttle in Leipzig
 ABSOLUT – Automated Bus Shuttle in Leipzig
 ABSOLUT – Automated Bus Shuttle in Leipzig
 
@@ -1024,11 +1048,12 @@ Kontakt
 +49 341 602478-90
 info@sedenius.com
 04159 Leipzig, Bitterfelderstraße 7-9 `
-    },
-    {
-      url: "https://sedenius.com/index.php/absolut-2-shuttle-bus-mit-teleoperation/",
-      date: new Date("2025-06-05T20:38:32"),
-      content: `ABSOLUT 2 – Shuttle Bus mit Teleoperation
+  },
+  {
+    _id: "sedenius8",
+    url: "https://sedenius.com/index.php/absolut-2-shuttle-bus-mit-teleoperation/",
+    date: new Date("2025-06-05T20:38:32"),
+    content: `ABSOLUT 2 – Shuttle Bus mit Teleoperation
 ABSOLUT 2 – Bus Shuttle with Teleoperation
 
 The follow-up project builds on the experiences and results of the previous project ABSOLUT and focuses on the central challenge of replacing the safety driver in the vehicle with a stationary Technical Supervisor (TS) – also known as Teleoperator – in a control center in accordance with the requirements of the Autonomous Driving Law (GAF). The main goal is to provide the necessary infrastructure for remote vehicle access while realizing the necessary interfaces between the various system components (including vehicle, control center, infrastructure).
@@ -1063,11 +1088,12 @@ Kontakt
 +49 341 602478-90
 info@sedenius.com
 04159 Leipzig, Bitterfelderstraße 7-9`
-    },
-    {
-      url: "https://sedenius.com/index.php/autonome-transportfahrzeuge-in-der-mikrologistik/",
-      date: new Date("2025-06-05T20:38:32"),
-      content: `Autonomous Transport Vehicles in Micro-Logistics
+  },
+  {
+    _id: "sedenius9",
+    url: "https://sedenius.com/index.php/autonome-transportfahrzeuge-in-der-mikrologistik/",
+    date: new Date("2025-06-05T20:38:32"),
+    content: `Autonomous Transport Vehicles in Micro-Logistics
 MoVMi (Modeling of Urban Traffic Volume as Data Basis for Micro/City-Logistics and Autonomous Transportation)
 
 What role will autonomous transport vehicles play in city logistics? The increasing challenges in parcel delivery, accompanied by rising personnel and energy costs, demand innovative solutions. Autonomous delivery and transport vehicles are considered a promising answer. Although research is already underway on specific solutions, the question remains open as to how many vehicles with what specifications are needed to meet the demand for delivery services in real traffic environments. Similarly unclear is the effective placement of micro-hubs (depots) as delivery bases.
@@ -1107,11 +1133,12 @@ Kontakt
 +49 341 602478-90
 info@sedenius.com
 04159 Leipzig, Bitterfelderstraße 7-9`
-    },
-    {
-      url: "https://sedenius.com/index.php/adam-automous-air-navigation-with-3d-maps/",
-      date: new Date("2025-06-05T20:38:32"),
-      content: `ADAM Automous Air Navigation with 3D Maps
+  },
+  {
+    _id: "sedenius10",
+    url: "https://sedenius.com/index.php/adam-automous-air-navigation-with-3d-maps/",
+    date: new Date("2025-06-05T20:38:32"),
+    content: `ADAM Automous Air Navigation with 3D Maps
 ADAM (Advanced Airspace Mapping) – Autonomous Air Navigation with 3D Maps
 
 The ADAM project develops innovative 3D Maps that will enhance the safety and planning of drones and autonomous aircraft in lower airspace. These maps are intended to be available as a useful service in the aviation sector in the future. Furthermore, they can be used for establishing digital test fields and virtual environments for testing purposes.
@@ -1151,20 +1178,35 @@ Kontakt
 
 +49 341 602478-90
 info@sedenius.com
-04159 Leipzig, Bitterfelderstraße 7-9` 
-    }
-   ]
+04159 Leipzig, Bitterfelderstraße 7-9`
+  }
+])
+
+db.ExtractorDBResult.insertOne({
+  _id: "6e4434d0-4204-4a8b-a057-1184d3b4d65a",
+  tax_no: "DE284267948",
+  pageIds: [
+    "sedenius1",
+    "sedenius2",
+    "sedenius3",
+    "sedenius4",
+    "sedenius5",
+    "sedenius6",
+    "sedenius7",
+    "sedenius8",
+    "sedenius9",
+    "sedenius10",
+  ]
 });
 
-//Insert into CompanyDBModel - valid (Sedenius Engineering GmbH example)
 db.CompanyDBModel.insertOne({
   _id: "6e4434d0-4204-4a8b-a057-1184d3b4d65a",
   tax_no: "DE284267948",
-  urls:{
-      main: "https://sedenius.com/",
-      career: "https://sedenius.com/index.php/karriere/",
-      news: "https://example.com/"
-    },
+  urls: {
+    main: "https://sedenius.com/",
+    career: "https://sedenius.com/index.php/karriere/",
+    news: "https://example.com/"
+  },
   logo: "https://sedenius.com/wp-content/uploads/2025/01/Sednius_Black_Bg@4x.png",
   name: "Sedenius Engineering GmbH",
   tags: [
@@ -1194,8 +1236,8 @@ db.CompanyDBModel.insertOne({
     phone: "+4934160247890",
     email: "info@sedenius.com",
     coordinates: {
-                "lat": 51.3577,
-                "lon": 12.3902
+      "lat": 51.3577,
+      "lon": 12.3902
     }
   },
   last_update: new Date("2025-07-17T13:03:32"),
@@ -1210,7 +1252,6 @@ db.CompanyDBModel.insertOne({
   ]
 });
 
-//Insert into CompanyOverviewDBModel - valid (Sedenius Engineering GmbH example)
 db.CompanyOverviewDBModel.insertOne({
   _id: "6e4434d0-4204-4a8b-a057-1184d3b4d65a",
   logo: "https://sedenius.com/wp-content/uploads/2025/01/Sednius_Black_Bg@4x.png",
@@ -1222,8 +1263,8 @@ db.CompanyOverviewDBModel.insertOne({
     zip: "04129",
     city: "Leipzig",
     coordinates: {
-                "lat": 51.3577,
-                "lon": 12.3899
+      "lat": 51.3577,
+      "lon": 12.3899
     }
   },
   tags: [

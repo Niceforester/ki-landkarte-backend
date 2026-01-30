@@ -5,11 +5,11 @@ import mongomock
 from fastapi.testclient import TestClient
 
 from app.main_das import app
-from app.services.mongo import DatabaseManager, remove_dollars_from_params
+from app.services.mongo import DatabaseManager
 from app.shared.data.company_db_model import CompanyDBModel, ContactDBModel
 from app.shared.data.company_overview_db_model import CompanyOverviewDBModel, Location
-from app.shared.data.extractor_page import ExtractorPage
 from app.shared.data.extractor_result import ExtractorResult
+from app.shared.data.page import Page
 from app.shared.data.shared_models import (
     CoordinatesModel,
     ReferenceModel,
@@ -58,7 +58,7 @@ mock_extractor_result = ExtractorResult(
     cid="result_001",
     tax_no="123456789",
     pages=[
-        ExtractorPage(
+        Page(
             url="https://example.com/page1",
             date=datetime(2024, 1, 1, 12, 0, 0),
             content="<html><body>Sample page content here...</body></html>",
@@ -98,7 +98,7 @@ class TestMongo:
         self.db._instance.mydb = mock_db
 
         self.db.insert_company_db_model(mock_company_db_model)
-        self.db.insert_extractor_db_result(mock_extractor_result)
+        self.db.insert_extractor_result_db_model(mock_extractor_result)
         self.db.insert_company_overview_db_model(mock_company_overview)
 
     def test_connection(self) -> None:
@@ -130,7 +130,7 @@ class TestMongo:
         """
         Testing mongodb read from tax no
         """
-        result = db.read_extractor_db_result_from_tax_no("123456789")
+        result = db.read_extractor_result_from_tax_no("123456789")
         assert isinstance(result, ExtractorResult), "Not a ExtractorResult"
         assert result.tax_no == "123456789", "Wrong tax no"
 
@@ -169,7 +169,7 @@ class TestMongo:
         db.insert_company_db_model(mock_company_db_model)
         test_company_db = db.read_company_db_model_from_cid("company_001")
         assert test_company_db is not None, "Update failed"
-        test_company_db.cid = "company_69"
+        test_company_db.tax_no = "tax_no_new"
         success, _ = db.update_company_db_model(test_company_db)
         assert success is True, "Update failed"
         assert db.read_company_db_model_from_cid(test_company_db.cid) is not None, (
@@ -198,7 +198,7 @@ class TestMongo:
         """
         Ensures '$' is removed from DBM parameters (tax_no) before querying.
         """
-        result = db.read_extractor_db_result_from_tax_no("123$456789")
+        result = db.read_extractor_result_from_tax_no("123$456789")
         assert isinstance(result, ExtractorResult), "Not a ExtractorResult"
         assert result.tax_no == "123456789", "Wrong tax no after sanitizing"
 
@@ -237,44 +237,3 @@ class TestMongo:
         updated = db.read_company_db_model_from_cid("company_001")
         assert updated is not None, "Updated company not found"
         assert "$" not in updated.description_short, "Dollar not removed on update"
-
-    def test_remove_dollars_from_params_removes_dict_keys_recursively(self) -> None:
-        """
-        Ensures helper removes '$' from dict keys and nested structures (important for Mongo operator-style injection).
-        """
-        payload = {
-            "$or": [
-                {"na$me": {"$ne": "x"}},
-                {"desc$ription": {"$regex": "a$b", "$options": "i"}},
-            ],
-            "plain$": "va$lue",
-        }
-
-        sanitized = remove_dollars_from_params(payload)
-
-        # top-level key
-        assert "$or" not in sanitized, "Dollar not removed from top-level dict key"
-        assert "or" in sanitized, "Sanitized top-level dict key missing"
-
-        # nested keys
-        assert "name" in sanitized["or"][0], "Dollar not removed from nested dict key"
-        assert "description" in sanitized["or"][1], (
-            "Dollar not removed from nested dict key"
-        )
-
-        # operator keys should be stripped too
-        assert "ne" in sanitized["or"][0]["name"], (
-            "Dollar not removed from nested operator key"
-        )
-        assert "regex" in sanitized["or"][1]["description"], (
-            "Dollar not removed from nested operator key"
-        )
-        assert "options" in sanitized["or"][1]["description"], (
-            "Dollar not removed from nested operator key"
-        )
-
-        # values
-        assert sanitized["plain"] == "value", "Dollar not removed from string value"
-        assert sanitized["or"][1]["description"]["regex"] == "ab", (
-            "Dollar not removed from nested string value"
-        )

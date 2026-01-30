@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import List
 
 from pydantic import BaseModel
 
@@ -12,16 +11,16 @@ class CompanyDetails(BaseModel):
     name: str
     logo: str
     urls: UrlsModel
-    tags: List[str]
+    tags: list[str]
     description: str
-    use_cases: List[UseCaseModel]
-    references: List[ReferenceModel]
+    use_cases: list[UseCaseModel]
+    references: list[ReferenceModel]
     contact: ContactDBModel
     last_update: datetime
-    key_facts: List[str]
+    key_facts: list[str]
 
     @classmethod
-    def from_db_model(self, db_model: CompanyDBModel) -> "CompanyDetails":
+    def from_db_model(cls, db_model: CompanyDBModel) -> "CompanyDetails":
         """
         Convert a CompanyDBModel to a CompanyDetails model.
         :param db_model: The CompanyDBModel instance

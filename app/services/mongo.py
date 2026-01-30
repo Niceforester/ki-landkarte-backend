@@ -1,114 +1,67 @@
 import logging
 import os
-import re
 from enum import Enum
-from typing import Any, Dict, List, Union
+from typing import Any, TypeVar, cast
 
 import pymongo
 from bson import ObjectId
+from pymongo.collection import Collection
 from pymongo.database import Database
 from pymongo.errors import DuplicateKeyError
+from pymongo.results import (
+    DeleteResult,
+    InsertManyResult,
+    InsertOneResult,
+)
 
 from app.shared.data.blacklist_db_model import BlacklistDBModel
 from app.shared.data.company_db_model import CompanyDBModel
-from app.shared.data.company_details_model import CompanyDetails
 from app.shared.data.company_overview_db_model import CompanyOverviewDBModel
-from app.shared.data.crawl_result import CrawlResult
-from app.shared.data.extractor_result import ExtractorResult
-
-"""
-# type: ignore[return-value] because Union type is irrelevant
-"""
+from app.shared.data.crawl_result import CrawlResult, CrawlResultDBModel
+from app.shared.data.extractor_result import ExtractorResult, ExtractorResultDBModel
+from app.shared.data.page import Page
 
 MONGO_USERNAME = os.getenv("MONGO_USERNAME", "root")
 MONGO_PASSWORD = os.getenv("MONGO_PASSWORD", "example")
 MONGO_HOST = os.getenv("MONGO_HOST", "localhost")
-MONGO_URL = f"mongodb://{MONGO_USERNAME}:{MONGO_PASSWORD}@{MONGO_HOST}:27017/mydb?authSource=admin"
+MONGO_URL = (
+    f"mongodb://{MONGO_USERNAME}:{MONGO_PASSWORD}@{MONGO_HOST}:27017/?authSource=admin"
+)
+MONGO_DB_NAME = os.getenv("MONGO_DB_NAME", "mydb")
+
+
+DBModel = TypeVar(
+    "DBModel",
+    CompanyDBModel,
+    CompanyOverviewDBModel,
+    BlacklistDBModel,
+    Page,
+    CrawlResultDBModel,
+    ExtractorResultDBModel,
+)
 
 
 class Collections(Enum):
     """
-    All the collections supported by MongoDB
+    All the collections supported by MongoDB.
     """
 
-    ExtractorDBResult = "ExtractorDBResult"
+    ExtractorResultDBModel = "ExtractorResultDBModel"
     CompanyOverviewDBModel = "CompanyOverviewDBModel"
     CompanyDBModel = "CompanyDBModel"
     CrawlResultDBModel = "CrawlResultDBModel"
     BlacklistDBModel = "BlacklistDBModel"
+    PageDBModel = "PageDBModel"
 
 
-def _parse_json_to_basemodel(
-    document: dict, collection: Collections
-) -> (
-    CompanyDBModel
-    | CompanyOverviewDBModel
-    | ExtractorResult
-    | CrawlResult
-    | BlacklistDBModel
-):
-    """
-    Converts a JSON document to an ExtractorResult or CompanyModel or CompanyOverviewModel
-    :param document: A Json document
-    :param collection: The collection to convert to
-    :return: ExtractorResult or CompanyModel or CompanyOverviewModel or CrawlResult or BlacklistDBModel
-    """
-    if collection == Collections.CrawlResultDBModel:
-        document.pop("_id", None)
-
-    if "_id" in document:
-        document["cid"] = str(document.pop("_id"))
-
-    match collection.value.__str__():
-        case "ExtractorDBResult":
-            return ExtractorResult(**document)
-        case "CompanyOverviewDBModel":
-            return CompanyOverviewDBModel(**document)
-        case "CompanyDBModel":
-            return CompanyDBModel(**document)
-        case "CrawlResultDBModel":
-            return CrawlResult(**document)
-        case "BlacklistDBModel":
-            return BlacklistDBModel(**document)
-    logging.error("Invalid collection")
-    raise ValueError("Invalid collection")
-
-
-def build_search_query(query_value: str) -> Dict[str, Any]:
-    """
-    Creates the Search query for MongoDB
-    :param query_value: The query value to build
-    :return: Search query
-    """
-    regex_clause = {"$regex": query_value, "$options": "i"}
-
-    return {
-        "$or": [
-            {"description_long": regex_clause},
-            {"description_short": regex_clause},
-            {"name": regex_clause},
-            {"key_facts": {"$elemMatch": regex_clause}},
-            {"use_cases": {"$elemMatch": {"title": regex_clause}}},
-            {"use_cases": {"$elemMatch": {"description": regex_clause}}},
-            {"tags": {"$elemMatch": regex_clause}},
-            {"contact.contact_partner": regex_clause},
-            {"contact.street": regex_clause},
-            {"contact.zip": regex_clause},
-            {"contact.city": regex_clause},
-        ]
-    }
-
-
-def _parse_basemodel_to_dbmodel(document: dict) -> dict:
-    """
-    Converts a BaseModel document to MongoDB document
-    :param document: dict of a BaseModel document
-    :return: dict of MongoDB document
-    """
-    if "cid" in document:
-        document["_id"] = str(document.pop("cid"))
-
-    return document
+COLLECTION_MODEL_MAP: dict[Collections, type] = {
+    Collections.CompanyDBModel: CompanyDBModel,
+    Collections.CompanyOverviewDBModel: CompanyOverviewDBModel,
+    Collections.BlacklistDBModel: BlacklistDBModel,
+    Collections.PageDBModel: Page,
+    Collections.CrawlResultDBModel: CrawlResultDBModel,
+    Collections.ExtractorResultDBModel: ExtractorResultDBModel,
+}
 
 
 def remove_dollars_from_params(value: Any) -> Any:
@@ -136,8 +89,7 @@ def remove_dollars_from_params(value: Any) -> Any:
     if isinstance(value, dict):
         sanitized: dict[Any, Any] = {}
         for k, v in value.items():
-            sanitized_key = remove_dollars_from_params(k) if isinstance(k, str) else k
-            sanitized[sanitized_key] = remove_dollars_from_params(v)
+            sanitized[k] = remove_dollars_from_params(v)
         return sanitized
 
     return value
@@ -150,451 +102,853 @@ class DatabaseManager:
 
     def __del__(self) -> None:
         """
-        Is closing the database connection, when the class is destroyed.
+        Closes the database connection when the instance is destroyed.
         """
         if self.client is not None:
             self.client.close()
 
     def __new__(cls) -> "DatabaseManager":
         """
-        When no instance exists, a new one will be created. If an instance already exists it returns the one.
+        Ensures a single instance of DatabaseManager (singleton pattern).
+
+        If no instance exists, a new one is created and connected to MongoDB.
+        Otherwise, the existing instance is returned.
         """
         if not cls._instance:
             instance = super(DatabaseManager, cls).__new__(cls)
-            instance.client = pymongo.MongoClient(MONGO_URL)
-            instance.mydb = instance.client["mydb"]
-            cls._instance = instance
+            try:
+                instance.client = pymongo.MongoClient(MONGO_URL)
+                instance.mydb = instance.client.get_database(MONGO_DB_NAME)
+                cls._instance = instance
+                logging.info("Successfully connected to MongoDB.")
+            except Exception as e:
+                logging.error(f"Failed to connect to MongoDB: {e}")
+                raise e
         return cls._instance
 
-    def __read_all_from_collection(
-        self, collection: Collections
-    ) -> Union[
-        List[ExtractorResult],
-        List[CompanyDBModel],
-        List[CompanyOverviewDBModel],
-        List[CrawlResult],
-        List[BlacklistDBModel],
-    ]:
+    def _read_one_model(
+        self, collection: Collections, query: dict[str, Any]
+    ) -> DBModel | None:
         """
-        Read all records from collection
-        :param collection: The collection to read from
-        :return: List of records
-        """
-        result: List[
-            Union[
-                ExtractorResult,
-                CompanyDBModel,
-                CompanyOverviewDBModel,
-                CrawlResult,
-                BlacklistDBModel,
-            ]
-        ] = []
-        if self._instance is not None:
-            db_collection = self._instance.mydb[collection.value.__str__()]
+        Reads a single document from the specified collection.
 
-            for record in db_collection.find():
-                parsed = _parse_json_to_basemodel(record, collection)
-                result.append(parsed)
-
-        return result  # type: ignore[return-value]
-
-    def __read_all_with_attr_from_collection(
-        self, attr: str, value: str, collection: Collections
-    ) -> List[
-        CompanyOverviewDBModel
-        | CompanyDBModel
-        | CrawlResult
-        | ExtractorResult
-        | BlacklistDBModel
-    ]:
-        """
-        Read all records from collection with attribute from value
         Args:
-           attr: The attribute name which should be checked
-           value: The value of attribute which should be checked
-           collection: The collection in which the attribute should be checked
+            collection: The collection to read from.
+            query: The query to filter documents.
 
-        Returns: List of records with matching attribute value
+        Returns:
+            The found document as a DBModel, or None if no document matches.
         """
+        query = remove_dollars_from_params(query)
 
-        if self._instance is not None:
-            attr = remove_dollars_from_params(attr)
-            value = remove_dollars_from_params(value)
+        db_collection: Collection = self.mydb.get_collection(collection.value)
+        result = db_collection.find_one(query)
 
-            db_collection = self._instance.mydb[collection.value.__str__()]
-            value = re.escape(value)
-            query_value: str = value
-            if attr == "description" and collection == Collections.CompanyDBModel:
-                myquery = build_search_query(query_value)
+        if not result:
+            logging.info(f"No document found in {collection.value} for query: {query}")
+            return None
+        logging.info(
+            f"Successfully read one document from {collection.value} for query: {query}"
+        )
 
-            else:
-                myquery = {attr: query_value}
+        if "_id" in result:
+            result["_id"] = str(result["_id"])
 
-            results = db_collection.find(myquery)
+        return COLLECTION_MODEL_MAP[collection](**result) if result else None
 
-            if results is None:
-                return []
-
-            parsed = []
-            for result in results:
-                parsed.append(_parse_json_to_basemodel(result, collection))
-            return parsed
-        return []
-
-    def __read_with_attr_from_collection(
-        self, attr: str, value: str, collection: Collections
-    ) -> (
-        CompanyDBModel
-        | CompanyOverviewDBModel
-        | ExtractorResult
-        | CrawlResult
-        | BlacklistDBModel
-        | None
-    ):
+    def _read_many_models(
+        self, collection: Collections, query: dict[str, Any] | None
+    ) -> list[DBModel]:
         """
-            Read with attribute from collection
-        :param attr: The attribute name which should be checked
-        :param value: The value of attribute which should be checked
-        :param collection: The collection in which the attribute should be checked
-        :return: Single record where the value is matching, none if there is no match
+        Reads multiple documents from the specified collection.
+
+        Args:
+            collection: The collection to read from.
+            query: The query to filter documents. If None, all documents are returned.
+
+        Returns:
+            A list of found documents as DBModels.
         """
-        if self._instance is not None:
-            attr = remove_dollars_from_params(attr)
-            value = remove_dollars_from_params(value)
+        query = remove_dollars_from_params(query)
 
-            db_collection = self._instance.mydb[collection.value.__str__()]
+        db_collection: Collection = self.mydb.get_collection(collection.value)
+        results = db_collection.find(query)
 
-            query_value: str | ObjectId = value
-            if collection == Collections.CrawlResultDBModel:
-                query_value = ObjectId(value)
-            myquery = {attr: query_value}
-            result = db_collection.find_one(myquery)
+        models: list[DBModel] = []
+        for result in results:
+            if "_id" in result:
+                result["_id"] = str(result["_id"])
+            models.append(COLLECTION_MODEL_MAP[collection](**result))
 
-            if result is None:
-                return None
-            return _parse_json_to_basemodel(result, collection)
-        return None
-
-    def __insert(
-        self, collection: Collections, document: dict
-    ) -> tuple[bool, str | None]:
-        """
-        Insert document into the collection
-        :param collection: The collection in which the attribute should be checked
-        :param document: The document to be inserted
-        :return: True if the insertion was successful, False otherwise
-        """
-        if self._instance is not None:
-            document = remove_dollars_from_params(document)
-
-            db_collection = self._instance.mydb[collection.value.__str__()]
-            cid_for_log = str(document.get("cid")) if "cid" in document else None
-            try:
-                result = db_collection.insert_one(_parse_basemodel_to_dbmodel(document))
-            except DuplicateKeyError:
-                logging.warning(
-                    f"Duplicate key on insert in {collection.value}: cid={cid_for_log}"
-                )
-                return False, None
-
-            if result.acknowledged:
-                logging.info(
-                    f"Inserted into {collection.value}: cid={cid_for_log or result.inserted_id}"
-                )
-                return True, result.inserted_id
-            logging.error(
-                f"Insert not acknowledged in {collection.value}: cid={cid_for_log}"
-            )
-            return False, None
-        return False, None
-
-    def __update(
-        self, collection: Collections, document: dict
-    ) -> tuple[bool, str | None]:
-        """
-        Update document into the collection
-        :param collection: The collection in which the attribute should be updated
-        :param document: The document to be updated
-        :return: True if the update was successful, false otherwise
-        """
-        document = remove_dollars_from_params(document)
-
-        cid_for_log = str(document.get("cid"))
-        self.__delete(collection, str(document.get("cid")))
-        ok, inserted_id = self.__insert(collection, document)
-        if ok:
-            logging.info(
-                "Updated in %s: cid=%s",
-                collection.value,
-                cid_for_log,
-            )
+        if not models:
+            logging.info(f"No documents found in {collection.value} for query: {query}")
         else:
-            logging.error("Update failed in %s: cid=%s", collection.value, cid_for_log)
-        return ok, inserted_id
+            logging.info(
+                f"Successfully read {len(models)} documents from {collection.value} for query: {query}"
+            )
+        return models
 
-    def __delete(self, collection: Collections, cid: str) -> None:
+    def _insert_one_model(
+        self, collection: Collections, model: DBModel
+    ) -> InsertOneResult | None:
         """
-        Delete document from the collection
-        :param collection: The collection in which the company should be deleted
-        :param cid: Company ID
-        :return: True if the deletion was successful, false otherwise
+        Inserts a single document into the specified collection.
+
+        Args:
+            collection: The collection to insert into.
+            model: The DBModel to insert.
+
+        Returns:
+            An InsertOneResult if successful, or None if a DuplicateKeyError occurs.
         """
-        if self._instance is not None:
-            cid = remove_dollars_from_params(cid)
+        model_document = remove_dollars_from_params(model.model_dump())
 
-            db_collection = self._instance.mydb[collection.value.__str__()]
+        db_collection: Collection = self.mydb.get_collection(collection.value)
+        try:
+            insert_result: InsertOneResult = db_collection.insert_one(model_document)
+            logging.info(
+                f"Successfully inserted one document into {collection.value} with id: {insert_result.inserted_id}"
+            )
+            return insert_result
+        except DuplicateKeyError:
+            logging.warning(f"Duplicate on insert in {collection.value}")
+            return None
+        except Exception as e:
+            logging.error(f"Failed to insert one document into {collection.value}: {e}")
+            return None
 
-            query_value: str | ObjectId = cid
-            if collection == Collections.CrawlResultDBModel:
-                query_value = ObjectId(cid)
-            mquery = {"_id": query_value}
-            result = db_collection.delete_one(mquery)
-            if result.acknowledged:
-                # acknowledged can be true even if 0 were deleted;
+    def _insert_many_models(
+        self, collection: Collections, models: list[DBModel]
+    ) -> InsertManyResult | None:
+        """
+        Inserts multiple documents into the specified collection.
+
+        Args:
+            collection: The collection to insert into.
+            models: A list of DBModels to insert.
+
+        Returns:
+            An InsertManyResult if successful, or None if a DuplicateKeyError occurs.
+        """
+        documents = [model.model_dump() for model in models]
+        documents = remove_dollars_from_params(documents)
+
+        db_collection: Collection = self.mydb.get_collection(collection.value)
+        try:
+            insert_results: InsertManyResult = db_collection.insert_many(documents)
+            logging.info(
+                f"Successfully inserted {len(insert_results.inserted_ids)} documents into {collection.value}"
+            )
+            return insert_results
+        except DuplicateKeyError:
+            logging.warning(f"Duplicate on insert in {collection.value}")
+            return None
+        except Exception as e:
+            logging.error(
+                f"Failed to insert many documents into {collection.value}: {e}"
+            )
+            return None
+
+    def _update_one_model(self, collection: Collections, model: DBModel) -> Any:
+        """
+        Updates or inserts a single document in the specified collection.
+
+        Args:
+            collection: The collection to update.
+            model: The DBModel to update. It must contain an '_id' field.
+
+        Returns:
+            The original document before replacement if found, or None if not found or an error occurs.
+        """
+        model_document: dict[str, Any] = remove_dollars_from_params(model.model_dump())
+        identifier: str = str(model_document.get("_id"))
+
+        db_collection = self.mydb.get_collection(collection.value)
+        try:
+            update_result = db_collection.find_one_and_replace(
+                {"_id": identifier}, model_document, upsert=True, return_document=False
+            )
+            if update_result:
                 logging.info(
-                    f"Deleted from {collection.value}: cid={cid}, deleted_count={result.deleted_count}"
+                    f"Successfully updated one document in {collection.value} with id: {identifier}"
                 )
             else:
-                logging.error(
-                    f"Delete not acknowledged in {collection.value}: cid={cid}"
+                logging.warning(
+                    f"No document found to update in {collection.value} with id: {identifier}"
                 )
+            return update_result
+        except Exception as e:
+            logging.error(
+                f"Failed to update one document in {collection.value} with id: {identifier}: {e}"
+            )
+            return None
 
-    def read_all_company_overview_db_model(self) -> List[CompanyOverviewDBModel]:
+    def _delete_one_model(
+        self, collection: Collections, query: dict[str, Any]
+    ) -> DeleteResult:
         """
-        Read all CompanyOverviewDBModels
-        :return: A list of CompanyOverviewDBModels
+        Deletes a single document from the specified collection.
+
+        Args:
+            collection: The collection to delete from.
+            query: The query to filter documents for deletion.
+
+        Returns:
+            A DeleteResult object.
+
+        Raises:
+            Exception: If an error occurs during deletion.
         """
-        return self.__read_all_from_collection(Collections.CompanyOverviewDBModel)  # type: ignore[return-value]
+        query = remove_dollars_from_params(query)
+
+        db_collection: Collection = self.mydb.get_collection(collection.value)
+        try:
+            delete_result: DeleteResult = db_collection.delete_one(query)
+            if delete_result.deleted_count == 1:
+                logging.info(
+                    f"Successfully deleted one document from {collection.value} for query: {query}"
+                )
+            else:
+                logging.warning(
+                    f"No document found to delete in {collection.value} for query: {query}"
+                )
+            return delete_result
+        except Exception as e:
+            logging.error(
+                f"Failed to delete one document from {collection.value} for query: {query}: {e}"
+            )
+            raise e
+
+    def _delete_many_model(
+        self, collection: Collections, query: dict[str, Any]
+    ) -> DeleteResult:
+        """
+        Deletes multiple documents from the specified collection.
+
+        Args:
+            collection: The collection to delete from.
+            query: The query to filter documents for deletion.
+
+        Returns:
+            A DeleteResult object.
+
+        Raises:
+            Exception: If an error occurs during deletion.
+        """
+        query = remove_dollars_from_params(query)
+
+        db_collection: Collection = self.mydb.get_collection(collection.value)
+        try:
+            delete_result = db_collection.delete_many(query)
+            if delete_result.deleted_count > 0:
+                logging.info(
+                    f"Successfully deleted {delete_result.deleted_count} documents from {collection.value} for query: {query}"
+                )
+            else:
+                logging.warning(
+                    f"No documents found to delete in {collection.value} for query: {query}"
+                )
+            return delete_result
+        except Exception as e:
+            logging.error(
+                f"Failed to delete many documents from {collection.value} for query: {query}: {e}"
+            )
+            raise
+
+    def read_all_company_overview_db_model(self) -> list[CompanyOverviewDBModel]:
+        """
+        Reads all CompanyOverviewDBModels from the database.
+
+        Returns:
+            A list of all CompanyOverviewDBModels.
+        """
+        overviews: list[CompanyOverviewDBModel] = self._read_many_models(
+            Collections.CompanyOverviewDBModel, None
+        )
+        logging.info("Successfully read all CompanyOverviewDBModels.")
+        return overviews
 
     def read_company_db_model_from_cid(self, cid: str) -> CompanyDBModel | None:
         """
-        Read a CompanyDBModel from the cid
-        :param cid: The UUID of the CompanyDBModel
-        :return: The CompanyDBModel with a matching cid, None if not found
-        """
+        Reads a CompanyDBModel from its company ID.
 
-        return self.__read_with_attr_from_collection(
-            "_id", cid, Collections.CompanyDBModel
-        )  # type: ignore[return-value]
+        Args:
+            cid: The ID of the CompanyDBModel.
 
-    def read_extractor_db_result_from_tax_no(
-        self, tax_no: str
-    ) -> ExtractorResult | None:
+        Returns:
+            The CompanyDBModel with a matching company ID, or None if not found.
         """
-        Read an ExtractorDBResult from the given tax_no
-        :param tax_no: The tax number of the Company
-        :return: The ExtractorDBResult with the matching tax number, None if not found
-        """
-        return self.__read_with_attr_from_collection(
-            "tax_no", tax_no, Collections.ExtractorDBResult
-        )  # type: ignore[return-value]
+        company_model: CompanyDBModel | None = self._read_one_model(
+            Collections.CompanyDBModel, {"_id": cid}
+        )
+        if company_model is None:
+            logging.warning(f"CompanyDBModel with cid {cid} not found.")
+        else:
+            logging.info(f"Successfully read CompanyDBModel with cid: {cid}")
+        return company_model
 
-    def read_extractor_db_result_from_cid(self, cid: str) -> ExtractorResult | None:
-        """
-        Read an ExtractorDBResult from the given cid
-        :param cid: The tax number of the Company
-        :return: The ExtractorDBResult with the matching cid, None if not found
-        """
-        return self.__read_with_attr_from_collection(
-            "_id", cid, Collections.ExtractorDBResult
-        )  # type: ignore[return-value]
+    def read_extractor_result_from_tax_no(self, tax_no: str) -> ExtractorResult | None:
+        """Reads an ExtractorResult from the given tax number.
 
-    def read_company_details_db_model_from_cid(self, cid: str) -> CompanyDetails | None:
-        """
-        Read a CompanyDetails from the given cid
-        :param cid: The UUID of the CompanyDetails
-        :return: The CompanyDetails with the matching cid
-        """
+        Args:
+            tax_no: The tax number of the ExtractorResult.
 
-        company_db_model = self.read_company_db_model_from_cid(cid)
-        if company_db_model is None:
+        Returns:
+            The ExtractorResult with the matching tax number, or None if not found.
+        """
+        extractor_result_db_model: ExtractorResultDBModel | None = cast(
+            ExtractorResultDBModel | None,
+            self._read_one_model(
+                Collections.ExtractorResultDBModel, {"tax_no": tax_no}
+            ),
+        )
+
+        if extractor_result_db_model is None:
+            logging.warning(f"ExtractorResultDBModel with tax_no {tax_no} not found.")
             return None
-        return CompanyDetails.from_db_model(company_db_model)
 
-    def read_company_crawl_result_db_model_from_reference(
+        extractor_result_pages: list[Page] = self._read_many_models(
+            Collections.PageDBModel,
+            {
+                "_id": {
+                    "$in": [ObjectId(pid) for pid in extractor_result_db_model.page_ids]
+                }
+            },
+        )
+        logging.info(f"Successfully read ExtractorResult from tax_no: {tax_no}")
+        return ExtractorResult(
+            cid=extractor_result_db_model.cid,
+            tax_no=extractor_result_db_model.tax_no,
+            pages=extractor_result_pages,
+        )
+
+    def read_extractor_result_from_cid(self, cid: str) -> ExtractorResult | None:
+        """Reads an ExtractorResult from the given company ID.
+
+        Args:
+            cid: The company ID of the ExtractorResult.
+
+        Returns:
+            The ExtractorResult with the matching company ID, or None if not found.
+        """
+        extractor_result_db_model: ExtractorResultDBModel | None = cast(
+            ExtractorResultDBModel | None,
+            self._read_one_model(Collections.ExtractorResultDBModel, {"_id": cid}),
+        )
+        if extractor_result_db_model is None:
+            logging.warning(f"ExtractorResultDBModel with cid {cid} not found.")
+            return None
+
+        extractor_result_pages: list[Page] = self._read_many_models(
+            Collections.PageDBModel,
+            {
+                "_id": {
+                    "$in": [ObjectId(pid) for pid in extractor_result_db_model.page_ids]
+                }
+            },
+        )
+        logging.info(f"Successfully read ExtractorResult from cid: {cid}")
+        return ExtractorResult(
+            cid=extractor_result_db_model.cid,
+            tax_no=extractor_result_db_model.tax_no,
+            pages=extractor_result_pages,
+        )
+
+    def read_crawl_result_db_model_from_reference(
         self, reference: str
     ) -> CrawlResult | None:
-        """Read a CrawlResult from the given reference
+        """Reads a CrawlResult from the given reference ID.
+
         Args:
-            reference: The reference of the Company
+            reference: The reference of the CrawlResultDBModel
 
         Returns:
-            The CrawlResult with the matching reference
+            The CrawlResult with the matching reference, or None if not found.
         """
-        return self.__read_with_attr_from_collection(
-            "_id", reference, Collections.CrawlResultDBModel
-        )  # type: ignore[return-value]
+        crawl_result_db_model: CrawlResultDBModel | None = cast(
+            CrawlResultDBModel | None,
+            self._read_one_model(
+                Collections.CrawlResultDBModel, {"_id": ObjectId(reference)}
+            ),
+        )
+        if crawl_result_db_model is None:
+            logging.warning(f"CrawlResultDBModel with reference {reference} not found.")
+            return None
 
-    def read_company_db_model_search(self, search_query: str) -> List[CompanyDBModel]:
+        crawl_result_pages: list[Page] = self._read_many_models(
+            Collections.PageDBModel,
+            {"_id": {"$in": [ObjectId(pid) for pid in crawl_result_db_model.page_ids]}},
+        )
+        logging.info(f"Successfully read CrawlResult from reference: {reference}")
+        return CrawlResult(
+            tld=crawl_result_db_model.tld,
+            pages=crawl_result_pages,
+        )
+
+    def read_company_db_model_search(self, search_query: str) -> list[CompanyDBModel]:
         """
-        Read a CompanyDBModel from the given search query
+        Reads CompanyDBModels based on a search query.
+
         Args:
-            search_query: The search description of the Company
-
-        Returns: CompanyDBModel with the matching reference
-
-        """
-        search_query = remove_dollars_from_params(search_query)
-
-        if search_query == "":
-            return self.__read_all_from_collection(Collections.CompanyDBModel)  # type: ignore[return-value]
-        return self.__read_all_with_attr_from_collection(
-            "description", search_query, Collections.CompanyDBModel
-        )  # type: ignore[return-value]
-
-    def read_all_blacklist_model(self) -> List[BlacklistDBModel]:
-        """
-        Read all BlacklistDBModels
+            search_query: The search string to match against various company fields.
 
         Returns:
-            A list of BlacklistDBModels
+            A list of CompanyDBModels matching the search criteria.
         """
-        return self.__read_all_from_collection(Collections.BlacklistDBModel)  # type: ignore[return-value]
 
-    def insert_extractor_db_result(
+        query = None
+        if search_query:
+            regex_clause = {"$regex": search_query, "$options": "i"}
+            query = {
+                "$or": [
+                    {"description_long": regex_clause},
+                    {"description_short": regex_clause},
+                    {"name": regex_clause},
+                    {"key_facts": regex_clause},
+                    {"tags": regex_clause},
+                    {
+                        "use_cases": {
+                            "$elemMatch": {
+                                "$or": [
+                                    {"title": regex_clause},
+                                    {"description": regex_clause},
+                                ]
+                            }
+                        }
+                    },
+                    {"contact.contact_partner": regex_clause},
+                    {"contact.street": regex_clause},
+                    {"contact.zip": regex_clause},
+                    {"contact.city": regex_clause},
+                ]
+            }
+
+        company_models: list[CompanyDBModel] = self._read_many_models(
+            Collections.CompanyDBModel, query
+        )
+        if not company_models:
+            logging.info(f"No CompanyDBModels found for search query: {search_query}")
+        else:
+            logging.info(
+                f"Successfully found {len(company_models)} CompanyDBModels for search query: {search_query}"
+            )
+        return company_models
+
+    def read_all_company_db_model(self) -> list[CompanyDBModel]:
+        """
+        Reads all CompanyDBModels from the database.
+
+        Returns:
+            A list of all CompanyDBModels.
+        """
+        company_db_models: list[CompanyDBModel] = self._read_many_models(
+            Collections.CompanyDBModel, None
+        )
+        logging.info("Successfully read all CompanyDBModels.")
+        return company_db_models
+
+    def read_all_blacklist_model(self) -> list[BlacklistDBModel]:
+        """
+        Reads all BlacklistDBModels from the database.
+
+        Returns:
+            A list of BlacklistDBModels.
+        """
+        blacklist: list[BlacklistDBModel] = self._read_many_models(
+            Collections.BlacklistDBModel, None
+        )
+        logging.info("Successfully read all BlacklistDBModels.")
+        return blacklist
+
+    def insert_extractor_result_db_model(
         self, extractor_result: ExtractorResult
     ) -> tuple[bool, str | None]:
         """
-        Insert a ExtractorResult into the ExtractorDBResult collection
-        :param extractor_result: The ExtractorResult which should be inserted
-        :return: True if the insertion was successful, False otherwise
+        Inserts an ExtractorResult into the ExtractorDBResult collection.
+
+        Args:
+            extractor_result: The ExtractorResult which should be inserted.
+
+        Returns:
+            A tuple of (bool, str | None) indicating success and the inserted ID.
         """
-        return self.__insert(
-            Collections.ExtractorDBResult, extractor_result.model_dump()
+
+        page_insert_result: InsertManyResult | None = self._insert_many_models(
+            Collections.PageDBModel, extractor_result.pages
+        )
+
+        if page_insert_result is None:
+            logging.error(
+                f"Failed to insert new pages for ExtractorResult with cid: {extractor_result.cid} during update."
+            )
+            return False, None
+
+        extractor_result_db_model: ExtractorResultDBModel = ExtractorResultDBModel(
+            cid=extractor_result.cid,
+            tax_no=extractor_result.tax_no,
+            page_ids=[str(pid) for pid in page_insert_result.inserted_ids],
+        )
+
+        extractor_result_insert_result: InsertOneResult | None = self._insert_one_model(
+            Collections.ExtractorResultDBModel, extractor_result_db_model
+        )
+
+        if extractor_result_insert_result is None:
+            logging.error(
+                f"Failed to insert ExtractorResultDBModel with cid: {extractor_result.cid}"
+            )
+            return False, None
+
+        logging.info(
+            f"Successfully inserted ExtractorResult with cid: {extractor_result.cid}"
+        )
+        return (
+            extractor_result_insert_result.acknowledged,
+            extractor_result_insert_result.inserted_id,
         )
 
     def insert_company_db_model(
         self, company_db_model: CompanyDBModel
     ) -> tuple[bool, str | None]:
         """
-        Insert a CompanyModel into the CompanyDBModel collection
-        :param company_db_model: The CompanyDBModel which should be inserted
-        :return: True if the insertion was successful, False otherwise
+        Inserts a CompanyModel into the CompanyDBModel collection.
+
+        Args:
+            company_db_model: The CompanyDBModel which should be inserted.
+
+        Returns:
+            A tuple of (bool, str | None) indicating success and the inserted ID.
         """
-        return self.__insert(Collections.CompanyDBModel, company_db_model.model_dump())
+        company_model_insert_result: InsertOneResult | None = self._insert_one_model(
+            Collections.CompanyDBModel, company_db_model
+        )
+
+        if company_model_insert_result is None:
+            logging.error(
+                f"Failed to insert CompanyDBModel with cid: {company_db_model.cid}"
+            )
+            return False, None
+
+        logging.info(
+            f"Successfully inserted CompanyDBModel with cid: {company_db_model.cid}"
+        )
+        return (
+            company_model_insert_result.acknowledged,
+            company_model_insert_result.inserted_id,
+        )
 
     def insert_company_overview_db_model(
         self, company_overview_db_model: CompanyOverviewDBModel
     ) -> tuple[bool, str | None]:
         """
-        Insert a CompanyOverviewDBModel into the CompanyOverviewDBModel collection
-        :param company_overview_db_model: The CompanyOverviewDBModel which should be inserted
-        :return: True if the insertion was successful, False otherwise
+        Inserts a CompanyOverviewDBModel into the CompanyOverviewDBModel collection.
+
+        Args:
+            company_overview_db_model: The CompanyOverviewDBModel which should be inserted.
+
+        Returns:
+            A tuple of (bool, str | None) indicating success and the inserted ID.
         """
-        return self.__insert(
-            Collections.CompanyOverviewDBModel, company_overview_db_model.model_dump()
+        company_overview_insert_result: InsertOneResult | None = self._insert_one_model(
+            Collections.CompanyOverviewDBModel, company_overview_db_model
+        )
+
+        if company_overview_insert_result is None:
+            logging.error(
+                f"Failed to insert CompanyOverviewDBModel with cid: {company_overview_db_model.cid}"
+            )
+            return False, None
+
+        logging.info(
+            f"Successfully inserted CompanyOverviewDBModel with cid: {company_overview_db_model.cid}"
+        )
+        return (
+            company_overview_insert_result.acknowledged,
+            company_overview_insert_result.inserted_id,
         )
 
     def insert_crawl_result_db_model(
         self, crawl_result: CrawlResult
     ) -> tuple[bool, str | None]:
-        """Insert a CrawlResult into the CrawlResultDBModel collection
+        """Inserts a CrawlResult into the CrawlResultDBModel collection.
+
         Args:
-            crawl_result: The CrawlResult which should be inserted
+            crawl_result: The CrawlResult which should be inserted.
 
         Returns:
-            True if the insertion was successful, False otherwise
-
+            A tuple of (bool, str | None) indicating success and the inserted ID.
         """
+        page_insert_result: InsertManyResult | None = self._insert_many_models(
+            Collections.PageDBModel, crawl_result.pages
+        )
 
-        return self.__insert(Collections.CrawlResultDBModel, crawl_result.model_dump())
+        if page_insert_result is None:
+            logging.error(
+                f"Failed to insert pages for CrawlResult with tld: {crawl_result.tld}"
+            )
+            return False, None
+
+        crawl_result_db_model: CrawlResultDBModel = CrawlResultDBModel(
+            tld=crawl_result.tld,
+            page_ids=[str(pid) for pid in page_insert_result.inserted_ids],
+        )
+
+        crawl_result_insert_result: InsertOneResult | None = self._insert_one_model(
+            Collections.CrawlResultDBModel, crawl_result_db_model
+        )
+
+        if crawl_result_insert_result is None:
+            logging.error(
+                f"Failed to insert CrawlResultDBModel with tld: {crawl_result.tld}"
+            )
+            return False, None
+
+        logging.info(f"Successfully inserted CrawlResult with tld: {crawl_result.tld}")
+        return (
+            crawl_result_insert_result.acknowledged,
+            crawl_result_insert_result.inserted_id,
+        )
 
     def insert_blacklist_db_model(
         self, blacklist_db_model: BlacklistDBModel
     ) -> tuple[bool, str | None]:
-        """Insert a BlacklistDBModel into the BlacklistDBModel collection
+        """Inserts a BlacklistDBModel into the BlacklistDBModel collection.
+
         Args:
-            blacklist_db_model: The BlacklistDBModel which should be inserted
+            blacklist_db_model: The BlacklistDBModel which should be inserted.
+
         Returns:
-            True if the insertion was successful, False otherwise
+            A tuple of (bool, str | None) indicating success and the inserted ID.
         """
-        return self.__insert(
-            Collections.BlacklistDBModel, blacklist_db_model.model_dump()
+        result: InsertOneResult | None = self._insert_one_model(
+            Collections.BlacklistDBModel, blacklist_db_model
         )
 
-    def update_extractor_db_result(
+        if result is None:
+            logging.error(
+                f"Failed to insert BlacklistDBModel with url: {blacklist_db_model.url}"
+            )
+            return False, None
+
+        logging.info(
+            f"Successfully inserted BlacklistDBModel with url: {blacklist_db_model.url}"
+        )
+        return result.acknowledged, result.inserted_id
+
+    def update_extractor_result_db_model(
         self, extractor_result: ExtractorResult
     ) -> tuple[bool, str | None]:
         """
-        Update a ExtractorResult in the ExtractorDBResult collection
-        :param extractor_result: The ExtractorDBResult which should be updated
-        :return: True if the update was successful, False otherwise
+        Update an existing ExtractorResult in the database.
 
+        Args:
+            extractor_result: ExtractorResult containing new pages and metadata.
+
+        Returns:
+            Tuple of (success flag, document _id).
         """
-        return self.__update(
-            Collections.ExtractorDBResult, extractor_result.model_dump()
+        old_extractor_result: ExtractorResultDBModel | None = cast(
+            ExtractorResultDBModel | None,
+            self._read_one_model(
+                Collections.ExtractorResultDBModel, {"_id": extractor_result.cid}
+            ),
         )
+        if old_extractor_result is None:
+            logging.warning(
+                f"ExtractorResultDBModel with cid {extractor_result.cid} not found for update."
+            )
+            return False, None
+
+        _: DeleteResult = self._delete_many_model(
+            Collections.PageDBModel, {"_id": {"$in": old_extractor_result.page_ids}}
+        )
+
+        page_insert_result: InsertManyResult | None = self._insert_many_models(
+            Collections.PageDBModel, extractor_result.pages
+        )
+
+        if page_insert_result is None:
+            logging.error(
+                f"Failed to insert pages for ExtractorResult with cid: {extractor_result.cid}"
+            )
+            return False, None
+
+        extractor_result_db_model: ExtractorResultDBModel = ExtractorResultDBModel(
+            cid=extractor_result.cid,
+            tax_no=extractor_result.tax_no,
+            page_ids=[str(pid) for pid in page_insert_result.inserted_ids],
+        )
+
+        _ = self._update_one_model(
+            Collections.ExtractorResultDBModel, extractor_result_db_model
+        )
+
+        logging.info(
+            f"Successfully updated ExtractorResult with cid: {extractor_result_db_model.cid}"
+        )
+        return True, extractor_result_db_model.cid
 
     def update_company_db_model(
         self, company_model: CompanyDBModel
     ) -> tuple[bool, str | None]:
         """
-        Update a CompanyModel in the CompanyDBModel collection
-        :param company_model: The CompanyModel which should be updated
-        :return: True if the update was successful, False otherwise
+        Update a CompanyModel in the CompanyDBModel collection.
+
+        Args:
+            company_model: The CompanyModel which should be updated.
+
+        Returns:
+            True if the update was successful, False otherwise.
         """
-        return self.__update(Collections.CompanyDBModel, company_model.model_dump())
+        _ = self._update_one_model(Collections.CompanyDBModel, company_model)
+
+        logging.info(
+            f"Successfully updated CompanyDBModel with cid: {company_model.cid}"
+        )
+        return True, company_model.cid
 
     def update_company_overview_db_model(
         self, company_overview_db_model: CompanyOverviewDBModel
     ) -> tuple[bool, str | None]:
         """
-        Update a CompanyOverviewModel in the CompanyOverviewDBModel collection
-        :param company_overview_db_model: The CompanyOverviewModel which should be updated
-        :return: True if the update was successful, False otherwise
-        """
-        return self.__update(
-            Collections.CompanyOverviewDBModel, company_overview_db_model.model_dump()
-        )
+        Update a CompanyOverviewModel in the CompanyOverviewDBModel collection.
 
-    def delete_extractor_db_result(self, cid: str) -> None:
-        """
-        Delete a ExtractorDBResult from the ExtractorDBResult collection
-        :param cid: The UUID of the ExtractorResult which should be deleted
-        :return: True if the deletion was successful, False otherwise
-        """
-        self.__delete(Collections.ExtractorDBResult, cid)
-
-    def read_all_company_db_model(self) -> List[CompanyDBModel]:
-        """
-        Read all CompanyDBModels
-        :return: A list of CompanyDBModels
-        """
-        return self.__read_all_from_collection(Collections.CompanyDBModel)  # type: ignore[return-value]
-
-    def delete_company_db_model(self, cid: str) -> None:
-        """
-        Delete a CompanyDBModel from the CompanyDBModel collection
-        :param cid: The UUID of the ExtractorResult which should be deleted
-        :return: True if the deletion was successful, False otherwise
-        """
-        self.__delete(Collections.CompanyDBModel, cid)
-
-    def delete_company_overview_db_model(self, cid: str) -> None:
-        """
-        Delete a CompanyOverviewDBModel from the CompanyOverviewDBModel collection
-        :param cid: The UUID of the ExtractorResult which should be deleted
-        :return: True if the deletion was successful, False otherwise
-        """
-        self.__delete(Collections.CompanyOverviewDBModel, cid)
-
-    def delete_crawl_result_db_model(self, reference: str) -> None:
-        """Delete a CrawlResultDBModel from the CrawlResultDBModel collection
         Args:
-            reference: The UUID of the CrawlResultDBModel which should be deleted
+            company_overview_db_model: The CompanyOverviewModel which should be updated.
 
         Returns:
-            True if the deletion was successful, False otherwise
+            True if the update was successful, False otherwise.
         """
-        self.__delete(Collections.CrawlResultDBModel, reference)
+        _ = self._update_one_model(
+            Collections.CompanyOverviewDBModel, company_overview_db_model
+        )
+
+        logging.info(
+            f"Successfully updated CompanyOverviewDBModel with cid: {company_overview_db_model.cid}"
+        )
+        return True, company_overview_db_model.cid
+
+    def delete_extractor_result_db_model(self, cid: str) -> bool:
+        """
+        Deletes an ExtractorDBResult from the ExtractorDBResult collection.
+
+        Args:
+            cid: The ID of the model to delete.
+
+        Returns:
+            True if the document was found and deleted, False otherwise.
+        """
+        extractor_result: ExtractorResultDBModel | None = cast(
+            ExtractorResultDBModel | None,
+            self._read_one_model(Collections.ExtractorResultDBModel, {"_id": cid}),
+        )
+        if extractor_result is None:
+            logging.warning(
+                f"ExtractorResultDBModel with cid {cid} not found for deletion."
+            )
+            return False
+
+        page_delete_result: DeleteResult = self._delete_many_model(
+            Collections.PageDBModel, {"_id": {"$in": extractor_result.page_ids}}
+        )
+        if not page_delete_result.acknowledged:
+            logging.warning(
+                f"Unable to delete pages from ExtractorResult with cid: {extractor_result.cid}"
+            )
+            return False
+
+        extractor_result_delete_result: DeleteResult = self._delete_one_model(
+            Collections.ExtractorResultDBModel, {"_id": cid}
+        )
+
+        logging.info(f"Successfully deleted ExtractorResult with cid: {cid}")
+        return (
+            extractor_result_delete_result.acknowledged
+            and extractor_result_delete_result.deleted_count == 1
+        )
+
+    def delete_company_db_model(self, cid: str) -> bool:
+        """
+        Deletes a CompanyDBModel from the CompanyDBModel collection.
+
+        Args:
+            cid: The ID of the model to delete.
+
+        Returns:
+            True if the deletion was successful, False otherwise.
+        """
+        result: DeleteResult = self._delete_one_model(
+            Collections.CompanyDBModel, {"_id": cid}
+        )
+
+        logging.info(f"Successfully deleted CompanyDBModl with cid: {cid}")
+
+        return result.acknowledged and result.deleted_count == 1
+
+    def delete_company_overview_db_model(self, cid: str) -> bool:
+        """
+        Deletes a CompanyOverviewDBModel from the CompanyOverviewDBModel collection.
+
+        Args:
+            cid: The ID of the model to delete.
+
+        Returns:
+            True if the deletion was successful, False otherwise.
+        """
+        result: DeleteResult = self._delete_one_model(
+            Collections.CompanyOverviewDBModel, {"_id": cid}
+        )
+
+        logging.info(f"Successfully deleted CompanyOverviewDBModel with cid: {cid}")
+
+        return result.acknowledged and result.deleted_count == 1
+
+    def delete_crawl_result_db_model(self, reference: str) -> bool:
+        """Deletes a CrawlResultDBModel from the CrawlResultDBModel collection.
+
+        Args:
+            reference: The id of the CrawlResultDBModel which should be deleted.
+
+        Returns:
+            True if the deletion was successful, False otherwise.
+        """
+        crawl_result: CrawlResultDBModel | None = cast(
+            CrawlResultDBModel | None,
+            self._read_one_model(Collections.CrawlResultDBModel, {"_id": reference}),
+        )
+        if crawl_result is None:
+            logging.warning(
+                f"CrawlResultDBModel with reference {reference} not found for deletion."
+            )
+            return False
+
+        page_delete_result: DeleteResult = self._delete_many_model(
+            Collections.PageDBModel, {"_id": {"$in": crawl_result.page_ids}}
+        )
+        if not page_delete_result.acknowledged:
+            logging.warning(
+                f"Unable to delete pages from CrawlResult tld: {crawl_result.tld}"
+            )
+            return False
+
+        crawl_result_delete_result: DeleteResult = self._delete_one_model(
+            Collections.CrawlResultDBModel, {"_id": reference}
+        )
+        logging.info(f"Successfully deleted CrawlResult with reference: {reference}")
+        return (
+            crawl_result_delete_result.acknowledged
+            and crawl_result_delete_result.deleted_count == 1
+        )
 
     def delete_all_models(self, cid: str) -> None:
         """
-        Delete all record with the matching cid
-        :param cid: The UUID of the Company
-        :return: True if the deletion was successful, False otherwise
-        """
+        Deletes all records associated with a given company ID across relevant collections.
 
-        self.delete_extractor_db_result(cid)
+        Args:
+            cid: The ID of the company to delete.
+        """
+        logging.info(f"Attempting to delete all models for company ID: {cid}")
+        self.delete_extractor_result_db_model(cid)
         self.delete_company_db_model(cid)
         self.delete_company_overview_db_model(cid)
+        logging.info(f"Finished attempting to delete all models for company ID: {cid}")

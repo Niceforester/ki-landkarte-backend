@@ -1,5 +1,3 @@
-from typing import List
-
 from pydantic import BaseModel
 
 from app.shared.data.shared_models import CoordinatesModel
@@ -30,8 +28,8 @@ class CompanyOverviewDBModel(BaseModel):
     name: str
     description: str
     location: Location
-    tags: List[str]
+    tags: list[str]
 
 
 class CompaniesOverviewUASModel(BaseModel):
-    companies: List[CompanyOverviewDBModel]
+    companies: list[CompanyOverviewDBModel]

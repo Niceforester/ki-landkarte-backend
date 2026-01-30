@@ -1,7 +1,6 @@
 from datetime import datetime
-from typing import List
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.shared.data.shared_models import (
     CoordinatesModel,
@@ -23,16 +22,20 @@ class ContactDBModel(BaseModel):
 
 
 class CompanyDBModel(BaseModel):
-    cid: str
+    cid: str = Field(validation_alias="_id", serialization_alias="_id")
     tax_no: str
     urls: UrlsModel
     logo: str
     name: str
-    tags: List[str]
+    tags: list[str]
     description_long: str
     description_short: str
-    use_cases: List[UseCaseModel]
-    references: List[ReferenceModel]
+    use_cases: list[UseCaseModel]
+    references: list[ReferenceModel]
     contact: ContactDBModel
     last_update: datetime
-    key_facts: List[str]
+    key_facts: list[str]
+
+    model_config = ConfigDict(
+        validate_by_alias=True, validate_by_name=True, serialize_by_alias=True
+    )

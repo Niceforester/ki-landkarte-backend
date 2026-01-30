@@ -11,9 +11,10 @@ def get_company_details_by_cid(cid: str) -> CompanyDetails | None:
     :param cid: Company ID
     :return: company details or None if not found
     """
-    result = DatabaseManager().read_company_details_db_model_from_cid(cid)
+    result = DatabaseManager().read_company_db_model_from_cid(cid)
     if result is None:
-        logging.error("Company with cid=%s not found", cid)
-    else:
-        logging.info("Successfully fetched company details for cid=%s", cid)
-    return result
+        logging.error("No CompanyDBModel found with cid=%s", cid)
+        return None
+
+    logging.info("Successfully fetched CompanyDBModel with cid=%s", cid)
+    return CompanyDetails.from_db_model(result)

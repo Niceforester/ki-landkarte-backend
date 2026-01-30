@@ -2,8 +2,8 @@ import logging
 from typing import Tuple
 
 from app.services.mongo import DatabaseManager
-from app.shared.data.extractor_page import ExtractorPage
 from app.shared.data.extractor_result import ExtractorResult
+from app.shared.data.page import Page
 
 
 class ExtractorResultMerger:
@@ -32,16 +32,18 @@ class ExtractorResultMerger:
             - The final ExtractorResult after insertion or merging.
             - A boolean flag indicating whether any content changes were made (True) or not (False).
         """
-        existing_result = db_manager.read_extractor_db_result_from_cid(result.cid)
+        existing_result = db_manager.read_extractor_result_from_cid(result.cid)
 
         if existing_result:
             merged_result, changed = cls.merge_extractor_results(
                 existing_result, result
             )
-            _success, ref_id = db_manager.update_extractor_db_result(merged_result)
+            _success, ref_id = db_manager.update_extractor_result_db_model(
+                merged_result
+            )
             return ref_id, changed
         else:
-            _success, ref_id = db_manager.insert_extractor_db_result(result)
+            _success, ref_id = db_manager.insert_extractor_result_db_model(result)
             return ref_id, True
 
     @classmethod
@@ -82,7 +84,7 @@ class ExtractorResultMerger:
                 continue
 
             if page.url in existing_pages_map:
-                existing_page: ExtractorPage = existing_pages_map[page.url]
+                existing_page: Page = existing_pages_map[page.url]
                 existing_page.date = page.date  # noqa
 
                 if page.content not in existing_page.content:

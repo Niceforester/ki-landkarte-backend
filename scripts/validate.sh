@@ -1,16 +1,30 @@
 #!/bin/bash
 set -e
 
-echo "Running ruff check..."
-ruff check .
+FIX=false
 
-echo "Running ruff format check..."
-ruff format --check .
+if [[ "$1" == "--fix" ]]; then
+  FIX=true
+fi
+
+echo "Running ruff check..."
+if [ "$FIX" = true ]; then
+  ruff check . --fix
+else
+  ruff check .
+fi
+
+echo "Running ruff format..."
+if [ "$FIX" = true ]; then
+  ruff format .
+else
+  ruff format --check .
+fi
 
 echo "Running mypy check..."
 mypy .
 
-echo "Running vulture check ..."
+echo "Running vulture check..."
 python -m vulture
 
 echo "All checks passed!"

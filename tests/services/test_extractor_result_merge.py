@@ -6,8 +6,8 @@ from pytest import MonkeyPatch
 
 from app.services.extractor_result_merger import ExtractorResultMerger
 from app.services.mongo import DatabaseManager
-from app.shared.data.extractor_page import ExtractorPage
 from app.shared.data.extractor_result import ExtractorResult
+from app.shared.data.page import Page
 
 
 def test_process_extractor_result_new_company(monkeypatch: MonkeyPatch) -> None:
@@ -17,7 +17,7 @@ def test_process_extractor_result_new_company(monkeypatch: MonkeyPatch) -> None:
     """
 
     # --- Arrange ---
-    new_page = ExtractorPage(
+    new_page = Page(
         url="https://example.com/about",
         date=datetime(2025, 10, 21, 17, 0, tzinfo=timezone.utc),
         content="About us content",
@@ -40,18 +40,18 @@ def test_process_extractor_result_new_company(monkeypatch: MonkeyPatch) -> None:
             pass
 
         @override
-        def read_extractor_db_result_from_cid(self, cid: str) -> None:
+        def read_extractor_result_from_cid(self, cid: str) -> None:
             assert cid == "cid-123"
 
         @override
-        def insert_extractor_db_result(
+        def insert_extractor_result_db_model(
             self, res: ExtractorResult
         ) -> tuple[bool, str | None]:
             inserted["res"] = res
             return True, None
 
         @override
-        def update_extractor_db_result(
+        def update_extractor_result_db_model(
             self, res: ExtractorResult
         ) -> tuple[bool, str | None]:
             pytest.fail(
@@ -81,7 +81,7 @@ def test_process_extractor_result_existing_company() -> None:
     """Verifies merging behavior for an existing company in ExtractorResultMerger.process_extractor_result."""
 
     # --- Arrange ---
-    existing_page = ExtractorPage(
+    existing_page = Page(
         url="https://example.com/about",
         date=datetime(2025, 10, 20, 8, 0, tzinfo=timezone.utc),
         content="Old about",
@@ -92,12 +92,12 @@ def test_process_extractor_result_existing_company() -> None:
         pages=[existing_page],
     )
 
-    incoming_same_url = ExtractorPage(
+    incoming_same_url = Page(
         url="https://example.com/about",
         date=datetime(2025, 10, 21, 17, 0, tzinfo=timezone.utc),
         content="New part",
     )
-    incoming_new_url = ExtractorPage(
+    incoming_new_url = Page(
         url="https://example.com/contact",
         date=datetime(2025, 10, 21, 17, 30, tzinfo=timezone.utc),
         content="Contact content",
@@ -120,19 +120,19 @@ def test_process_extractor_result_existing_company() -> None:
             pass
 
         @override
-        def read_extractor_db_result_from_cid(self, cid: str) -> ExtractorResult:
+        def read_extractor_result_from_cid(self, cid: str) -> ExtractorResult:
             assert cid == "cid-999"
             return existing_result
 
         @override
-        def update_extractor_db_result(
+        def update_extractor_result_db_model(
             self, res: ExtractorResult
         ) -> tuple[bool, str | None]:
             updated["res"] = res
             return True, None
 
         @override
-        def insert_extractor_db_result(
+        def insert_extractor_result_db_model(
             self, res: ExtractorResult
         ) -> tuple[bool, str | None]:
             pytest.fail(
@@ -177,7 +177,7 @@ def test_process_extractor_result_existing_company_no_content_change() -> None:
     """
 
     # --- Arrange ---
-    existing_page = ExtractorPage(
+    existing_page = Page(
         url="https://example.com/about",
         date=datetime(2025, 10, 20, 8, 0, tzinfo=timezone.utc),
         content="About us content",
@@ -188,7 +188,7 @@ def test_process_extractor_result_existing_company_no_content_change() -> None:
         pages=[existing_page],
     )
 
-    incoming_page = ExtractorPage(
+    incoming_page = Page(
         url="https://example.com/about",
         # newer date
         date=datetime(2025, 10, 21, 17, 0, tzinfo=timezone.utc),
@@ -213,19 +213,19 @@ def test_process_extractor_result_existing_company_no_content_change() -> None:
             pass
 
         @override
-        def read_extractor_db_result_from_cid(self, cid: str) -> ExtractorResult:
+        def read_extractor_result_from_cid(self, cid: str) -> ExtractorResult:
             assert cid == "cid-777"
             return existing_result
 
         @override
-        def update_extractor_db_result(
+        def update_extractor_result_db_model(
             self, res: ExtractorResult
         ) -> tuple[bool, str | None]:
             updated["res"] = res
             return True, None
 
         @override
-        def insert_extractor_db_result(
+        def insert_extractor_result_db_model(
             self, res: ExtractorResult
         ) -> tuple[bool, str | None]:
             pytest.fail(
@@ -272,7 +272,7 @@ def test_process_extractor_result_existing_company_incoming_page_without_content
     """
 
     # --- Arrange ---
-    existing_page = ExtractorPage(
+    existing_page = Page(
         url="https://example.com/about",
         date=datetime(2025, 10, 20, 8, 0, tzinfo=timezone.utc),
         content="About us content",
@@ -283,7 +283,7 @@ def test_process_extractor_result_existing_company_incoming_page_without_content
         pages=[existing_page],
     )
 
-    incoming_page_without_content = ExtractorPage(
+    incoming_page_without_content = Page(
         url="https://example.com/about",
         # newer date
         date=datetime(2025, 10, 21, 17, 0, tzinfo=timezone.utc),
@@ -307,19 +307,19 @@ def test_process_extractor_result_existing_company_incoming_page_without_content
             pass
 
         @override
-        def read_extractor_db_result_from_cid(self, cid: str) -> ExtractorResult:
+        def read_extractor_result_from_cid(self, cid: str) -> ExtractorResult:
             assert cid == "cid-555"
             return existing_result
 
         @override
-        def update_extractor_db_result(
+        def update_extractor_result_db_model(
             self, res: ExtractorResult
         ) -> tuple[bool, str | None]:
             updated["res"] = res
             return True, None
 
         @override
-        def insert_extractor_db_result(
+        def insert_extractor_result_db_model(
             self, res: ExtractorResult
         ) -> tuple[bool, str | None]:
             pytest.fail(

@@ -184,9 +184,7 @@ def test_delete_crawl_result_invalid_reference(mock_delete: MagicMock) -> None:
     assert response.status_code == 204
 
 
-@patch(
-    "app.api.data.routes.db_manager.read_company_crawl_result_db_model_from_reference"
-)
+@patch("app.api.data.routes.db_manager.read_crawl_result_db_model_from_reference")
 def test_get_crawl_result_success(mock_read: MagicMock) -> None:
     """
     Successful get crawl result
@@ -205,9 +203,7 @@ def test_get_crawl_result_success(mock_read: MagicMock) -> None:
     mock_read.assert_called_once_with("abc123")
 
 
-@patch(
-    "app.api.data.routes.db_manager.read_company_crawl_result_db_model_from_reference"
-)
+@patch("app.api.data.routes.db_manager.read_crawl_result_db_model_from_reference")
 def test_get_crawl_result_not_found(mock_read: MagicMock) -> None:
     """
     Failure get crawl result - not found or DB returns None
@@ -225,9 +221,7 @@ def test_get_crawl_result_not_found(mock_read: MagicMock) -> None:
     mock_read.assert_called_once_with("abc123")
 
 
-@patch(
-    "app.api.data.routes.db_manager.read_company_crawl_result_db_model_from_reference"
-)
+@patch("app.api.data.routes.db_manager.read_crawl_result_db_model_from_reference")
 def test_get_crawl_result_exception(mock_read: MagicMock) -> None:
     """
     Failure get crawl result - unexpected exception in DB layer

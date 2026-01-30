@@ -1,6 +1,6 @@
 services:
   rabbitmq:
-    image: rabbitmq:4-management
+    image: docker.io/library/rabbitmq:4-management
     container_name: rabbitmq
     hostname: rabbitmq
     ports:
@@ -9,7 +9,10 @@ services:
     networks:
       - kila
     environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
       RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: -rabbitmq -setcookie mycookie
+    restart: on-failure
   mongodb:
     image: docker.io/library/mongo:4.4.16
     container_name: mongodb
@@ -23,6 +26,7 @@ services:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: example
       MONGO_INITDB_DATABASE: mydb
+    restart: on-failure
 
 networks:
   kila:

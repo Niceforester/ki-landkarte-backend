@@ -11,7 +11,7 @@ def test_id_by_tax_no_returns_cid() -> None:
     Asserts that the returned value is the expected company ID.
     """
     with patch(
-        "app.services.mongo.DatabaseManager.read_extractor_db_result_from_tax_no"
+        "app.services.mongo.DatabaseManager.read_extractor_result_from_tax_no"
     ) as mock_db:
         mock_db.return_value = type("Dummy", (), {"cid": "abc123"})()
         result = id_by_tax_no("123456789")
@@ -26,7 +26,7 @@ def test_id_by_tax_no_returns_none_when_not_found() -> None:
     Asserts that the function correctly returns None in this case.
     """
     with patch(
-        "app.services.mongo.DatabaseManager.read_extractor_db_result_from_tax_no"
+        "app.services.mongo.DatabaseManager.read_extractor_result_from_tax_no"
     ) as mock_db:
         mock_db.return_value = None
         result = id_by_tax_no("000000000")
